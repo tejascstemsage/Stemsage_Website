@@ -1,74 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, Boxes, Building2, Factory, MonitorPlay, Presentation } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { SERVICES } from "../../data/services";
 
 /* ============================================================
    WHAT WE PROVIDE — big feature tile (bento) + 6 photo tiles
    that act as the selector. Auto-advances; hover/click to pick.
    Photos: /public/images/services/
    ============================================================ */
-const SERVICES = [
-    {
-        id: "curriculums",
-        title: "Curriculums and Workshops",
-        description: "Structured, hands-on learning programs in STEM, Robotics, Physical AI, Innovation, Aviation, and emerging technologies, designed to develop practical skills throughout the academic year.",
-        image: "/images/services/curriculums.webp",
-        position: "50% 55%",
-        icon: BookOpen,
-        link: "/courses",
-        cta: "Explore Programs",
-    },
-    {
-        id: "lab",
-        title: "Smart Lab Setup",
-        description: "End-to-end lab setup solutions for schools and colleges, from STEM and Innovation Labs to advanced Engineering Labs, equipped with modern infrastructure, tools, and technology.",
-        image: "/images/services/lab-setup.webp",
-        position: "60% 45%",
-        icon: Building2,
-        link: "/services",
-        cta: "Explore Lab Solutions",
-    },
-    {
-        id: "kits",
-        title: "Smart Educational Kits",
-        description: "Innovative, hands-on educational kits that make STEM concepts, electronics, robotics, and emerging technologies engaging, interactive, and accessible to learners.",
-        image: "/images/services/kits.webp",
-        position: "15% 70%",
-        icon: Boxes,
-        link: "/store",
-        cta: "Explore Kits",
-    },
-    {
-        id: "industrial",
-        title: "Industrial Training Programs",
-        description: "Industry-aligned technical training in Embedded Systems, Industrial IoT, Autonomous Robotics, ROS, VLSI, Industrial Automation, Drone Technology, and Advanced Circuit Design.",
-        image: "/images/services/industrial.webp",
-        position: "45% 50%",
-        icon: Factory,
-        link: "/courses",
-        cta: "Explore Training Programs",
-    },
-    {
-        id: "teachers",
-        title: "Teacher Capacity Building",
-        description: "Professional development programs in STEM, AI, Robotics, IoT, Design Thinking, and innovative teaching methodologies.",
-        image: "/images/services/teachers.webp",
-        position: "55% 50%",
-        icon: Presentation,
-        link: "/services",
-        cta: "Explore Training",
-    },
-    {
-        id: "digital",
-        title: "Digital Learning Ecosystem",
-        description: "Self-learning platforms, tutorial videos, educational resources, and digital curriculums that support flexible, technology-driven learning.",
-        image: "/images/services/digital.webp",
-        position: "40% 50%",
-        icon: MonitorPlay,
-        link: "/services",
-        cta: "Explore Platforms",
-    },
-];
+
 
 /* ---------- Card used by the Services page (kept from the previous design) ---------- */
 function CardImage({ src, alt }) {
