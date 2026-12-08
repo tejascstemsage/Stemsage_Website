@@ -34,6 +34,15 @@ const TOPICS = ["AI", "Robotics", "STEM", "Drones", "Electronics", "Innovation"]
 const EXPLORE_LINK = "/services";
 const STEP_MS = 4000;
 
+/* Journey map geometry (percent of the square stage). */
+const NODE_POS = [
+    { x: 24, y: 22, lx: 52, ly: 10, align: "left" },
+    { x: 74, y: 50, lx: 18, ly: 46, align: "right" },
+    { x: 30, y: 78, lx: 56, ly: 72, align: "left" },
+];
+const PATH_D = "M 24 22 C 52 14, 82 28, 74 50 S 30 62, 30 78";
+const PATH_PROGRESS = [0, 50, 100];
+
 export default function ThinkBuildSlide() {
     const [active, setActive] = useState(0);
     const [paused, setPaused] = useState(false);
@@ -109,54 +118,78 @@ export default function ThinkBuildSlide() {
                 </div>
             </div>
 
-            {/* ---------- ILLUSTRATION STAGE ---------- */}
-            <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-                <div className="relative mx-auto aspect-[6/5] w-full max-w-[560px] overflow-hidden rounded-[2rem] bg-[#EEF1F8] shadow-2xl shadow-slate-900/15 ring-1 ring-black/5">
-                    {STEPS.map((step, i) => (
-                        <img
-                            key={step.id}
-                            src={step.image}
-                            alt={`${step.word} it${i === 2 ? " real" : ""}: ${step.tag}`}
-                            loading={i === 0 ? "eager" : "lazy"}
-                            className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${active === i ? "scale-100 opacity-100" : "scale-[1.04] opacity-0"}`}
-                        />
-                    ))}
-                </div>
+            {/* ---------- JOURNEY MAP: 3 steps joined by a path ---------- */}
+            <div
+                className="relative mx-auto aspect-square w-full max-w-[600px]"
+                onMouseEnter={() => setPaused(true)}
+                onMouseLeave={() => setPaused(false)}
+            >
+                {/* Curved dashed path */}
+                <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" aria-hidden="true">
+                    <path d={PATH_D} fill="none" stroke="#CBD5E1" strokeWidth="0.8" strokeDasharray="2.2 1.8" strokeLinecap="round" />
+                    <path
+                        d={PATH_D}
+                        fill="none"
+                        stroke="#C8250E"
+                        strokeWidth="0.9"
+                        strokeLinecap="round"
+                        pathLength="100"
+                        strokeDasharray="100"
+                        style={{ strokeDashoffset: 100 - PATH_PROGRESS[active], transition: "stroke-dashoffset 900ms cubic-bezier(.22,1,.36,1)" }}
+                    />
+                </svg>
 
-                {/* Step selector */}
-                <ol className="mx-auto mt-5 grid max-w-[560px] grid-cols-3 gap-2 sm:gap-3">
-                    {STEPS.map((step, i) => (
-                        <li key={step.id}>
+                {STEPS.map((step, i) => {
+                    const pos = NODE_POS[i];
+                    const on = active === i;
+                    return (
+                        <div key={step.id}>
+                            {/* Round illustration */}
                             <button
                                 type="button"
                                 onClick={() => setActive(i)}
                                 onMouseEnter={() => setActive(i)}
-                                aria-pressed={active === i}
-                                className={`relative w-full overflow-hidden rounded-xl border px-3 py-3 text-left transition-all duration-300 ${active === i ? "border-slate-900 bg-slate-900 text-white shadow-lg" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"}`}
+                                aria-pressed={on}
+                                aria-label={`Step ${i + 1}: ${step.word} it${i === 2 ? " real" : ""}. ${step.tag}`}
+                                className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full outline-none ring-red-600 ring-offset-4 focus-visible:ring-2"
+                                style={{ left: `${pos.x}%`, top: `${pos.y}%`, width: "42%", aspectRatio: "1" }}
                             >
-                                <span className="flex items-center gap-2">
-                                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold ${active === i ? "bg-red-600 text-white" : "bg-slate-100 text-slate-700"}`}>
+                                <span
+                                    className={`relative block h-full w-full rounded-full bg-[#EEF1F8] transition-all duration-700 ease-[cubic-bezier(.22,1,.36,1)] ${on ? "scale-100 shadow-2xl shadow-slate-900/25 ring-[6px] ring-white" : "scale-[0.74] shadow-md ring-4 ring-white/80"}`}
+                                >
+                                    <span className="absolute inset-0 overflow-hidden rounded-full">
+                                    <img
+                                        src={step.image}
+                                        alt=""
+                                        loading={i === 0 ? "eager" : "lazy"}
+                                        className={`h-full w-full object-cover transition-all duration-700 ${on ? "opacity-100" : "opacity-60 grayscale-[0.5]"}`}
+                                        style={{ objectPosition: step.position }}
+                                    />
+                                    </span>
+                                {/* Number badge */}
+                                    <span
+                                        className={`absolute left-[13%] top-[9%] z-10 flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold shadow-md transition-all duration-500 ${on ? "bg-red-600 text-white" : "bg-white text-slate-700"}`}
+                                    >
                                         {i + 1}
                                     </span>
-                                    <span className="text-[13px] font-extrabold uppercase leading-tight tracking-tight sm:text-sm">
-                                        {step.word} it{i === 2 ? " real" : ""}
-                                    </span>
                                 </span>
-                                <span className={`mt-1 hidden text-xs leading-snug sm:block ${active === i ? "text-white/75" : "text-slate-500"}`}>
-                                    {step.tag}
-                                </span>
-                                {active === i && !paused && !reducedMotion && (
-                                    <span
-                                        key={`p-${active}`}
-                                        className="absolute bottom-0 left-0 h-[3px] bg-red-500"
-                                        style={{ animation: `tbProgress ${STEP_MS}ms linear forwards` }}
-                                    />
-                                )}
                             </button>
-                        </li>
-                    ))}
-                </ol>
-                <style>{`@keyframes tbProgress { from { width: 0% } to { width: 100% } }`}</style>
+
+                            {/* Label next to the circle */}
+                            <div
+                                className={`pointer-events-none absolute w-[30%] transition-all duration-500 ${on ? "opacity-100" : "opacity-60"} ${pos.align === "right" ? "text-right" : "text-left"}`}
+                                style={{ left: `${pos.lx}%`, top: `${pos.ly}%` }}
+                            >
+                                <p className={`text-sm font-extrabold uppercase tracking-tight sm:text-lg ${on ? "text-slate-900" : "text-slate-500"}`}>
+                                    {step.word} <span className={on ? "text-red-600" : ""}>it</span>{i === 2 ? " real" : ""}
+                                </p>
+                                <p className="mt-0.5 hidden text-xs leading-snug text-slate-500 sm:block sm:text-sm">
+                                    {step.tag}
+                                </p>
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
         </div>
     );
