@@ -87,12 +87,27 @@ function HeroSection() {
                 </div>
             </div>
 
-            {/* ---------- SLIDES (crossfade; only the active one is mounted) ---------- */}
-            <div key={current} style={{ animation: reducedMotion ? "none" : "heroIn 700ms ease-out" }}>
-                {(() => {
-                    const Slide = SLIDES[current].Component;
-                    return <Slide />;
-                })()}
+            {/* ---------- SLIDES ----------
+                All 4 are stacked in the same grid cell, so the hero always
+                takes the height of the tallest slide (no jumping). Only the
+                active one is visible and interactive. */}
+            <div className="grid">
+                {SLIDES.map((sl, i) => {
+                    const Slide = sl.Component;
+                    const on = current === i;
+                    return (
+                        <div
+                            key={sl.key}
+                            className={`col-start-1 row-start-1 flex items-center transition-opacity duration-700 ease-out ${on ? "opacity-100" : "pointer-events-none opacity-0"}`}
+                            aria-hidden={!on}
+                            inert={!on}
+                        >
+                            <div className="w-full">
+                                <Slide />
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
 
             {/* ---------- TECHNOLOGY STRIP (separator) — navy with red dots ---------- */}
