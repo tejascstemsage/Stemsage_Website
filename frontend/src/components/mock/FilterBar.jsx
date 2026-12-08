@@ -15,8 +15,8 @@ function FilterBar({ categories, active, onChange }) {
           style={{
             padding: "7px 18px",
             borderRadius: "9999px",
-            border: active === cat ? "2px solid #e11d48" : "2px solid #e2e8f0",
-            background: active === cat ? "#e11d48" : "white",
+            border: active === cat ? "2px solid #C8250E" : "2px solid #e2e8f0",
+            background: active === cat ? "#C8250E" : "white",
             color: active === cat ? "white" : "#475569",
             fontWeight: 700,
             fontSize: "11px",

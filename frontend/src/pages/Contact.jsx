@@ -71,7 +71,7 @@ function InputField({ label, id, error, children }) {
         {label}
       </label>
       {children}
-      {error && <span style={{ fontSize: "11px", color: "#e11d48", fontWeight: 600 }}>{error}</span>}
+      {error && <span style={{ fontSize: "11px", color: "#C8250E", fontWeight: 600 }}>{error}</span>}
     </div>
   );
 }
@@ -168,7 +168,7 @@ function ContactForm() {
   return (
     <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
       {apiError && (
-        <div style={{ padding: "10px 14px", borderRadius: "8px", background: "#fef2f2", border: "1px solid #fca5a5", color: "#b91c1c", fontSize: "13px", fontWeight: 600 }}>
+        <div style={{ padding: "10px 14px", borderRadius: "8px", background: "#fef2f2", border: "1px solid #fca5a5", color: "#A51E0B", fontSize: "13px", fontWeight: 600 }}>
           {apiError}
         </div>
       )}
@@ -236,7 +236,7 @@ function ContactForm() {
         disabled={loading}
         style={{
           padding: "13px",
-          background: loading ? "#94a3b8" : "#e11d48",
+          background: loading ? "#94a3b8" : "#C8250E",
           color: "white",
           border: "none",
           borderRadius: "9999px",
@@ -249,10 +249,10 @@ function ContactForm() {
           opacity: loading ? 0.8 : 1,
         }}
         onMouseEnter={(e) => {
-          if (!loading) e.target.style.background = "#be123c";
+          if (!loading) e.target.style.background = "#A51E0B";
         }}
         onMouseLeave={(e) => {
-          if (!loading) e.target.style.background = "#e11d48";
+          if (!loading) e.target.style.background = "#C8250E";
         }}
       >
         {loading ? "SENDING..." : "Send Message →"}
@@ -272,17 +272,17 @@ function Contact() {
         <div style={{ position: "absolute", bottom: "-70px", right: "-70px", width: "280px", height: "280px", borderRadius: "50%", border: "20px solid rgba(15,23,42,0.04)", pointerEvents: "none" }} />
 
         <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-          <p style={{ fontFamily: "monospace", fontSize: "11px", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#e11d48", margin: "0 0 14px" }}>
+          <p style={{ fontFamily: "monospace", fontSize: "11px", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#C8250E", margin: "0 0 14px" }}>
             CONTACT US // STEMSAGE
           </p>
           <h1 style={{ fontSize: "clamp(2.4rem, 6vw, 4rem)", fontWeight: 900, lineHeight: 1.05, letterSpacing: "-0.03em", color: "#0f172a", margin: "0 0 8px" }}>
             Let's Start a{" "}
-            <span style={{ color: "#e11d48" }}>Conversation.</span>
+            <span style={{ color: "#C8250E" }}>Conversation.</span>
           </h1>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", margin: "16px 0" }}>
-            <span style={{ height: "1px", width: "40px", background: "#e11d48", display: "block" }} />
-            <span style={{ height: "10px", width: "10px", borderRadius: "50%", background: "#e11d48", display: "block" }} />
-            <span style={{ height: "1px", width: "40px", background: "#e11d48", display: "block" }} />
+            <span style={{ height: "1px", width: "40px", background: "#C8250E", display: "block" }} />
+            <span style={{ height: "10px", width: "10px", borderRadius: "50%", background: "#C8250E", display: "block" }} />
+            <span style={{ height: "1px", width: "40px", background: "#C8250E", display: "block" }} />
           </div>
           <p style={{ fontSize: "clamp(1rem, 2vw, 1.15rem)", color: "#475569", maxWidth: "560px", lineHeight: 1.75, margin: 0 }}>
             Have a question, want to enrol in a programme, or looking to collaborate? Reach out — we'd love to hear from you.
@@ -297,7 +297,7 @@ function Contact() {
           {/* ── LEFT: Contact Details ── */}
           <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
             <div>
-              <p style={{ fontFamily: "monospace", fontSize: "11px", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#e11d48", margin: "0 0 10px" }}>
+              <p style={{ fontFamily: "monospace", fontSize: "11px", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#C8250E", margin: "0 0 10px" }}>
                 Get In Touch
               </p>
               <h2 style={{ fontSize: "26px", fontWeight: 900, color: "#0f172a", margin: "0 0 12px", letterSpacing: "-0.02em" }}>
@@ -323,7 +323,7 @@ function Contact() {
                       target={item.target || "_self"}
                       rel="noopener noreferrer"
                       style={{ fontSize: "14px", fontWeight: 700, color: "#0f172a", textDecoration: "none" }}
-                      onMouseEnter={(e) => (e.target.style.color = "#e11d48")}
+                      onMouseEnter={(e) => (e.target.style.color = "#C8250E")}
                       onMouseLeave={(e) => (e.target.style.color = "#0f172a")}
                     >
                       {item.value}
@@ -342,7 +342,7 @@ function Contact() {
               target="_blank"
               rel="noopener noreferrer"
               style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", padding: "13px 24px", background: "#0f172a", color: "white", borderRadius: "9999px", fontWeight: 700, fontSize: "12px", letterSpacing: "0.1em", textTransform: "uppercase", textDecoration: "none", transition: "background 0.15s" }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = "#e11d48")}
+              onMouseEnter={(e) => (e.currentTarget.style.background = "#C8250E")}
               onMouseLeave={(e) => (e.currentTarget.style.background = "#0f172a")}
             >
               ✉️ &nbsp;Email Us Directly
@@ -352,7 +352,7 @@ function Contact() {
           {/* ── RIGHT: Contact Form ── */}
           <div style={{ background: "white", borderRadius: "16px", border: "1px solid #e2e8f0", padding: "36px", boxShadow: "0 4px 24px rgba(0,0,0,0.07)" }}>
             <div style={{ marginBottom: "28px" }}>
-              <p style={{ fontFamily: "monospace", fontSize: "10px", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#e11d48", margin: "0 0 8px" }}>
+              <p style={{ fontFamily: "monospace", fontSize: "10px", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#C8250E", margin: "0 0 8px" }}>
                 Enquiry Form
               </p>
               <h2 style={{ fontSize: "22px", fontWeight: 900, color: "#0f172a", margin: 0, letterSpacing: "-0.02em" }}>
@@ -369,7 +369,7 @@ function Contact() {
         <div style={{ position: "absolute", inset: 0, opacity: 0.05, backgroundImage: "linear-gradient(rgba(255,255,255,.4) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.4) 1px, transparent 1px)", backgroundSize: "50px 50px", pointerEvents: "none" }} />
         <div style={{ maxWidth: "800px", margin: "0 auto", position: "relative" }}>
           <div style={{ textAlign: "center", marginBottom: "48px" }}>
-            <p style={{ fontFamily: "monospace", fontSize: "11px", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#e11d48", margin: "0 0 12px" }}>
+            <p style={{ fontFamily: "monospace", fontSize: "11px", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#C8250E", margin: "0 0 12px" }}>
               Quick Answers
             </p>
             <h2 style={{ fontSize: "clamp(1.6rem, 3.5vw, 2.2rem)", fontWeight: 900, color: "white", letterSpacing: "-0.02em", margin: 0 }}>

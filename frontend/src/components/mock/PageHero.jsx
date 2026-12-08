@@ -25,7 +25,7 @@ function PageHero({ label, heading, headingAccent, subtext, cta }) {
             fontWeight: 700,
             letterSpacing: "0.2em",
             textTransform: "uppercase",
-            color: "#e11d48",
+            color: "#C8250E",
             marginBottom: "20px",
           }}
         >
@@ -45,15 +45,15 @@ function PageHero({ label, heading, headingAccent, subtext, cta }) {
         >
           {heading}
           {headingAccent && (
-            <span style={{ color: "#e11d48" }}> {headingAccent}</span>
+            <span style={{ color: "#C8250E" }}> {headingAccent}</span>
           )}
         </h1>
 
         {/* Red divider */}
         <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "20px" }}>
-          <span style={{ height: "1px", width: "40px", background: "#e11d48", display: "block" }} />
-          <span style={{ height: "10px", width: "10px", borderRadius: "50%", background: "#e11d48", display: "block" }} />
-          <span style={{ height: "1px", width: "40px", background: "#e11d48", display: "block" }} />
+          <span style={{ height: "1px", width: "40px", background: "#C8250E", display: "block" }} />
+          <span style={{ height: "10px", width: "10px", borderRadius: "50%", background: "#C8250E", display: "block" }} />
+          <span style={{ height: "1px", width: "40px", background: "#C8250E", display: "block" }} />
         </div>
 
         {/* Subtext */}
@@ -76,7 +76,7 @@ function PageHero({ label, heading, headingAccent, subtext, cta }) {
             style={{
               display: "inline-block",
               padding: "12px 28px",
-              background: "#e11d48",
+              background: "#C8250E",
               color: "white",
               fontWeight: 700,
               fontSize: "12px",
@@ -86,8 +86,8 @@ function PageHero({ label, heading, headingAccent, subtext, cta }) {
               textDecoration: "none",
               transition: "background 0.2s",
             }}
-            onMouseEnter={(e) => (e.target.style.background = "#be123c")}
-            onMouseLeave={(e) => (e.target.style.background = "#e11d48")}
+            onMouseEnter={(e) => (e.target.style.background = "#A51E0B")}
+            onMouseLeave={(e) => (e.target.style.background = "#C8250E")}
           >
             {cta.label}
           </a>

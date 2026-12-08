@@ -277,8 +277,8 @@ function HeroSection() {
                 </div>
             </div>
 
-            {/* ---------- RED TECHNOLOGY STRIP (separator) ---------- */}
-            <div className="relative w-full overflow-hidden whitespace-nowrap bg-red-600 py-[11px]">
+            {/* ---------- TECHNOLOGY STRIP (separator) — navy with red dots ---------- */}
+            <div className="relative w-full overflow-hidden whitespace-nowrap bg-navy-900 py-[11px]">
                 <div className="hero-ticker-track inline-flex">
                     {[...TICKER_ITEMS, ...TICKER_ITEMS].map((item, idx) => (
                         <span
@@ -287,7 +287,7 @@ function HeroSection() {
                             aria-hidden={idx >= TICKER_ITEMS.length}
                         >
                             {item}
-                            <span className="ml-[18px] text-[10px] text-white/60">●</span>
+                            <span className="ml-[18px] text-[10px] text-red-400">●</span>
                         </span>
                     ))}
                 </div>
