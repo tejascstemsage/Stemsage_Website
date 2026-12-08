@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF1F8"/><stop offset="1" stop-color="#DDE3EF"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD9A8" stop-opacity=".95"/><stop offset=".55" stop-color="#FFB37A" stop-opacity=".35"/><stop offset="1" stop-color="#FFB37A" stop-opacity="0"/></radialGradient>
+<linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9A07A"/><stop offset="1" stop-color="#A86E4D"/></linearGradient>
+<linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A3B6E"/><stop offset="1" stop-color="#0B142E"/></linearGradient>
+<linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4472B"/><stop offset="1" stop-color="#9E1C09"/></linearGradient>
+<linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9A27A"/><stop offset="1" stop-color="#8E6A47"/></linearGradient>
+<linearGradient id="pcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F8F5B"/><stop offset="1" stop-color="#145233"/></linearGradient>
+<linearGradient id="chassis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34497F"/><stop offset="1" stop-color="#0F1B3D"/></linearGradient>
+<radialGradient id="wheel" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#4A4A4A"/><stop offset="1" stop-color="#121212"/></radialGradient>
+<radialGradient id="hub" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FFD46B"/><stop offset="1" stop-color="#E08A00"/></radialGradient>
+<linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A2A22"/><stop offset="1" stop-color="#120C09"/></linearGradient>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0F1B3D" flood-opacity=".22"/></filter>
+<filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+
+<style>
+.bot{animation:drive 3.2s ease-in-out infinite}
+.wheel{animation:spin .6s linear infinite;transform-box:fill-box;transform-origin:center}
+.wheel2{animation:spin .6s linear infinite;transform-box:fill-box;transform-origin:center}
+.arm{animation:wave 1s ease-in-out infinite;transform-origin:250px 210px}
+.sig{animation:sig 1.2s ease-out infinite}
+.led{animation:led .5s steps(2) infinite}
+.conf1{animation:fall 3s linear infinite} .conf2{animation:fall 3.6s linear infinite .8s} .conf3{animation:fall 2.8s linear infinite 1.4s}
+.flag{animation:flag 1s ease-in-out infinite;transform-origin:512px 300px}
+@keyframes drive{0%,100%{transform:translateX(-25px)}50%{transform:translateX(35px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+@keyframes sig{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.4)}}
+@keyframes led{0%{opacity:1}100%{opacity:.2}}
+@keyframes fall{0%{transform:translateY(-40px) rotate(0)}100%{transform:translateY(160px) rotate(300deg);opacity:0}}
+@keyframes flag{0%,100%{transform:skewY(0)}50%{transform:skewY(-6deg)}}
+</style>
+<rect width="600" height="500" rx="32" fill="url(#bg)"/>
+<circle cx="470" cy="110" r="120" fill="url(#glow)" opacity=".7"/>
+<!-- arena -->
+<ellipse cx="300" cy="410" rx="285" ry="78" fill="#0F1B3D" opacity=".12" filter="url(#soft)"/>
+<ellipse cx="300" cy="400" rx="280" ry="74" fill="#2A3B6E"/>
+<ellipse cx="300" cy="394" rx="268" ry="66" fill="#33498A"/>
+<ellipse cx="300" cy="394" rx="200" ry="40" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="22 14" opacity=".75"/>
+<!-- target zone -->
+<ellipse cx="505" cy="415" rx="40" ry="14" fill="#C8250E" opacity=".9"/><ellipse cx="505" cy="415" rx="24" ry="8" fill="#fff"/><ellipse cx="505" cy="415" rx="9" ry="3" fill="#C8250E"/>
+<!-- flag -->
+<g class="flag"><rect x="510" y="300" width="5" height="100" fill="#0F1B3D"/>
+<g><rect x="515" y="300" width="16" height="12" fill="#0F1B3D"/><rect x="531" y="300" width="16" height="12" fill="#fff"/><rect x="515" y="312" width="16" height="12" fill="#fff"/><rect x="531" y="312" width="16" height="12" fill="#0F1B3D"/></g></g>
+<!-- robot carrying package -->
+<g class="bot"><g transform="translate(395 380) scale(.78)">
+<path d="M-170 -10 h55 M-180 10 h50 M-160 28 h40" stroke="#FDBA74" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+<g filter="url(#sh)">
+<rect x="-95" y="-34" width="190" height="56" rx="14" fill="url(#chassis)"/>
+<rect x="-95" y="-34" width="190" height="10" rx="5" fill="#fff" opacity=".12"/>
+<rect x="-70" y="-62" width="96" height="32" rx="6" fill="url(#pcb)"/>
+<g fill="#E8E8E8"><rect x="-62" y="-57" width="7" height="5"/><rect x="-50" y="-57" width="7" height="5"/><rect x="-38" y="-57" width="7" height="5"/><rect x="-26" y="-57" width="7" height="5"/><rect x="-14" y="-57" width="7" height="5"/></g>
+<rect x="-46" y="-48" width="28" height="13" rx="2" fill="#151515"/>
+<circle cx="14" cy="-46" r="4" class="led" fill="#FF5A3C"/>
+<g transform="translate(58 -48)"><rect x="-27" y="-13" width="54" height="24" rx="5" fill="#2563EB"/><circle cx="-12" cy="-1" r="10" fill="#E5E7EB" stroke="#94A3B8" stroke-width="3"/><circle cx="12" cy="-1" r="10" fill="#E5E7EB" stroke="#94A3B8" stroke-width="3"/><circle cx="-12" cy="-1" r="4" fill="#475569"/><circle cx="12" cy="-1" r="4" fill="#475569"/></g>
+<path d="M-30 -62 q20 -40 70 -18" stroke="#E4472B" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M-20 -62 q30 -55 85 -12" stroke="#F59E0B" stroke-width="4" fill="none" stroke-linecap="round"/>
+<g class="wheel"><circle cx="-62" cy="26" r="30" fill="url(#wheel)"/><circle cx="-62" cy="26" r="14" fill="url(#hub)"/><path d="M-62 14 v24 M-74 26 h24" stroke="#B36B00" stroke-width="3"/></g>
+<g class="wheel2"><circle cx="62" cy="26" r="30" fill="url(#wheel)"/><circle cx="62" cy="26" r="14" fill="url(#hub)"/><path d="M62 14 v24 M50 26 h24" stroke="#B36B00" stroke-width="3"/></g>
+</g>
+
+<g transform="translate(-20 -100)" filter="url(#sh)"><rect x="-30" y="-24" width="60" height="44" rx="4" fill="#D6A56F"/><path d="M-30 -10 h60 M0 -24 v44" stroke="#B5844F" stroke-width="4"/></g>
+<g class="sig" style="transform-origin:-20px -140px"><path d="M-40 -140 q20 -18 40 0" stroke="#C8250E" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+</g></g>
+<!-- student cheering -->
+<g transform="translate(-10 80) scale(.92)">
+<path d="M70 300 q0 -110 95 -110 q95 0 95 110z" fill="url(#red)" filter="url(#sh)"/>
+<path d="M130 196 q35 26 70 0" fill="none" stroke="#fff" stroke-width="5" opacity=".6"/>
+<g filter="url(#sh)"><circle cx="165" cy="128" r="50" fill="url(#skin)"/>
+<path d="M115 120 q-4 -64 52 -64 q56 0 52 52 q-14 -22 -44 -24 q-20 14 -44 12 q-10 8 -16 24z" fill="url(#hair)"/></g>
+<path d="M144 128 q6 -7 12 0 M174 128 q6 -7 12 0" stroke="#1E1B18" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path d="M148 148 q17 20 34 0 z" fill="#7F1D1D"/><path d="M154 150 q11 6 22 0" fill="#fff"/>
+<circle cx="140" cy="142" r="8" fill="#E77F6B" opacity=".4"/><circle cx="190" cy="142" r="8" fill="#E77F6B" opacity=".4"/>
+<g class="arm"><path d="M240 225 q44 -50 52 -125" stroke="url(#red)" stroke-width="24" stroke-linecap="round" fill="none"/><circle cx="292" cy="96" r="16" fill="url(#skin)"/></g>
+<path d="M95 230 q20 45 62 52" stroke="url(#red)" stroke-width="24" stroke-linecap="round" fill="none"/>
+<g filter="url(#sh)"><rect x="140" y="262" width="66" height="40" rx="12" fill="url(#navy)"/><circle cx="158" cy="282" r="7" fill="#E4472B"/><circle cx="188" cy="282" r="7" fill="#F59E0B"/><rect x="170" y="252" width="4" height="12" fill="#0F1B3D"/></g>
+</g>
+<!-- confetti -->
+<g class="conf1"><rect x="380" y="60" width="10" height="5" fill="#F59E0B"/></g>
+<g class="conf2"><rect x="430" y="40" width="8" height="8" rx="4" fill="#C8250E"/></g>
+<g class="conf3"><rect x="350" y="30" width="10" height="5" fill="#8B5CF6"/></g>
+<g class="conf1"><rect x="500" y="50" width="6" height="10" fill="#22C55E"/></g>
+<g class="conf2"><rect x="300" y="70" width="9" height="5" fill="#2563EB"/></g>
+</svg>

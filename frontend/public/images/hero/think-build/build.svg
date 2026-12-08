@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF1F8"/><stop offset="1" stop-color="#DDE3EF"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD9A8" stop-opacity=".95"/><stop offset=".55" stop-color="#FFB37A" stop-opacity=".35"/><stop offset="1" stop-color="#FFB37A" stop-opacity="0"/></radialGradient>
+<linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9A07A"/><stop offset="1" stop-color="#A86E4D"/></linearGradient>
+<linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A3B6E"/><stop offset="1" stop-color="#0B142E"/></linearGradient>
+<linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4472B"/><stop offset="1" stop-color="#9E1C09"/></linearGradient>
+<linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9A27A"/><stop offset="1" stop-color="#8E6A47"/></linearGradient>
+<linearGradient id="pcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F8F5B"/><stop offset="1" stop-color="#145233"/></linearGradient>
+<linearGradient id="chassis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34497F"/><stop offset="1" stop-color="#0F1B3D"/></linearGradient>
+<radialGradient id="wheel" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#4A4A4A"/><stop offset="1" stop-color="#121212"/></radialGradient>
+<radialGradient id="hub" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FFD46B"/><stop offset="1" stop-color="#E08A00"/></radialGradient>
+<linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A2A22"/><stop offset="1" stop-color="#120C09"/></linearGradient>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0F1B3D" flood-opacity=".22"/></filter>
+<filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+
+<style>
+.driver{animation:turn 1.2s ease-in-out infinite;transform-origin:430px 250px}
+.lhand{animation:nudge 2.4s ease-in-out infinite}
+.spark{animation:spark 1.2s ease-in-out infinite;transform-origin:370px 238px}
+.led{animation:led 1s steps(2) infinite}
+.float1{animation:fl 5s ease-in-out infinite}
+@keyframes turn{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+@keyframes nudge{0%,100%{transform:translate(0,0)}50%{transform:translate(5px,-3px)}}
+@keyframes spark{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+@keyframes led{0%{opacity:1}100%{opacity:.2}}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+</style>
+<rect width="600" height="500" rx="32" fill="url(#bg)"/>
+<circle cx="140" cy="110" r="110" fill="url(#glow)" opacity=".6"/>
+<!-- pegboard -->
+<g opacity=".5"><rect x="330" y="40" width="230" height="150" rx="12" fill="#CBD5E1"/>
+<g fill="#A8B3C7"><circle cx="350" cy="60" r="3"/><circle cx="350" cy="82" r="3"/><circle cx="350" cy="104" r="3"/><circle cx="350" cy="126" r="3"/><circle cx="350" cy="148" r="3"/><circle cx="350" cy="170" r="3"/><circle cx="372" cy="60" r="3"/><circle cx="372" cy="82" r="3"/><circle cx="372" cy="104" r="3"/><circle cx="372" cy="126" r="3"/><circle cx="372" cy="148" r="3"/><circle cx="372" cy="170" r="3"/><circle cx="394" cy="60" r="3"/><circle cx="394" cy="82" r="3"/><circle cx="394" cy="104" r="3"/><circle cx="394" cy="126" r="3"/><circle cx="394" cy="148" r="3"/><circle cx="394" cy="170" r="3"/><circle cx="416" cy="60" r="3"/><circle cx="416" cy="82" r="3"/><circle cx="416" cy="104" r="3"/><circle cx="416" cy="126" r="3"/><circle cx="416" cy="148" r="3"/><circle cx="416" cy="170" r="3"/><circle cx="438" cy="60" r="3"/><circle cx="438" cy="82" r="3"/><circle cx="438" cy="104" r="3"/><circle cx="438" cy="126" r="3"/><circle cx="438" cy="148" r="3"/><circle cx="438" cy="170" r="3"/><circle cx="460" cy="60" r="3"/><circle cx="460" cy="82" r="3"/><circle cx="460" cy="104" r="3"/><circle cx="460" cy="126" r="3"/><circle cx="460" cy="148" r="3"/><circle cx="460" cy="170" r="3"/><circle cx="482" cy="60" r="3"/><circle cx="482" cy="82" r="3"/><circle cx="482" cy="104" r="3"/><circle cx="482" cy="126" r="3"/><circle cx="482" cy="148" r="3"/><circle cx="482" cy="170" r="3"/><circle cx="504" cy="60" r="3"/><circle cx="504" cy="82" r="3"/><circle cx="504" cy="104" r="3"/><circle cx="504" cy="126" r="3"/><circle cx="504" cy="148" r="3"/><circle cx="504" cy="170" r="3"/><circle cx="526" cy="60" r="3"/><circle cx="526" cy="82" r="3"/><circle cx="526" cy="104" r="3"/><circle cx="526" cy="126" r="3"/><circle cx="526" cy="148" r="3"/><circle cx="526" cy="170" r="3"/><circle cx="548" cy="60" r="3"/><circle cx="548" cy="82" r="3"/><circle cx="548" cy="104" r="3"/><circle cx="548" cy="126" r="3"/><circle cx="548" cy="148" r="3"/><circle cx="548" cy="170" r="3"/></g>
+<path d="M370 70 v50 M372 120 l-8 14 h16z" stroke="#64748B" stroke-width="5" fill="#64748B"/>
+<circle cx="440" cy="95" r="22" fill="none" stroke="#C8250E" stroke-width="6"/>
+<rect x="500" y="66" width="10" height="70" rx="4" fill="#F59E0B"/></g>
+<!-- table -->
+<path d="M30 320 L570 320 L600 500 L0 500 Z" fill="url(#desk)"/>
+<path d="M30 320 L570 320 L574 334 L26 334 Z" fill="#fff" opacity=".22"/>
+<!-- cutting mat -->
+<path d="M120 350 L480 350 L505 470 L95 470 Z" fill="#1F6E4A"/>
+<g stroke="#2E8B5E" stroke-width="1.5"><path d="M120 350 L95 470"/><path d="M154 350 L136 470"/><path d="M187 350 L177 470"/><path d="M221 350 L218 470"/><path d="M254 350 L259 470"/><path d="M288 350 L300 470"/><path d="M321 350 L341 470"/><path d="M355 350 L382 470"/><path d="M388 350 L423 470"/><path d="M422 350 L464 470"/><path d="M455 350 L505 470"/><path d="M112 390 H488 M104 430 H496"/></g>
+<!-- robot -->
+<g transform="translate(300 330)"><g filter="url(#sh)">
+<rect x="-95" y="-34" width="190" height="56" rx="14" fill="url(#chassis)"/>
+<rect x="-95" y="-34" width="190" height="10" rx="5" fill="#fff" opacity=".12"/>
+<rect x="-70" y="-62" width="96" height="32" rx="6" fill="url(#pcb)"/>
+<g fill="#E8E8E8"><rect x="-62" y="-57" width="7" height="5"/><rect x="-50" y="-57" width="7" height="5"/><rect x="-38" y="-57" width="7" height="5"/><rect x="-26" y="-57" width="7" height="5"/><rect x="-14" y="-57" width="7" height="5"/></g>
+<rect x="-46" y="-48" width="28" height="13" rx="2" fill="#151515"/>
+<circle cx="14" cy="-46" r="4" class="led" fill="#FF5A3C"/>
+<g transform="translate(58 -48)"><rect x="-27" y="-13" width="54" height="24" rx="5" fill="#2563EB"/><circle cx="-12" cy="-1" r="10" fill="#E5E7EB" stroke="#94A3B8" stroke-width="3"/><circle cx="12" cy="-1" r="10" fill="#E5E7EB" stroke="#94A3B8" stroke-width="3"/><circle cx="-12" cy="-1" r="4" fill="#475569"/><circle cx="12" cy="-1" r="4" fill="#475569"/></g>
+<path d="M-30 -62 q20 -40 70 -18" stroke="#E4472B" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M-20 -62 q30 -55 85 -12" stroke="#F59E0B" stroke-width="4" fill="none" stroke-linecap="round"/>
+<g class="wheel"><circle cx="-62" cy="26" r="30" fill="url(#wheel)"/><circle cx="-62" cy="26" r="14" fill="url(#hub)"/><path d="M-62 14 v24 M-74 26 h24" stroke="#B36B00" stroke-width="3"/></g>
+<g class="wheel2"><circle cx="62" cy="26" r="30" fill="url(#wheel)"/><circle cx="62" cy="26" r="14" fill="url(#hub)"/><path d="M62 14 v24 M50 26 h24" stroke="#B36B00" stroke-width="3"/></g>
+</g>
+</g>
+<!-- spark at screw point -->
+<g class="spark"><path d="M370 226 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#FFE08A"/></g>
+<!-- left hand holding wire -->
+<g class="lhand">
+<path d="M-20 240 q110 4 168 36" stroke="url(#navy)" stroke-width="58" stroke-linecap="round" fill="none"/>
+<path d="M-20 228 q100 2 160 30" stroke="#fff" stroke-width="5" opacity=".12" fill="none"/>
+<ellipse cx="178" cy="285" rx="36" ry="26" fill="url(#skin)"/>
+<path d="M196 270 q16 -4 24 6" stroke="url(#skin)" stroke-width="12" stroke-linecap="round" fill="none"/>
+<path d="M212 278 q30 -40 60 -52" stroke="#E4472B" stroke-width="5" fill="none" stroke-linecap="round"/>
+</g>
+<!-- right hand + screwdriver -->
+<g class="driver">
+<path d="M640 150 q-110 30 -175 80" stroke="url(#red)" stroke-width="58" stroke-linecap="round" fill="none"/>
+<ellipse cx="452" cy="240" rx="34" ry="26" fill="url(#skin)"/>
+<g transform="rotate(32 410 250)"><rect x="392" y="241" width="54" height="20" rx="7" fill="#F59E0B"/><rect x="392" y="241" width="54" height="6" rx="3" fill="#fff" opacity=".35"/><rect x="340" y="248" width="54" height="6" fill="#9CA3AF"/></g>
+</g>
+<!-- parts tray -->
+<g transform="translate(110 470)" filter="url(#sh)"><rect x="0" y="-38" width="110" height="30" rx="6" fill="#E2E8F0"/>
+<circle cx="20" cy="-23" r="7" fill="#C8250E"/><circle cx="40" cy="-23" r="7" fill="#22C55E"/><circle cx="60" cy="-23" r="7" fill="#F59E0B"/><rect x="74" y="-30" width="26" height="14" rx="2" fill="#1F2937"/></g>
+<g transform="translate(410 465)" filter="url(#sh)"><rect x="0" y="-40" width="90" height="36" rx="6" fill="#fff"/>
+<g fill="#CBD5E1"><circle cx="12" cy="-28" r="2.6"/><circle cx="12" cy="-16" r="2.6"/><circle cx="23" cy="-28" r="2.6"/><circle cx="23" cy="-16" r="2.6"/><circle cx="34" cy="-28" r="2.6"/><circle cx="34" cy="-16" r="2.6"/><circle cx="45" cy="-28" r="2.6"/><circle cx="45" cy="-16" r="2.6"/><circle cx="56" cy="-28" r="2.6"/><circle cx="56" cy="-16" r="2.6"/><circle cx="67" cy="-28" r="2.6"/><circle cx="67" cy="-16" r="2.6"/><circle cx="78" cy="-28" r="2.6"/><circle cx="78" cy="-16" r="2.6"/></g></g>
+<g transform="translate(90 120)"><g class="float1"><circle r="18" fill="none" stroke="#8B5CF6" stroke-width="4"/><g stroke="#8B5CF6" stroke-width="5" stroke-linecap="round"><path d="M0 -28 v6 M0 22 v6 M-28 0 h6 M22 0 h6"/></g></g></g>
+</svg>

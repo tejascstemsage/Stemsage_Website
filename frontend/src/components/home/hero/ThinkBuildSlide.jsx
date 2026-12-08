@@ -10,74 +10,29 @@ const STEPS = [
     {
         id: "think",
         word: "Think",
-        tag: "Plan the robot at the workbench",
-        image: "/images/hero/think-build/think.webp",
-        position: "50% 45%",
+        tag: "Spark an idea and sketch it",
+        image: "/images/hero/think-build/think.svg",
+        position: "50% 50%",
     },
     {
         id: "build",
         word: "Build",
         tag: "Wire, code, assemble",
-        image: "/images/hero/think-build/build.webp",
-        position: "20% 74%",
+        image: "/images/hero/think-build/build.svg",
+        position: "50% 50%",
     },
     {
         id: "real",
         word: "Make",
-        tag: "Robots ready for the match",
-        image: "/images/hero/think-build/make-real.webp",
-        position: "45% 40%",
+        tag: "Watch it work in the real world",
+        image: "/images/hero/think-build/make-real.svg",
+        position: "50% 50%",
     },
 ];
 
 const TOPICS = ["AI", "Robotics", "STEM", "Drones", "Electronics", "Innovation"];
 const EXPLORE_LINK = "/services";
-const STEP_MS = 3000;
-
-/* Card placement for the staircase (desktop). */
-const CARD_LAYOUT = [
-    "lg:left-0 lg:top-0 lg:w-[50%] lg:aspect-[16/10]",
-    "lg:left-[25%] lg:top-[33%] lg:w-[50%] lg:aspect-[16/10]",
-    "lg:right-0 lg:top-[54%] lg:w-[40%] lg:aspect-square",
-];
-
-function StepCard({ step, index, active, onActivate }) {
-    return (
-        <button
-            type="button"
-            onMouseEnter={onActivate}
-            onFocus={onActivate}
-            onClick={onActivate}
-            aria-pressed={active}
-            aria-label={`Step ${index + 1}: ${step.word} it. ${step.tag}`}
-            className={`group relative block w-full overflow-hidden rounded-2xl bg-slate-200 text-left shadow-xl outline-none ring-red-600 ring-offset-2 transition-all duration-700 ease-out focus-visible:ring-2 lg:absolute ${CARD_LAYOUT[index]} ${active ? "z-20 shadow-slate-900/25 lg:scale-[1.04]" : "z-10 shadow-slate-900/10"} aspect-[3/4] sm:aspect-[4/3]`}
-        >
-            <img
-                src={step.image}
-                alt=""
-                loading={index === 0 ? "eager" : "lazy"}
-                className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ${active ? "saturate-100 brightness-100" : "saturate-[0.5] brightness-90"}`}
-                style={{ objectPosition: step.position }}
-            />
-            <div
-                className={`absolute inset-0 transition-opacity duration-700 ${active ? "opacity-100" : "opacity-60"}`}
-                style={{ background: "linear-gradient(to top, rgba(15,27,61,0.88) 0%, rgba(15,27,61,0.15) 55%, rgba(15,27,61,0) 75%)" }}
-            />
-            
-            <div className="absolute bottom-0 left-0 flex items-end gap-3 p-2.5 sm:p-5">
-                <span className={`flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full text-sm font-extrabold transition-colors duration-500 ${active ? "bg-red-600 text-white" : "bg-white text-slate-900"}`}>
-                    {index + 1}
-                </span>
-                <span className={`hidden transition-opacity duration-500 sm:block ${active ? "opacity-100" : "opacity-0"}`}>
-                    <span className="block text-lg font-extrabold uppercase leading-none tracking-tight text-white sm:text-xl">
-                        {step.word} it{index === 2 ? " real" : ""}
-                    </span>
-                    <span className="mt-1 block text-xs text-white/85 sm:text-sm">{step.tag}</span>
-                </span>
-            </div>
-        </button>
-    );
-}
+const STEP_MS = 4000;
 
 export default function ThinkBuildSlide() {
     const [active, setActive] = useState(0);
@@ -154,41 +109,54 @@ export default function ThinkBuildSlide() {
                 </div>
             </div>
 
-            {/* ---------- STAIRCASE OF 3 PHOTO CARDS ---------- */}
-            <div
-                className="relative grid grid-cols-3 gap-2 sm:gap-3 lg:block lg:h-[560px]"
-                onMouseEnter={() => setPaused(true)}
-                onMouseLeave={() => setPaused(false)}
-            >
-                {/* Dashed path joining the steps (desktop) */}
-                <svg
-                    className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
-                    viewBox="0 0 100 100"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                >
-                    <path
-                        d="M 20 30 C 20 45, 30 45, 40 52 S 68 60, 80 70"
-                        fill="none"
-                        stroke="#8b5cf6"
-                        strokeOpacity="0.55"
-                        strokeWidth="0.6"
-                        strokeDasharray="2 1.6"
-                        strokeLinecap="round"
-                        vectorEffect="non-scaling-stroke"
-                        style={{ strokeWidth: 3 }}
-                    />
-                </svg>
+            {/* ---------- ILLUSTRATION STAGE ---------- */}
+            <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+                <div className="relative mx-auto aspect-[6/5] w-full max-w-[560px] overflow-hidden rounded-[2rem] bg-[#EEF1F8] shadow-2xl shadow-slate-900/15 ring-1 ring-black/5">
+                    {STEPS.map((step, i) => (
+                        <img
+                            key={step.id}
+                            src={step.image}
+                            alt={`${step.word} it${i === 2 ? " real" : ""}: ${step.tag}`}
+                            loading={i === 0 ? "eager" : "lazy"}
+                            className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out ${active === i ? "scale-100 opacity-100" : "scale-[1.04] opacity-0"}`}
+                        />
+                    ))}
+                </div>
 
-                {STEPS.map((s, i) => (
-                    <StepCard
-                        key={s.id}
-                        step={s}
-                        index={i}
-                        active={active === i}
-                        onActivate={() => setActive(i)}
-                    />
-                ))}
+                {/* Step selector */}
+                <ol className="mx-auto mt-5 grid max-w-[560px] grid-cols-3 gap-2 sm:gap-3">
+                    {STEPS.map((step, i) => (
+                        <li key={step.id}>
+                            <button
+                                type="button"
+                                onClick={() => setActive(i)}
+                                onMouseEnter={() => setActive(i)}
+                                aria-pressed={active === i}
+                                className={`relative w-full overflow-hidden rounded-xl border px-3 py-3 text-left transition-all duration-300 ${active === i ? "border-slate-900 bg-slate-900 text-white shadow-lg" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"}`}
+                            >
+                                <span className="flex items-center gap-2">
+                                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold ${active === i ? "bg-red-600 text-white" : "bg-slate-100 text-slate-700"}`}>
+                                        {i + 1}
+                                    </span>
+                                    <span className="text-[13px] font-extrabold uppercase leading-tight tracking-tight sm:text-sm">
+                                        {step.word} it{i === 2 ? " real" : ""}
+                                    </span>
+                                </span>
+                                <span className={`mt-1 hidden text-xs leading-snug sm:block ${active === i ? "text-white/75" : "text-slate-500"}`}>
+                                    {step.tag}
+                                </span>
+                                {active === i && !paused && !reducedMotion && (
+                                    <span
+                                        key={`p-${active}`}
+                                        className="absolute bottom-0 left-0 h-[3px] bg-red-500"
+                                        style={{ animation: `tbProgress ${STEP_MS}ms linear forwards` }}
+                                    />
+                                )}
+                            </button>
+                        </li>
+                    ))}
+                </ol>
+                <style>{`@keyframes tbProgress { from { width: 0% } to { width: 100% } }`}</style>
             </div>
         </div>
     );
