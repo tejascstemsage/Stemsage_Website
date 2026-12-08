@@ -1,12 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import {
-    Blocks,
-    Cog,
-    FlaskConical,
-    GraduationCap,
-    Presentation,
-    School,
+    Atom, BadgeCheck, Blocks, Bookmark, BookOpen, Boxes, Briefcase, Bot, CalendarRange, Cog, Combine,
+    Factory, FlaskConical, GraduationCap, Hammer, Laptop, Lightbulb, MonitorPlay, Package, Presentation,
+    Printer, Puzzle, Rocket, School, Shapes, Sparkles, Tent, Users, Wrench,
 } from "lucide-react";
+
+/* Small icon for each topic (falls back to Sparkles). */
+const ITEM_ICONS = {
+    "Montessori STEM Curriculum": Shapes, "Teacher Capacity Building Programs": Users, "Mont Lab Infra": Puzzle,
+    "Educational Kits": Package, "Workshops": Hammer, "Bootcamps": Tent, "Self Learning Curriculums": MonitorPlay,
+    "Science Lab": FlaskConical, "STEM Lab": Atom, "Composite Skill Labs": Combine, "Innovation Labs": Lightbulb,
+    "Yearlong Curriculums": CalendarRange, "STEM Kits": Boxes, "MY STEM BOX": Package, "STEM Books": BookOpen, "STEM LMS": Laptop,
+    "Maker Space": Wrench, "Space Lab": Rocket, "Robotics & AI Lab": Bot, "3D Printing Lab": Printer,
+    "Yearlong Curriculum": CalendarRange, "Engineering Books": Bookmark, "Engineering LMS": Laptop,
+    "Industrial Trainings": Factory, "Internship & Placement Support in STEM": Briefcase,
+    "Teachers Capacity Building Program": BadgeCheck,
+};
 
 /* ============================================================
    END-TO-END TECHNOLOGY AND FUTURE LEARNING ECOSYSTEM
@@ -53,38 +62,36 @@ const BRANCHES = {
     },
 };
 
-/* ---------- Desktop canvas layout (1240 x 700) ---------- */
+/* ---------- Desktop canvas layout (1240 x 780): STEMSAGE in the centre ---------- */
 const W = 1240;
-const H = 700;
-const HUB = { x: 130, y: 350 };
+const H = 760;
+const HUB = { x: 620, y: 330 };
+/* Pills hug their inner edge: left-side pills end at x, right-side pills start at x. */
 const PILLS = {
-    early: { x: 400, y: 95 },
-    school: { x: 400, y: 350 },
-    stem: { x: 720, y: 170 },
-    eng: { x: 720, y: 520 },
-    higher: { x: 400, y: 610 },
-    teachers: { x: 130, y: 610 },
+    early: { x: 400, y: 70 },
+    teachers: { x: 400, y: 330 },
+    stem: { x: 400, y: 590 },
+    higher: { x: 840, y: 70, right: true },
+    school: { x: 840, y: 330, right: true },
+    eng: { x: 840, y: 590, right: true },
 };
-/* top-left of each chip group, and its width */
 const CHIPS = {
-    early: { x: 300, y: 135, w: 330 },
-    school: { x: 300, y: 395, w: 225 },
-    stem: { x: 830, y: 90, w: 400 },
-    eng: { x: 830, y: 445, w: 400 },
-    higher: { x: 520, y: 590, w: 300 },
-    teachers: { x: 20, y: 650, w: 280 },
+    early: { x: 30, y: 112, w: 370 },
+    teachers: { x: 30, y: 372, w: 370 },
+    stem: { x: 0, y: 632, w: 400 },
+    higher: { x: 840, y: 112, w: 370, right: true },
+    school: { x: 840, y: 372, w: 370, right: true },
+    eng: { x: 840, y: 632, w: 400, right: true },
 };
+const SUBTITLE = { stem: "Primary & Secondary", eng: "Primary & Secondary" };
 const PATHS = [
-    { id: "early", d: `M ${HUB.x + 70} ${HUB.y - 30} C 260 200, 250 95, 300 95` },
-    { id: "school", d: `M ${HUB.x + 80} ${HUB.y} L 300 350` },
-    { id: "higher", d: `M ${HUB.x + 70} ${HUB.y + 30} C 260 520, 250 610, 300 610` },
-    { id: "teachers", d: `M ${HUB.x} ${HUB.y + 80} L ${HUB.x} 585` },
-    { id: "stem", d: `M 505 340 C 610 330, 580 170, 640 170` },
-    { id: "eng", d: `M 505 360 C 610 370, 580 520, 640 520` },
-    { id: "stem-chips", parent: "stem", d: `M 800 170 L 826 170` },
-    { id: "eng-chips", parent: "eng", d: `M 800 520 L 826 520` },
+    { id: "early", d: "M 545 255 C 500 160, 480 70, 400 70" },
+    { id: "teachers", d: "M 515 330 L 400 330" },
+    { id: "stem", d: "M 545 405 C 500 500, 480 590, 400 590" },
+    { id: "higher", d: "M 695 255 C 740 160, 760 70, 840 70" },
+    { id: "school", d: "M 725 330 L 840 330" },
+    { id: "eng", d: "M 695 405 C 740 500, 760 590, 840 590" },
 ];
-
 const pct = (v, total) => `${(v / total) * 100}%`;
 
 function Pill({ id, active, onHover }) {
@@ -93,7 +100,7 @@ function Pill({ id, active, onHover }) {
     const p = PILLS[id];
     return (
         <div
-            className="absolute -translate-x-1/2 -translate-y-1/2"
+            className={`absolute -translate-y-1/2 ${p.right ? "" : "-translate-x-full"}`}
             style={{ left: pct(p.x, W), top: pct(p.y, H) }}
             onMouseEnter={() => onHover(id)}
             onMouseLeave={() => onHover(null)}
@@ -107,8 +114,11 @@ function Pill({ id, active, onHover }) {
                 >
                     <Icon className="h-5 w-5" />
                 </span>
-                <span className="whitespace-nowrap text-[15px] font-extrabold tracking-tight text-slate-900">
-                    {b.title}
+                <span className="whitespace-nowrap">
+                    {SUBTITLE[id] && (
+                        <span className="block text-[10px] font-bold uppercase leading-none tracking-[0.12em] text-slate-400">{SUBTITLE[id]}</span>
+                    )}
+                    <span className="block text-[15px] font-extrabold tracking-tight text-slate-900">{b.title}</span>
                 </span>
             </div>
         </div>
@@ -120,20 +130,26 @@ function Chips({ id, active, onHover }) {
     const c = CHIPS[id];
     return (
         <ul
-            className="absolute flex flex-wrap gap-1.5"
+            className={`absolute flex flex-wrap gap-1.5 ${c.right ? "justify-end" : ""}`}
             style={{ left: pct(c.x, W), top: pct(c.y, H), width: pct(c.w, W) }}
             onMouseEnter={() => onHover(id)}
             onMouseLeave={() => onHover(null)}
         >
-            {b.items.map((item) => (
-                <li
-                    key={item}
-                    className="rounded-full border bg-white px-2.5 py-1 text-[12.5px] font-semibold text-slate-700 shadow-sm transition-colors duration-300"
-                    style={{ borderColor: active ? b.color : "#E2E8F0", color: active ? b.color : undefined }}
-                >
-                    {item}
-                </li>
-            ))}
+            {b.items.map((item) => {
+                const I = ITEM_ICONS[item] || Sparkles;
+                return (
+                    <li
+                        key={item}
+                        className="flex items-center gap-1.5 rounded-full border bg-white py-1 pl-1 pr-2.5 text-[12.5px] font-semibold text-slate-700 shadow-sm transition-colors duration-300"
+                        style={{ borderColor: active ? b.color : "#E2E8F0", color: active ? b.color : undefined }}
+                    >
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full" style={{ background: `${b.color}18`, color: b.color }}>
+                            <I className="h-3 w-3" />
+                        </span>
+                        {item}
+                    </li>
+                );
+            })}
         </ul>
     );
 }
@@ -151,11 +167,15 @@ function MobileBranch({ id, children }) {
             </span>
             <p className="pt-1.5 text-base font-extrabold text-slate-900">{b.title}</p>
             <ul className="mt-2 flex flex-wrap gap-1.5">
-                {b.items.map((item) => (
-                    <li key={item} className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">
-                        {item}
-                    </li>
-                ))}
+                {b.items.map((item) => {
+                    const I = ITEM_ICONS[item] || Sparkles;
+                    return (
+                        <li key={item} className="flex items-center gap-1 rounded-full border border-slate-200 bg-white py-1 pl-1.5 pr-2.5 text-xs font-semibold text-slate-700">
+                            <I className="h-3 w-3" style={{ color: b.color }} />
+                            {item}
+                        </li>
+                    );
+                })}
             </ul>
             {children}
         </li>
@@ -186,7 +206,7 @@ function LearningEcosystem() {
         return () => io.disconnect();
     }, []);
 
-    const isOn = (id) => hover === id || (hover === "school" && (id === "stem" || id === "eng"));
+    const isOn = (id) => hover === id || ((hover === "stem" || hover === "eng") && id === "school");
     const pathColor = (p) => {
         const owner = p.parent || p.id;
         return isOn(owner) ? BRANCHES[owner].color : "#94A3B8";
@@ -230,14 +250,14 @@ function LearningEcosystem() {
                     {/* Hub */}
                     <div
                         className="absolute -translate-x-1/2 -translate-y-1/2"
-                        style={{ left: pct(HUB.x, W), top: pct(HUB.y, H), width: pct(170, W) }}
+                        style={{ left: pct(HUB.x, W), top: pct(HUB.y, H), width: pct(250, W) }}
                     >
                         <div className="relative aspect-square">
                             <span className="eco-pulse absolute inset-0 rounded-full bg-red-500/15" />
                             <div className="absolute inset-[8%] flex flex-col items-center justify-center rounded-full bg-white text-center shadow-2xl ring-[6px] ring-red-600">
-                                <img src="/Stemsage_Logo.png" alt="STEMSAGE" className="h-12 w-12 object-contain" />
-                                <span className="mt-1 text-[13px] font-extrabold tracking-tight text-slate-900">STEMSAGE</span>
-                                <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-red-600">Ecosystem</span>
+                                <img src="/Stemsage_Logo.png" alt="STEMSAGE" className="h-16 w-16 object-contain" />
+                                <span className="mt-1.5 text-lg font-extrabold tracking-tight text-slate-900">STEMSAGE</span>
+                                <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-red-600">Learning Ecosystem</span>
                             </div>
                         </div>
                     </div>
