@@ -1,6 +1,7 @@
 import { useSearchParams } from "react-router-dom";
 import FutureMakerSlide from "./hero/FutureMakerSlide";
 import ThinkBuildSlide from "./hero/ThinkBuildSlide";
+import ConnectIndustrySlide from "./hero/ConnectIndustrySlide";
 
 /* ============================================================
    HERO — slides are being designed one by one.
@@ -11,6 +12,7 @@ import ThinkBuildSlide from "./hero/ThinkBuildSlide";
 const SLIDES = {
     1: FutureMakerSlide,
     2: ThinkBuildSlide,
+    3: ConnectIndustrySlide,
 };
 
 const TICKER_ITEMS = [
