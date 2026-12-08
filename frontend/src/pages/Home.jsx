@@ -3,6 +3,7 @@ import Footer from "../components/common/Footer";
 // Redesigned Homepage Sections below Hero
 
 import HeroSection from "../components/home/HeroSection";
+import LearningEcosystem from "../components/home/LearningEcosystem";
 import WhatWeProvide from "../components/home/WhatWeProvide";
 import OurProducts from "../components/home/OurProducts";
 import StemsageImpact from "../components/home/StemsageImpact";
@@ -25,6 +26,9 @@ function Home() {
             {/* =========================================================
                 SECTION 2 — WHAT WE PROVIDE
             ========================================================== */}
+            {/* END-TO-END LEARNING ECOSYSTEM */}
+            <LearningEcosystem />
+
             <WhatWeProvide />
 
             {/* =========================================================
