@@ -10,23 +10,23 @@ const STEPS = [
     {
         id: "think",
         word: "Think",
-        tag: "Ideate in the lab",
+        tag: "Plan and prototype the idea",
         image: "/images/hero/think-build/think.webp",
-        position: "45% 50%",
+        position: "50% 66%",
     },
     {
         id: "build",
         word: "Build",
         tag: "Wire, code, assemble",
         image: "/images/hero/think-build/build.webp",
-        position: "50% 50%",
+        position: "20% 74%",
     },
     {
         id: "real",
         word: "Make",
-        tag: "See it work for real",
+        tag: "Robots that compete on the field",
         image: "/images/hero/think-build/make-real.webp",
-        position: "50% 62%",
+        position: "40% 50%",
     },
 ];
 
