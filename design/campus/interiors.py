@@ -396,8 +396,8 @@ for key,(names,rows,(f1,f2)) in SCENES.items():
     OU=OV=0
     def free(x,y,m=26): return all(abs(x-cx)/(rw/2+m)+abs(y-cy)/(rh/2+m*.6)>1 and not(abs(x-cx)<rw/2 and cy-rh/2-H-6<y<cy and abs(x-cx)/(rw/2)+abs(y+H-cy)/(rh/2)<1.06) for cx,cy in pos)
     cor=[];tries=0
-    while len(cor)<46 and tries<4000:
-        tries+=1; x,y=rnd.uniform(x0-560,x1+760),rnd.uniform(y0-200,y1+330)
+    while len(cor)<9 and tries<4000:
+        tries+=1; x,y=rnd.uniform(x0-10,x1+10),rnd.uniform(y0+40,y1+30)
         if free(x,y) and all(abs(x-a)+abs(y-b)*1.6>74 for a,b in cor): cor.append((x,y))
     for i,(x,y) in enumerate(cor):
         u,v=(x/C+2*y)/2,(2*y-x/C)/2; O.clear(); k=i%5
@@ -408,9 +408,40 @@ for key,(names,rows,(f1,f2)) in SCENES.items():
         O.sort(key=lambda t:t[0]); items.append((y-rh/2-20 if False else y-40,''.join(s for _,s in O))); O.clear()
     items.sort(key=lambda t:t[0])
     pad=24; vb=(x0-pad,y0-54,x1-x0+2*pad,y1-y0+54+34)
-    bg=f'<defs><pattern id="eco-fl-{key}" width="52" height="52" patternUnits="userSpaceOnUse" patternTransform="matrix(.866 .5 -.866 .5 0 0)"><rect width="52" height="52" fill="{f1}"/><path d="M0 0H52M0 0V52" stroke="{f2}" stroke-width="2.4"/></pattern></defs><rect x="{x0-4000:.0f}" y="{y0-4000:.0f}" width="{x1-x0+8000:.0f}" height="{y1-y0+8000:.0f}" fill="url(#eco-fl-{key})"/>'
-    svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb[0]:.0f} {vb[1]:.0f} {vb[2]:.0f} {vb[3]:.0f}">{bg}{"".join(s for _,s in items)}</svg>'
+    svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb[0]:.0f} {vb[1]:.0f} {vb[2]:.0f} {vb[3]:.0f}">{"".join(s for _,s in items)}</svg>'
     open(f'{OUT}/inside-{key}.svg','w').write(svg)
     meta[key]={'x':round(vb[0]),'y':round(vb[1]),'w':round(vb[2]),'h':round(vb[3]),'top':round(rh/2+H),'rw':round(rw),'rh':round(rh+H),'rooms':placed}
-    print(key,len(svg)//1024,'KB',vb)
-json.dump(meta,open(META,'w'))
+    print(key,len(svg)//1024,'KB')
+# ---------------- the shared indoor floor, in campus coordinates scaled by 1/K ----------------
+K=.2
+AT={'early':(400,290),'higher':(850,300),'teachers':(420,482),'school':(800,452),'STEM':(668,616),'Engineering':(950,616)}
+for k,(x,y) in AT.items(): meta[k]['at']=[x,y]
+rnd.seed(9); OU=OV=0
+def Z(k): m=meta[k]; x,y=AT[k]; return x/K,y/K,m['w'],m['h']
+TINT={'early':'#F9E3B8','higher':'#D3DDF0','teachers':'#F3D9BC','school':'#D5E8CC','STEM':'#F6D5CC','Engineering':'#CBD8F0'}
+f=''.join(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{w*.72:.0f}" ry="{h*.74:.0f}" fill="url(#eco-t-{k})"/>' for k in AT for x,y,w,h in (Z(k),))
+hx,hy=620/K,430/K
+def path(d): return f'<path d="{d}" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/><path d="{d}" fill="none" stroke="{RD}" stroke-width="5" stroke-dasharray="20 20" stroke-linecap="round" opacity=".75"/>'
+def to(k,ex,ey,bx,by): x,y,w,h=Z(k); return path(f'M{hx:.0f} {hy:.0f} Q{hx+bx:.0f} {hy+by:.0f} {x+w*ex:.0f} {y+h*ey:.0f}')
+f+=to('early',.5,.2,-300,-60)+to('higher',-.5,.1,200,-420)+to('teachers',.46,.0,-260,150)+to('school',-.44,.0,180,60)+to('STEM',-.05,-.5,40,300)
+f+=f'<ellipse cx="{hx}" cy="{hy}" rx="250" ry="145" fill="#fff"/><ellipse cx="{hx}" cy="{hy}" rx="225" ry="130" fill="none" stroke="{RD}" stroke-width="4" stroke-dasharray="8 16"/>'
+def busy(x,y): return any(abs(x-a)<w/2+30 and abs(y-b)<h/2+30 for a,b,w,h in map(Z,AT)) or (abs(x-hx)/300)**2+(abs(y-hy)/190)**2<1
+its=[];tries=0
+while len(its)<330 and tries<60000:
+    tries+=1; x,y=rnd.triangular(-200,6500,3300),rnd.triangular(300,4100,2200)
+    if busy(x,y) or any(abs(x-a)+abs(y-b)*1.6<118 for a,b in its): continue
+    its.append((x,y))
+its.sort(key=lambda t:t[1]); life=''
+for i,(x,y) in enumerate(its):
+    u,v=(x/C+2*y)/2,(2*y-x/C)/2; O.clear(); k=rnd.randrange(6)
+    if k==0: plant(u,v,1.7)
+    elif k in(1,2): folk(u,v,c=rnd.choice((RD,NV3,Y,G1)),sk=i,girl=i%2==0,s=1.12); folk(u+16,v-10,c=rnd.choice((RD,NV3,Y,'#fff')),sk=i+1,girl=i%4==1,s=1.12)
+    elif k==3: add(0,box(u-24,u+24,v-7,v+7,7,11,WD,WD2,WD3)+line([(u-20,v+7,0),(u-20,v+7,7)],NV,2.6)+line([(u+20,v+7,0),(u+20,v+7,7)],NV,2.6)); plant(u-40,v,1.3); folk(u+4,v+2,c=rnd.choice((RD,NV3)),sk=i,z=4)
+    elif k==4: add(0,box(u-20,u+20,v-20,v+20,0,12,'#fff',W3,'#CFC7BC')+T(u-16,u+16,v-16,v+16,12.2,'#8A6A52')); add(1,''.join(at(u+a,v+b_,12,f'<path d="M0 0 Q-7 -12 0 -24 Q7 -12 0 0Z" fill="{c}"/><path d="M0 0 Q-14 -7 -16 -17 Q-3 -13 0 0 Q14 -7 16 -17 Q3 -13 0 0Z" fill="{G2}"/>') for a,b_,c in((-8,-8,G1),(8,-6,G2),(-6,8,G1),(8,9,G1))))
+    else: folk(u,v,c=rnd.choice((RD,NV3,Y,G1)),sk=i,s=1.12,girl=i%2==0)
+    O.sort(key=lambda t:t[0]); life+=''.join(q for _,q in O)
+X,Yy,Ww,Hh=-460/K,-200/K,2160/K,1260/K
+defs='<defs><pattern id="fl" width="104" height="104" patternUnits="userSpaceOnUse" patternTransform="matrix(.866 .5 -.866 .5 0 0)"><rect width="104" height="104" fill="#F4F0E8"/><path d="M0 0H104M0 0V104" stroke="#E6DFD2" stroke-width="3.4"/></pattern>'+''.join(f'<radialGradient id="eco-t-{k}"><stop offset=".55" stop-color="{c}" stop-opacity=".85"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>' for k,c in TINT.items())+'</defs>'
+svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{X:.0f} {Yy:.0f} {Ww:.0f} {Hh:.0f}">{defs}<rect x="{X:.0f}" y="{Yy:.0f}" width="{Ww:.0f}" height="{Hh:.0f}" fill="url(#fl)"/>{f}{life}</svg>'
+open(f'{OUT}/inside-floor.svg','w').write(svg); print('floor',len(svg)//1024,'KB')
+json.dump({'k':K,'zones':meta},open(META,'w'))

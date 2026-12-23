@@ -1,29 +1,36 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Minus, Plus } from "lucide-react";
 import INTERIORS from "../../data/campusInteriors.json";
 
-/* Interactive campus. Hover a building to see its name, click it to fly in; the
-   view then opens into its interior (inside-<key>.svg), one room per service.
-   campus.svg marks its parts with data-stage / data-group;
-   world-back/front.svg are the town around it, moving sprites sit in between. */
+/* A campus you move around like a map: scroll or pinch to zoom, drag to go
+   anywhere. Two levels share one coordinate system. Outside is the town
+   (world-back / campus / world-front); zoom in and it dissolves into the inside
+   level, one connected floor where every service has a room.
+   The camera lives in refs and is applied per frame, outside React. */
 const VIEW = { x: 80, y: 85, w: 1080, h: 685 };
-const PINS = { early: [425, 238], school: [830, 346], higher: [905, 262], teachers: [400, 376] };
-const FOCUS = {
-    early: { x: 440, y: 320, z: 2.6 },
-    school: { x: 800, y: 480, z: 2.6 },
-    higher: { x: 850, y: 320, z: 2.6 },
-    teachers: { x: 420, y: 490, z: 2.8 },
-};
-const PANEL = 400;
 const WORLD = { x: -460, y: -200, w: 2160, h: 1260 };
-const CORE_Y = 427;
-const at = ([x, y]) => ({ left: `${((x - VIEW.x) / VIEW.w) * 100}%`, top: `${((y - VIEW.y) / VIEW.h) * 100}%` });
+const CORE = [620, 427];
+const HUB = [620, 430];
+const PINS = { early: [425, 238], school: [830, 346], higher: [905, 262], teachers: [400, 376] };
+const K = INTERIORS.k;
+const ZONES = INTERIORS.zones;
+const INSIDE_AT = 2.55; // px per campus unit where the view goes indoors
+const INSIDE_FULL = 3.0;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const ramp = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
 
-const box = (x, y, w, h) => ({ ...at([x, y]), width: `${(w / VIEW.w) * 100}%`, height: `${(h / VIEW.h) * 100}%` });
-const iso = (u, v) => [620 + (u - v) * 0.866, 430 + (u + v) * 0.5];
+const zoneBox = (key) => {
+    const z = ZONES[key];
+    return { x: z.at[0] - (z.w * K) / 2, y: z.at[1] - (z.h * K) / 2, w: z.w * K, h: z.h * K };
+};
+/* campus position of a room, and of the peak of its back wall */
+const roomPoint = (key, i) => {
+    const z = ZONES[key];
+    const b = zoneBox(key);
+    const [x, y] = z.rooms[i];
+    return { x: b.x + (x - z.x) * K, y: b.y + (y - z.y) * K, top: b.y + (y - z.top - z.y) * K, w: z.rw * K, h: z.rh * K };
+};
 
-/* Traffic. "u" sprites drive down-right, "v" sprites drive down-left. */
 const BACK_SPRITES = [
     { img: "car-red-u", u: -900, v: -340, dir: "u", t: 26, d: 0 },
     { img: "car-white-u", u: -900, v: -340, dir: "u", t: 26, d: -13 },
@@ -37,44 +44,26 @@ const FRONT_SPRITES = [
     { img: "car-yellow-v", u: 344, v: -900, dir: "v", t: 27, d: -11 },
     { img: "car-navy-v", u: 344, v: -900, dir: "v", t: 27, d: -22 },
 ];
+const px = (x, y, w, h) => ({ left: x, top: y, width: w, height: h, maxWidth: "none" });
 function Sprites({ list }) {
     return list.map((s, i) => {
-        const [x, y] = iso(s.u, s.v);
+        const x = 620 + (s.u - s.v) * 0.866;
+        const y = 430 + (s.u + s.v) * 0.5;
         const boat = s.img === "boat";
         return (
-            <img key={i} src={`/images/eco/${s.img}.svg`} alt="" className={`eco-go-${s.dir} pointer-events-none absolute max-w-none`}
-                style={{ maxWidth: "none", ...(boat ? box(x - 50, y - 30, 80, 60) : box(x - 20, y - 30, 60, 60)), animationDuration: `${s.t}s`, animationDelay: `${s.d}s` }} />
+            <img key={i} src={`/images/eco/${s.img}.svg`} alt="" draggable="false" className={`eco-go-${s.dir} pointer-events-none absolute`}
+                style={{ ...(boat ? px(x - 50, y - 30, 80, 60) : px(x - 20, y - 30, 60, 60)), animationDuration: `${s.t}s`, animationDelay: `${s.d}s` }} />
         );
     });
 }
-function WorldLayer({ name, className = "" }) {
-    return <img src={`/images/eco/${name}.svg`} alt="" className={`pointer-events-none absolute max-w-none ${className}`} style={{ ...box(WORLD.x, WORLD.y, WORLD.w, WORLD.h), maxWidth: "none" }} />;
-}
+const Layer = ({ name, className = "" }) => (
+    <img src={`/images/eco/${name}.svg`} alt="" draggable="false" className={`pointer-events-none absolute ${className}`} style={px(WORLD.x, WORLD.y, WORLD.w, WORLD.h)} />
+);
 function Cloud({ className }) {
     return (
-        <svg viewBox="0 0 90 60" className={`pointer-events-none absolute ${className}`} aria-hidden="true">
+        <svg viewBox="0 0 90 60" className={`absolute ${className}`} aria-hidden="true">
             <path d="M14 52a13 13 0 0 1 3-26 21 21 0 0 1 40-7 16 16 0 0 1 21 13 10 10 0 0 1 0 20z" fill="#fff" fillOpacity="0.92" />
         </svg>
-    );
-}
-
-/* Service names: rows on desktop, compact chips on phones. */
-function ServiceList({ items, room, hoverRoom, onRoom, onHover }) {
-    return (
-        <ul className="flex flex-wrap gap-2 min-[1000px]:block min-[1000px]:border-t min-[1000px]:border-slate-200">
-            {items.map((t, i) => {
-                const on = room === i;
-                return (
-                    <li key={t} className="eco-reveal min-[1000px]:border-b min-[1000px]:border-slate-200" style={{ animationDelay: `${0.5 + i * 0.05}s` }}>
-                        <button type="button" aria-pressed={on} onClick={() => onRoom(on ? null : i)}
-                            onPointerEnter={(e) => e.pointerType === "mouse" && onHover(i)} onPointerLeave={() => onHover(null)}
-                            className={`rounded-md border px-2.5 py-1.5 text-left text-[13px] font-semibold leading-snug transition-colors min-[1000px]:w-full min-[1000px]:rounded-none min-[1000px]:border-0 min-[1000px]:px-0 min-[1000px]:py-2 min-[1000px]:text-[15px] ${on ? "border-red-600 bg-red-600 text-white min-[1000px]:bg-transparent min-[1000px]:text-red-600" : `border-slate-300 text-slate-800 ${hoverRoom === i ? "min-[1000px]:text-red-600" : ""}`}`}>
-                            {t}
-                        </button>
-                    </li>
-                );
-            })}
-        </ul>
     );
 }
 
@@ -83,238 +72,399 @@ const loadSvg = (name) => (svgCache[name] ??= fetch(`/images/eco/${name}.svg`)
     .then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))))
     .catch((e) => { delete svgCache[name]; throw e; }));
 
-/* Inside a building: a floor of rooms, one per service. */
-function Interior({ sceneKey, names, size, wide, area, room, hoverRoom, onRoom, onHover, leaving, quick }) {
+function InlineSvg({ name }) {
     const [svg, setSvg] = useState("");
     useEffect(() => {
         let live = true;
-        loadSvg(`inside-${sceneKey}`).then((t) => live && setSvg(t)).catch(() => {});
+        loadSvg(name).then((t) => live && setSvg(t)).catch(() => {});
         return () => { live = false; };
-    }, [sceneKey]);
-
-    const m = INTERIORS[sceneKey];
-    const base = Math.min(area.w / m.w, area.h / m.h, 1.7);
-    const target = room === null ? null : m.rooms[room];
-    const focus = target ? Math.max(base * 1.25, Math.min((area.w * 0.8) / m.rw, (area.h * 0.8) / m.rh, 2.3)) : base;
-    const px = target ? target[0] : m.x + m.w / 2;
-    const py = target ? target[1] - 40 : m.y + m.h / 2;
-    const camera = `translate(${area.x + area.w / 2 - px * focus}px, ${area.y + area.h / 2 - py * focus}px) scale(${focus})`;
-    const roomOf = (e) => { const r = e.target.closest?.("[data-room]")?.dataset.room; return r === undefined ? null : Number(r); };
-    const lit = hoverRoom ?? room;
-
-    return (
-        <div className={`absolute inset-0 overflow-hidden ${leaving ? "eco-inside-out" : quick ? "eco-inside-quick" : "eco-inside"}`} style={{ width: size.w, height: size.h, visibility: svg ? "visible" : "hidden" }}
-            onClick={(e) => { if (e.target.closest?.("button")) return; e.stopPropagation(); const r = roomOf(e); onRoom(r === room ? null : r); }}
-            onPointerOver={(e) => { e.stopPropagation(); if (e.pointerType === "mouse") onHover(roomOf(e)); }}>
-            <div className="eco-camera absolute left-0 top-0 origin-top-left" data-lit={lit ?? undefined} style={{ transform: camera }}>
-                <div aria-hidden="true" className="absolute [&>svg]:h-full [&>svg]:w-full [&>svg]:overflow-visible" style={{ left: m.x, top: m.y, width: m.w, height: m.h }} dangerouslySetInnerHTML={{ __html: svg }} />
-                {names.map((n, i) => {
-                    const [x, y] = m.rooms[i];
-                    if (!wide && room !== i) return null;
-                    return (
-                        <button key={n} type="button" tabIndex={-1} onClick={() => onRoom(room === i ? null : i)}
-                            className="absolute left-0 top-0" style={{ transform: `translate(${x}px, ${y - m.top}px) scale(${1 / focus})`, transformOrigin: "0 0" }}>
-                            <span className={`eco-reveal absolute bottom-0 left-0 block -translate-x-1/2 whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-bold shadow-md ${lit === i ? "bg-red-600 text-white" : "bg-white text-slate-900"}`} style={{ animationDelay: `${(quick ? 0.2 : 0.8) + i * 0.06}s` }}>{n}</span>
-                        </button>
-                    );
-                })}
-            </div>
-        </div>
-    );
+    }, [name]);
+    return <div className="h-full w-full [&>svg]:h-full [&>svg]:w-full [&>svg]:overflow-visible" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
 function CampusExplorer({ stages, hub, title, subtitle }) {
     const frame = useRef(null);
-    const section = useRef(null);
-    const pinRefs = useRef({});
-    const titleRef = useRef(null);
-    const [svg, setSvg] = useState("");
-    const [size, setSize] = useState({ w: 0, h: 0 });
-    const [active, setActive] = useState(null);
-    const [group, setGroup] = useState(null);
-    const [hover, setHover] = useState(null);
+    const el = useRef({}); // elements the camera drives
+    const labels = useRef({});
+    const zones = useRef({});
+    const cam = useRef({ x: 0, y: 0, s: 1 });
+    const goal = useRef({ x: 0, y: 0, s: 1 });
+    const view = useRef({ w: 0, h: 0, min: 1, max: 10, home: { x: 0, y: 0, s: 1 } });
+    const raf = useRef(0);
+    const pace = useRef(0.2);
+    const last = useRef(0);
+    const mix = useRef(0); // 0 outside, 1 inside; always runs to one end, so the levels never rest half-blended
+    const settle = useRef(0);
+    const drawRef = useRef(() => {});
+    const tick = useRef(() => {});
+    const [indoors, setIndoors] = useState(false); // load the inside level
+    const [moved, setMoved] = useState(false); // the visitor has started exploring
+    const [zoomed, setZoomed] = useState(false);
     const [visible, setVisible] = useState(true);
+    const [touch] = useState(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches);
 
-    const [room, setRoom] = useState(null);
-    const [hoverRoom, setHoverRoom] = useState(null);
-    const [leaving, setLeaving] = useState(null);
-    const [quick, setQuick] = useState(false);
+    /* every floating name, with the campus point it belongs to */
+    const names = useMemo(() => {
+        const out = [];
+        stages.forEach((s, n) => {
+            const b = zoneBox(s.id);
+            out.push({ id: `zone-${s.id}`, kind: "zone", no: n + 1, text: s.title, x: b.x + b.w / 2, y: Math.min(...s.items.map((_, i) => roomPoint(s.id, i).top)) });
+            const sets = [[s.id, s.items], ...(s.groups ?? []).map((g) => [g.title, g.items])];
+            sets.forEach(([key, items]) => {
+                if (key !== s.id) { const g = zoneBox(key); out.push({ id: `zone-${key}`, kind: "wing", text: key, x: g.x + g.w / 2, y: Math.min(...items.map((_, i) => roomPoint(key, i).top)) }); }
+                items.forEach((t, i) => { const r = roomPoint(key, i); out.push({ id: `${key}-${i}`, kind: "room", text: t, x: r.x, y: r.top }); });
+            });
+        });
+        return out;
+    }, [stages]);
 
+    const limit = (c) => {
+        const { w, h, min, max, home } = view.current;
+        const s = clamp(c.s, min, max);
+        const t = 1 - ramp(s / min, 1, 1.4);
+        const free = Math.max(0, home.y + WORLD.y * s) * t;
+        return {
+            s,
+            x: clamp(c.x, w - (WORLD.x + WORLD.w) * s, -WORLD.x * s),
+            y: clamp(c.y, h - (WORLD.y + WORLD.h) * s, -WORLD.y * s + free),
+        };
+    };
+
+    const draw = () => {
+        const { x, y, s } = cam.current;
+        const { w, h, min } = view.current;
+        const e = el.current;
+        const inside = mix.current;
+        const intro = 1 - ramp(s / min, 1.03, 1.35);
+        const m = `translate(${x}px, ${y}px) scale(${s})`;
+        e.out.style.transform = m;
+        e.out.style.display = inside === 1 ? "none" : "";
+        e.inn.style.transform = m;
+        e.inn.style.opacity = inside;
+        e.inn.style.display = inside === 0 ? "none" : "";
+        e.sun.style.opacity = 1 - inside * 0.7;
+        e.intro.style.opacity = intro;
+        e.haze.style.opacity = intro;
+        e.intro.style.transform = `translateY(${(1 - intro) * -30}px)`;
+        const hs = clamp(s * 0.95, 0.42, 1) * (1 - 0.25 * inside);
+        e.hub.style.transform = `translate(${x + HUB[0] * s}px, ${y + HUB[1] * s}px) scale(${hs})`;
+        // rooms outside the frame cost nothing
+        Object.entries(zones.current).forEach(([key, node]) => {
+            if (!node) return;
+            const b = zoneBox(key);
+            const seen = inside > 0 && x + (b.x + b.w) * s > -80 && x + b.x * s < w + 80 && y + (b.y + b.h) * s > -80 && y + b.y * s < h + 80;
+            node.style.display = seen ? "" : "none";
+        });
+        stages.forEach((st) => {
+            const node = labels.current[`pin-${st.id}`];
+            if (!node) return;
+            const [a, b] = PINS[st.id];
+            node.style.transform = `translate(${x + a * s}px, ${y + b * s}px) translate(-50%, -50%)`;
+            node.style.opacity = 1 - ramp(inside, 0, 0.5);
+            node.style.visibility = inside > 0.5 ? "hidden" : "visible";
+            node.dataset.open = s / min > 1.22 ? "1" : "0";
+        });
+        const roomIn = inside * ramp(s, 2.6, 3);
+        names.forEach((n) => {
+            const node = labels.current[n.id];
+            if (!node) return;
+            const a = x + n.x * s;
+            const b = y + n.y * s;
+            const o = n.kind === "room" ? roomIn : inside * (n.kind === "zone" ? 1 : 1 - ramp(s, 7, 8));
+            const on = o > 0.02 && a > -160 && a < w + 160 && b > -10 && b < h + 60;
+            node.style.visibility = on ? "visible" : "hidden";
+            if (!on) return;
+            node.style.opacity = o;
+            node.style.transform = `translate(${a}px, ${b}px) translate(-50%, -100%)`;
+        });
+        if (e.map) {
+            const mw = 176 / WORLD.w;
+            e.mapBox.style.transform = `translate(${(-x / s - WORLD.x) * mw}px, ${(-y / s - WORLD.y) * mw}px)`;
+            e.mapBox.style.width = `${(w / s) * mw}px`;
+            e.mapBox.style.height = `${(h / s) * mw}px`;
+        }
+        frame.current.style.touchAction = s / min > 1.06 ? "none" : "pan-y";
+    };
     useEffect(() => {
-        let live = true;
-        loadSvg("campus").then((t) => live && setSvg(t)).catch(() => {});
-        return () => { live = false; };
+        const collect = (attr) => Object.fromEntries([...frame.current.querySelectorAll(`[data-${attr}]`)].map((n) => [n.dataset[attr], n]));
+        el.current = collect("part");
+        labels.current = collect("label");
+        zones.current = collect("zone");
+        drawRef.current = draw;
+        tick.current = () => {
+            const c = cam.current;
+            const g = goal.current;
+            const now = performance.now();
+            const k = 1 - (1 - pace.current) ** (clamp(now - last.current, 4, 120) / 16.7);
+            const level = c.s > INSIDE_AT + (mix.current > 0.5 ? -0.12 : 0.12) ? 1 : 0;
+            const stepBy = clamp(now - last.current, 4, 120) / 380;
+            mix.current = level ? Math.min(1, mix.current + stepBy) : Math.max(0, mix.current - stepBy);
+            last.current = now;
+            c.x += (g.x - c.x) * k; c.y += (g.y - c.y) * k; c.s += (g.s - c.s) * k;
+            const done = mix.current === level && Math.abs(g.x - c.x) < 0.3 && Math.abs(g.y - c.y) < 0.3 && Math.abs(g.s - c.s) < 0.0008 * g.s;
+            if (done) { c.x = g.x; c.y = g.y; c.s = g.s; }
+            drawRef.current();
+            raf.current = done ? 0 : requestAnimationFrame(() => tick.current());
+        };
+    });
+    /* While moving, the picture is moved as one texture; it is redrawn sharp on rest. */
+    const go = useCallback((next, speed = 0.2, instant = false) => {
+        goal.current = limit(next);
+        pace.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches || instant ? 1 : speed;
+        frame.current.classList.add("eco-moving");
+        clearTimeout(settle.current);
+        settle.current = setTimeout(() => frame.current?.classList.remove("eco-moving"), 260);
+        const z = goal.current.s / view.current.min;
+        setZoomed(z > 1.06);
+        if (goal.current.s > view.current.min * 1.05) setIndoors(true);
+        if (!raf.current) { last.current = performance.now(); raf.current = requestAnimationFrame(() => tick.current()); }
     }, []);
+    const zoomAt = useCallback((factor, ax, ay, speed) => {
+        const g = goal.current;
+        const s = clamp(g.s * factor, view.current.min, view.current.max);
+        const f = s / g.s;
+        // easing out to the start also eases back to the opening composition
+        const back = factor < 1 ? 1 - ramp(s / view.current.min, 1, 1.5) : 0;
+        const home = view.current.home;
+        const n = { s, x: ax - (ax - g.x) * f, y: ay - (ay - g.y) * f };
+        n.x += (home.x - n.x) * back; n.y += (home.y - n.y) * back;
+        go(n, speed);
+        setMoved(true);
+    }, [go]);
+    const flyTo = useCallback((x, y, s) => {
+        const { w, h } = view.current;
+        go({ s, x: w / 2 - x * s, y: h / 2 - y * s }, 0.075);
+        setMoved(true);
+    }, [go]);
+    const flyToStage = (id) => {
+        const b = zoneBox(id);
+        const { w, h, max } = view.current;
+        flyTo(b.x + b.w / 2, b.y + b.h / 2, clamp(Math.min((w * 0.86) / b.w, (h * 0.66) / b.h), INSIDE_FULL + 0.25, max));
+        frame.current.focus({ preventScroll: true });
+    };
+    const goHome = () => go(view.current.home, 0.09);
+    const middleZoom = (f) => zoomAt(f, view.current.w / 2, view.current.h / 2, 0.14);
+
+    // size and opening view
     useEffect(() => {
-        if (!leaving) return undefined;
-        const t = setTimeout(() => setLeaving(null), 400);
-        return () => clearTimeout(t);
-    }, [leaving]);
-    // warm the interior while the pointer is over a building
-    useEffect(() => { if (hover) loadSvg(`inside-${hover}`).catch(() => {}); }, [hover]);
-
-    useLayoutEffect(() => {
-        const el = frame.current;
-        const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
-        ro.observe(el);
-        return () => ro.disconnect();
+        const ro = new ResizeObserver(() => {
+            const w = frame.current.clientWidth;
+            const h = frame.current.clientHeight;
+            const wide = w >= 1000;
+            const s = Math.max(wide ? Math.min(1.06, w / 1180, (h - 235) / 640) : Math.min(0.76, Math.max(w / 860, 0.45)), w / WORLD.w);
+            const atHome = Math.abs(goal.current.s - view.current.min) < 0.001;
+            view.current = { w, h, min: s, max: wide ? 13 : 7, home: { s, x: w / 2 - CORE[0] * s, y: (wide ? 245 + (h - 245) / 2 : h * 0.6) - CORE[1] * s } };
+            goal.current = atHome || !view.current.ready ? limit(view.current.home) : limit(goal.current);
+            view.current.ready = true;
+            cam.current = { ...goal.current };
+            drawRef.current();
+        });
+        ro.observe(frame.current);
+        return () => { ro.disconnect(); cancelAnimationFrame(raf.current); raf.current = 0; clearTimeout(settle.current); };
     }, []);
-
-    // pause all motion while the section is off screen
+    useEffect(() => { drawRef.current(); }, [indoors]);
     useEffect(() => {
         const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
         io.observe(frame.current);
         return () => io.disconnect();
     }, []);
 
-    const index = stages.findIndex((s) => s.id === active);
-    const stage = stages[index];
-    const wing = stage?.groups?.find((g) => g.title === group);
-
-    const sceneKey = group ?? active;
-    const open = (id, g = null) => { setActive(id); setGroup(g); setHover(null); setRoom(null); setHoverRoom(null); setQuick(false); };
-    const showGroup = (g) => { setGroup(g); setRoom(null); setHoverRoom(null); setQuick(true); };
-    const close = () => {
-        const last = active;
-        setLeaving({ key: sceneKey, names: (wing ?? stage).items });
-        open(null);
-        requestAnimationFrame(() => pinRefs.current[last]?.focus({ preventScroll: true }));
-    };
-    const step = (d) => open(stages[(index + d + stages.length) % stages.length].id);
-
+    /* Gestures. The page must never feel stuck: the wheel only zooms once the
+       mouse has actually been moved over the campus, scrolling down from the
+       opening view always continues down the page, and a drag that reaches the
+       edge of the campus on a phone goes on to scroll the page. */
     useEffect(() => {
-        if (!active) return;
-        titleRef.current?.focus({ preventScroll: true });
-        if (window.innerWidth < 1000) section.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    }, [active]);
+        const node = frame.current;
+        const pts = new Map();
+        let aimed = false; let lastXY = null; let lastPass = 0; let lastZoom = 0;
+        let start = null; let dragged = false; let vel = { x: 0, y: 0, t: 0 };
+        const local = (e) => { const r = node.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 
-    const onSceneClick = (e) => {
-        if (e.target.closest?.("button")) return;
-        const id = e.target.closest?.("[data-stage]")?.dataset.stage;
-        const g = e.target.closest?.("[data-group]")?.dataset.group;
-        if (!id) { if (active) close(); return; }
-        if (id !== active) open(id, g ?? null);
-    };
-    const onSceneOver = (e) => {
-        if (e.pointerType !== "mouse") return;
-        const id = e.target.closest?.("[data-stage]")?.dataset.stage ?? null;
-        setHover(id === active ? null : id);
-    };
+        const onWheel = (e) => {
+            const now = performance.now();
+            const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+            const atMin = goal.current.s <= view.current.min * 1.001;
+            const gestureTail = now - lastZoom < 220;
+            if (!e.ctrlKey && ((!aimed && atMin) || (atMin && d > 0 && !gestureTail))) { lastPass = now; aimed = false; return; }
+            e.preventDefault();
+            if (atMin && d > 0) { lastZoom = now; return; }
+            lastZoom = now;
+            const p = local(e);
+            zoomAt(Math.exp(-clamp(d, -160, 160) * (e.ctrlKey ? 0.011 : 0.0019)), p.x, p.y);
+        };
+        const onDown = (e) => {
+            if (e.button || e.target.closest("[data-ui]")) return;
+            pts.set(e.pointerId, local(e));
+            dragged = false; vel = { x: 0, y: 0, t: performance.now() };
+            start = { ...local(e) };
+        };
+        const onMove = (e) => {
+            if (e.pointerType === "mouse" && !pts.size) {
+                const same = lastXY && lastXY.x === e.clientX && lastXY.y === e.clientY;
+                if (lastXY && !same && performance.now() - lastPass > 250) aimed = true;
+                lastXY = { x: e.clientX, y: e.clientY };
+                const id = e.target.closest?.("[data-stage]")?.dataset.stage ?? e.target.closest?.("[data-pin]")?.dataset.pin;
+                if (id) el.current.out.dataset.hover = id; else delete el.current.out.dataset.hover;
+                return;
+            }
+            const was = pts.get(e.pointerId);
+            if (!was) return;
+            const p = local(e);
+            if (!dragged && Math.hypot(p.x - start.x, p.y - start.y) < 5 && pts.size === 1) return;
+            if (!dragged) { dragged = true; node.setPointerCapture?.(e.pointerId); setMoved(true); node.classList.add("cursor-grabbing"); }
+            const g = goal.current;
+            if (pts.size === 1) {
+                const want = { s: g.s, x: g.x + p.x - was.x, y: g.y + p.y - was.y };
+                const got = limit(want);
+                if (e.pointerType === "touch" && Math.abs(want.y - got.y) > 0.5) window.scrollBy(0, got.y - want.y);
+                go(want, 1, true);
+                const t = performance.now(); const dt = Math.max(8, t - vel.t);
+                vel = { x: 0.7 * ((p.x - was.x) / dt) + 0.3 * vel.x, y: 0.7 * ((p.y - was.y) / dt) + 0.3 * vel.y, t };
+                pts.set(e.pointerId, p);
+            } else {
+                const other = [...pts.entries()].find(([id]) => id !== e.pointerId)[1];
+                const f = Math.hypot(p.x - other.x, p.y - other.y) / Math.max(20, Math.hypot(was.x - other.x, was.y - other.y));
+                const a = { x: (was.x + other.x) / 2, y: (was.y + other.y) / 2 };
+                const b = { x: (p.x + other.x) / 2, y: (p.y + other.y) / 2 };
+                const s = clamp(g.s * f, view.current.min, view.current.max);
+                const r = s / g.s;
+                go({ s, x: b.x - (a.x - g.x) * r, y: b.y - (a.y - g.y) * r }, 1, true);
+                vel = { x: 0, y: 0, t: performance.now() };
+                pts.set(e.pointerId, p);
+            }
+        };
+        const onUp = (e) => {
+            if (!pts.delete(e.pointerId)) return;
+            node.classList.remove("cursor-grabbing");
+            if (dragged && !pts.size && performance.now() - vel.t < 60 && Math.hypot(vel.x, vel.y) > 0.15) {
+                const g = goal.current;
+                go({ s: g.s, x: g.x + vel.x * 260, y: g.y + vel.y * 260 }, 0.09);
+            }
+        };
+        const onTouch = (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); };
+        const onLeave = () => { aimed = false; lastXY = null; delete el.current.out.dataset.hover; };
+        const swallow = (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } };
+        const on = [["wheel", onWheel, { passive: false }], ["pointerdown", onDown], ["pointermove", onMove], ["pointerup", onUp], ["pointercancel", onUp],
+            ["pointerleave", onLeave], ["touchstart", onTouch, { passive: false }], ["touchmove", onTouch, { passive: false }], ["click", swallow, true]];
+        on.forEach(([t, f, o]) => node.addEventListener(t, f, o));
+        return () => on.forEach(([t, f, o]) => node.removeEventListener(t, f, o));
+    }, [go, zoomAt]);
 
-    // camera
-    const wide = size.w >= 1000;
-    const base = Math.max(wide ? Math.min(1.06, size.w / 1180) : Math.min(0.76, Math.max(size.w / 860, 0.45)), size.w / WORLD.w);
-    const f = FOCUS[active];
-    const z = f ? (wide ? f.z : f.z * 0.92) : 1;
-    const right = wide ? Math.max(20, (size.w - 1280) / 2) : 0;
-    const sheet = 330 + (stage?.groups ? 50 : 0);
-    const area = wide
-        ? { x: 24, y: 56, w: size.w - PANEL - right - 34, h: size.h - 200 }
-        : { x: 8, y: 34, w: size.w - 16, h: size.h - sheet - 70 };
-    const cx = f && wide ? (size.w - PANEL) / 2 : size.w / 2;
-    const cy = f ? (wide ? size.h * 0.47 : (size.h - sheet) / 2) : size.h * (wide ? 0.61 : 0.6);
-    const px = (f ? f.x : 620) - VIEW.x;
-    const py = (f ? f.y : CORE_Y) - VIEW.y;
-    const camera = `translate(${cx - px * base * z}px, ${cy - py * base * z}px) scale(${z})`;
-    const fade = `transition-opacity duration-500 ${active ? "opacity-0" : ""}`;
+    const onDouble = (e) => {
+        if (e.target.closest("[data-ui]")) return;
+        const r = frame.current.getBoundingClientRect();
+        zoomAt(2, e.clientX - r.left, e.clientY - r.top, 0.12);
+    };
+    const onKey = (e) => {
+        const step = 110; const g = goal.current;
+        const pan = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
+        if (pan && zoomed) { e.preventDefault(); go({ s: g.s, x: g.x + pan[0], y: g.y + pan[1] }); }
+        else if (e.key === "+" || e.key === "=") middleZoom(1.4);
+        else if (e.key === "-") middleZoom(1 / 1.4);
+        else if (e.key === "Escape" || e.key === "0") goHome();
+    };
+    const onMapClick = (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const s = goal.current.s;
+        flyTo(WORLD.x + ((e.clientX - r.left) / r.width) * WORLD.w, WORLD.y + ((e.clientY - r.top) / r.height) * WORLD.h, s);
+    };
 
     return (
-        <section ref={section} className={`relative scroll-mt-16 overflow-hidden bg-[#C9DDB8] ${visible ? "" : "eco-paused"}`}
-            onKeyDown={(e) => { if (e.key === "Escape" && active) { if (room !== null) setRoom(null); else close(); } }}>
-            <div ref={frame} className="relative h-[780px] overflow-hidden lg:h-[1060px]" onClick={onSceneClick} onPointerOver={onSceneOver} onPointerLeave={() => setHover(null)}>
-                <div className="eco-scene eco-camera absolute left-0 top-0 origin-top-left" data-active={active ?? undefined} data-hover={hover ?? undefined}
-                    style={{ width: VIEW.w * base, height: VIEW.h * base, transform: camera, visibility: size.w ? "visible" : "hidden" }}>
-                    <WorldLayer name="world-back" />
+        <section className={`relative overflow-hidden bg-[#C9DDB8] ${visible ? "" : "eco-paused"}`}>
+            <div ref={frame} role="group" tabIndex={0} aria-label="Campus map. Use plus and minus to zoom, arrow keys to move, Escape for the full view."
+                onDoubleClick={onDouble} onKeyDown={onKey} onPointerEnter={() => setIndoors(true)}
+                className="relative h-[clamp(620px,calc(100svh-64px),780px)] cursor-grab select-none overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900 lg:h-[clamp(680px,calc(100svh-64px),1060px)]">
+
+                {/* outside */}
+                <div data-part="out" className="eco-scene eco-layer absolute left-0 top-0 origin-top-left">
+                    <Layer name="world-back" />
                     <Sprites list={BACK_SPRITES} />
-                    <div className="absolute inset-0 [&>svg]:h-full [&>svg]:w-full [&>svg]:overflow-visible" aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
-
-                    <div className={`pointer-events-none absolute ${fade}`} style={at([620, 430])}>
-                        <div className="-translate-x-1/2 -translate-y-1/2">
-                            <div style={{ transform: `scale(${Math.min(1, base)})` }}>{hub}</div>
-                        </div>
-                    </div>
-
+                    <div aria-hidden="true" className="absolute" style={px(VIEW.x, VIEW.y, VIEW.w, VIEW.h)}><InlineSvg name="campus" /></div>
                     <Sprites list={FRONT_SPRITES} />
-                    <WorldLayer name="world-front" className="opacity-90" />
+                    <Layer name="world-front" className="opacity-90" />
+                </div>
 
-                    {stages.map((s, i) => {
-                        const on = hover === s.id;
-                        return (
-                            <button key={s.id} type="button" ref={(n) => { pinRefs.current[s.id] = n; }}
-                                aria-label={`Explore ${s.title}`} tabIndex={active ? -1 : 0}
-                                onClick={() => open(s.id)} onFocus={() => setHover(s.id)} onBlur={() => setHover(null)}
-                                onPointerEnter={(e) => e.pointerType === "mouse" && setHover(s.id)}
-                                className={`absolute z-10 flex -translate-x-1/2 -translate-y-1/2 items-center rounded-full bg-red-600 text-white shadow-lg ring-2 ring-white transition-opacity duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 ${on ? "z-20" : ""} ${active ? "pointer-events-none opacity-0" : ""}`}
-                                style={at(PINS[s.id])}>
-                                {!on && <span className="eco-ping absolute inset-0 rounded-full bg-red-600" aria-hidden="true" />}
-                                <span className="relative flex h-8 w-8 items-center justify-center text-sm font-extrabold sm:h-9 sm:w-9">{i + 1}</span>
-                                <span className={`relative overflow-hidden whitespace-nowrap text-sm font-extrabold transition-[max-width,padding] duration-300 ${on ? "max-w-[220px] pr-4" : "max-w-0"}`}>{s.title}</span>
-                            </button>
-                        );
+                {/* inside */}
+                <div data-part="inn" aria-hidden="true" className="eco-layer absolute left-0 top-0 origin-top-left">
+                    {indoors && <Layer name="inside-floor" />}
+                    {indoors && Object.keys(ZONES).map((key) => {
+                        const b = zoneBox(key);
+                        return <div key={key} data-zone={key} className="absolute" style={px(b.x, b.y, b.w, b.h)}><InlineSvg name={`inside-${key}`} /></div>;
                     })}
                 </div>
 
-                {/* morning light and haze behind the heading */}
-                <div className="eco-sun pointer-events-none absolute inset-0" />
-                <div className={`eco-haze pointer-events-none absolute inset-x-0 top-0 h-[340px] lg:h-[400px] ${fade}`} />
-                <Cloud className={`eco-cloud-a left-[6%] top-[250px] w-24 lg:w-36 ${fade}`} />
-                <Cloud className={`eco-cloud-b right-[8%] top-[225px] w-20 lg:w-44 ${fade}`} />
-                <Cloud className={`eco-cloud-b left-[27%] top-[262px] hidden w-24 lg:block ${fade}`} />
+                <div data-part="sun" className="eco-sun pointer-events-none absolute inset-0" />
+                <div data-part="haze" className="pointer-events-none absolute inset-0">
+                    <div className="eco-haze absolute inset-x-0 top-0 h-[340px] lg:h-[400px]" />
+                    <Cloud className="eco-cloud-a left-[6%] top-[250px] w-24 lg:w-36" />
+                    <Cloud className="eco-cloud-b right-[8%] top-[240px] w-20 lg:w-44" />
+                    <Cloud className="eco-cloud-b left-[27%] top-[272px] hidden w-24 lg:block" />
+                </div>
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-white to-transparent lg:h-16" />
+                <div className="eco-haze-end pointer-events-none absolute inset-x-0 bottom-0 h-24 lg:h-40" />
 
-                {size.w > 0 && (active ? { key: sceneKey, names: (wing ?? stage).items } : leaving) && (() => {
-                    const v = active ? { key: sceneKey, names: (wing ?? stage).items } : leaving;
-                    return (
-                        <Interior key={v.key} sceneKey={v.key} names={v.names} size={size} wide={wide} area={area} leaving={!active} quick={quick}
-                            room={room} hoverRoom={hoverRoom} onRoom={setRoom} onHover={setHoverRoom} />
-                    );
-                })()}
+                {/* names float above the picture at a constant size */}
+                <div data-part="hub" className="pointer-events-none absolute left-0 top-0 h-0 w-0">
+                    <div className="w-max -translate-x-1/2 -translate-y-1/2">{hub}</div>
+                </div>
+                {names.map((n) => (
+                    <div key={n.id} data-label={n.id} aria-hidden="true" style={{ visibility: "hidden" }} className="pointer-events-none absolute left-0 top-0 whitespace-nowrap">
+                        {n.kind === "room" && <span className="block rounded-md bg-white px-2.5 py-1 text-xs font-bold text-slate-900 shadow-md sm:text-[13px]">{n.text}</span>}
+                        {n.kind === "wing" && <span className="mb-10 block rounded-md bg-slate-900 px-3.5 py-1.5 text-sm font-extrabold text-white shadow-md">{n.text}</span>}
+                        {n.kind === "zone" && (
+                            <span className="mb-11 flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-red-600 text-xs text-white sm:h-9 sm:w-9 sm:text-sm">{n.no}</span>{n.text}
+                            </span>
+                        )}
+                    </div>
+                ))}
+                {stages.map((s, i) => (
+                    <button key={s.id} type="button" data-label={`pin-${s.id}`} data-pin={s.id} aria-label={`Go to ${s.title}`} onClick={() => flyToStage(s.id)}
+                        className="eco-pin absolute left-0 top-0 flex items-center rounded-full bg-red-600 text-white shadow-lg ring-2 ring-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900">
+                        <span className="eco-ping absolute inset-0 rounded-full bg-red-600" aria-hidden="true" />
+                        <span className="relative flex h-8 w-8 items-center justify-center text-sm font-extrabold sm:h-9 sm:w-9">{i + 1}</span>
+                        <span className="eco-pin-name relative overflow-hidden whitespace-nowrap text-sm font-extrabold">{s.title}</span>
+                    </button>
+                ))}
 
-                {/* the section melts into the page at both ends */}
-                {active && <div className="eco-panel pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b lg:h-20 from-white to-transparent" />}
-                <div className="eco-haze-end pointer-events-none absolute inset-x-0 bottom-0 h-28 lg:h-56" />
-
-                <div className={`pointer-events-none absolute inset-x-0 top-0 px-5 pt-16 text-center sm:pt-20 ${fade}`}>
+                <div data-part="intro" className="pointer-events-none absolute inset-x-0 top-0 px-5 pt-16 text-center sm:pt-20">
                     <h2 className="mx-auto max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">{title}</h2>
                     <p className="mx-auto mt-5 max-w-3xl text-base text-slate-700 sm:text-lg">{subtitle}</p>
                 </div>
 
-                <p className={`pointer-events-none absolute inset-x-0 bottom-16 text-center lg:bottom-28 ${fade}`}>
-                    <span className="inline-block rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-lg">Select a building to see what we offer there</span>
+                <p className={`pointer-events-none absolute inset-x-0 bottom-10 text-center transition-opacity duration-500 lg:bottom-12 ${moved ? "opacity-0" : ""}`}>
+                    <span className="inline-block rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-lg">
+                        {touch ? "Pinch to zoom in, drag to look around" : "Scroll to zoom in, drag to look around"}
+                    </span>
                 </p>
+
+                {/* map controls */}
+                <div data-ui className="absolute bottom-24 right-4 flex flex-col items-end gap-3 lg:bottom-12 lg:right-8">
+                    <button type="button" onClick={goHome} tabIndex={zoomed ? 0 : -1} aria-hidden={!zoomed}
+                        className={`rounded-lg bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 shadow-lg transition-opacity duration-300 hover:text-red-600 ${zoomed ? "" : "pointer-events-none opacity-0"}`}>Full campus</button>
+                    <div className="flex flex-col divide-y divide-slate-200 overflow-hidden rounded-lg bg-white shadow-lg">
+                        <button type="button" onClick={() => middleZoom(1.7)} aria-label="Zoom in" className="flex h-11 w-11 items-center justify-center text-slate-900 hover:text-red-600"><Plus className="h-5 w-5" /></button>
+                        <button type="button" onClick={() => middleZoom(1 / 1.7)} aria-label="Zoom out" className="flex h-11 w-11 items-center justify-center text-slate-900 hover:text-red-600"><Minus className="h-5 w-5" /></button>
+                    </div>
+                </div>
+                <div data-ui data-part="map" aria-hidden="true" onClick={onMapClick}
+                    className={`absolute bottom-12 left-8 hidden cursor-pointer overflow-hidden rounded-lg bg-[#C9DDB8] shadow-lg ring-2 ring-white transition-opacity duration-300 lg:block ${zoomed ? "" : "pointer-events-none opacity-0"}`} style={{ width: 176, height: (176 * WORLD.h) / WORLD.w }}>
+                    <img src="/images/eco/world-back.svg" alt="" draggable="false" className="absolute inset-0 h-full w-full" />
+                    <img src="/images/eco/campus.svg" alt="" draggable="false" className="absolute" style={{ maxWidth: "none", left: `${((VIEW.x - WORLD.x) / WORLD.w) * 100}%`, top: `${((VIEW.y - WORLD.y) / WORLD.h) * 100}%`, width: "50%" }} />
+                    <div data-part="mapBox" className="absolute left-0 top-0 rounded-sm border-2 border-red-600 bg-white/25" />
+                </div>
             </div>
 
-            {stage && (
-                <aside key={stage.id} aria-label={stage.title}
-                    className="eco-panel absolute inset-x-3 bottom-6 z-30 flex max-h-[430px] flex-col rounded-2xl bg-white p-5 shadow-2xl min-[1000px]:inset-x-auto min-[1000px]:bottom-auto min-[1000px]:right-[max(1.25rem,calc((100vw-80rem)/2))] min-[1000px]:top-20 min-[1000px]:max-h-[640px] min-[1000px]:w-[360px] min-[1000px]:p-6">
-                        <div className="flex items-start gap-3">
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600 text-sm font-extrabold text-white">{index + 1}</span>
-                            <h3 ref={titleRef} tabIndex={-1} className="flex-1 pt-0.5 text-2xl font-extrabold leading-tight tracking-tight text-slate-900 outline-none">{stage.title}</h3>
-                            <button type="button" onClick={close} aria-label="Back to full campus" className="-mr-2 -mt-1 flex h-10 w-10 items-center justify-center text-slate-500 hover:text-slate-900"><X className="h-5 w-5" /></button>
-                        </div>
-
-                        <div className="mt-5 min-h-0 flex-1 overflow-y-auto">
-                            {stage.groups && (
-                                <div className="mb-4 grid grid-cols-3 border-b border-slate-200" role="group" aria-label="School programmes">
-                                    {[null, ...stage.groups.map((g) => g.title)].map((g) => (
-                                        <button key={g ?? "all"} type="button" onClick={() => showGroup(g)} aria-pressed={group === g}
-                                            className={`-mb-px border-b-2 pb-2.5 pt-1 text-sm font-bold ${group === g ? "border-red-600 text-red-600" : "border-transparent text-slate-500 hover:text-slate-900"}`}>
-                                            {g ?? "All schools"}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                            <ServiceList key={group ?? "all"} items={wing ? wing.items : stage.items} room={room} hoverRoom={hoverRoom} onRoom={setRoom} onHover={setHoverRoom} />
-                        </div>
-
-                        <div className="mt-5 flex items-center justify-between gap-3">
-                            <Link to="/contact" className="rounded-lg bg-red-600 px-5 py-3 text-sm font-bold text-white hover:bg-red-700">Enquire now</Link>
-                            <div className="flex">
-                                <button type="button" onClick={() => step(-1)} aria-label="Previous building" className="flex h-11 w-11 items-center justify-center text-slate-700 hover:text-red-600"><ChevronLeft className="h-6 w-6" /></button>
-                                <button type="button" onClick={() => step(1)} aria-label="Next building" className="flex h-11 w-11 items-center justify-center text-slate-700 hover:text-red-600"><ChevronRight className="h-6 w-6" /></button>
-                            </div>
-                        </div>
-                </aside>
-            )}
+            {/* the same content as plain text */}
+            <div className="sr-only">
+                {stages.map((s) => (
+                    <div key={s.id}>
+                        <h3>{s.title}</h3>
+                        <ul>{s.items.map((t) => <li key={t}>{t}</li>)}</ul>
+                        {s.groups?.map((g) => <div key={g.title}><h4>{g.title}</h4><ul>{g.items.map((t) => <li key={t}>{t}</li>)}</ul></div>)}
+                    </div>
+                ))}
+            </div>
         </section>
     );
 }
