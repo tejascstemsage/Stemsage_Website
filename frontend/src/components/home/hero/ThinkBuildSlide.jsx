@@ -84,7 +84,7 @@ export default function ThinkBuildSlide() {
 
     
     return (
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-12 pt-6 sm:px-8 sm:pt-8 lg:min-h-[calc(89vh-100px)] lg:grid-cols-[0.95fr_1.05fr] lg:gap-14 lg:px-10 lg:py-14">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-7 px-5 pb-12 pt-6 sm:px-8 sm:pt-8 lg:min-h-[calc(89vh-100px)] lg:grid-cols-[0.95fr_1.05fr] lg:gap-14 lg:px-10 lg:py-14">
             {/* ---------- TEXT ---------- */}
             <div>
                 <h1 className="text-[2.5rem] font-extrabold uppercase leading-[1] tracking-tight text-slate-900 sm:text-6xl xl:text-[4.5rem]">
@@ -103,7 +103,7 @@ export default function ThinkBuildSlide() {
                     ))}
                     <li className="rounded-full bg-slate-900 px-3 py-1 text-[13px] font-semibold text-white">+ Lab Setup</li>
                 </ul>
-                <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
+                <div className="mt-8 hidden flex-wrap lg:flex items-center gap-3 sm:gap-4">
                     <Link to={EXPLORE_LINK} className="group inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-red-600/20 transition-all duration-300 hover:bg-red-700 sm:px-7 sm:py-3.5">
                         Explore More
                         <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -117,6 +117,16 @@ export default function ThinkBuildSlide() {
             {/* ---------- SLANTED FRAME WITH 3 SLICES ---------- */}
             <div className="mx-auto w-full max-w-[600px]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
                 <Slices active={active} setActive={setActive} />
+            </div>
+            {/* Buttons below the visual on mobile */}
+            <div className="flex flex-wrap lg:hidden items-center gap-3 sm:gap-4">
+                <Link to={EXPLORE_LINK} className="group inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-red-600/20 transition-all duration-300 hover:bg-red-700 sm:px-7 sm:py-3.5">
+                    Explore More
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                </Link>
+                <Link to={DEMO_LINK} className="inline-flex items-center rounded-full border-2 border-slate-900 bg-white px-6 py-[10px] text-sm font-bold text-slate-900 transition-all duration-300 hover:bg-slate-900 hover:text-white sm:px-7 sm:py-3">
+                    Book a Demo
+                </Link>
             </div>
         </div>
     );
