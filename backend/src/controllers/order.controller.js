@@ -1,8 +1,14 @@
+```javascript
 const Order = require('../models/Order');
 const Product = require('../models/Product');
-const transporter = require('../config/mailer');
+const { Resend } = require('resend');
 const crypto = require('crypto');
 const mongoose = require('mongoose');
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+const EMAIL_FROM = 'STEMSAGE Store <noreply@stemsage.cc>';
+const SUPPORT_EMAIL = 'support@stemsage.cc';
 
 const generateOrderNumber = () => {
   const date = new Date();
@@ -27,7 +33,7 @@ exports.createOrder = async (req, res) => {
   try {
     const { productId, quantity, customer, shippingAddress, notes } = req.body;
 
-    // Validate productId: must be a string and a valid 24-char hex ObjectId
+    // Validate productId
     if (typeof productId !== 'string' || !mongoose.Types.ObjectId.isValid(productId)) {
       return res.status(400).json({
         success: false,
@@ -35,7 +41,7 @@ exports.createOrder = async (req, res) => {
       });
     }
 
-    // Validate quantity: must be an integer from 1 to 20 (reject strings, floats, objects)
+    // Validate quantity
     if (typeof quantity !== 'number' || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
       return res.status(400).json({
         success: false,
@@ -45,7 +51,7 @@ exports.createOrder = async (req, res) => {
 
     const parsedQuantity = quantity;
 
-    // Validate customer: must be a plain object (not null, not array)
+    // Validate customer
     if (typeof customer !== 'object' || customer === null || Array.isArray(customer)) {
       return res.status(400).json({
         success: false,
@@ -55,7 +61,6 @@ exports.createOrder = async (req, res) => {
 
     const { name, email, phone } = customer;
 
-    // Validate customer name: must be a string, reject objects/arrays, trim before validating
     if (typeof name !== 'string' || !name.trim()) {
       return res.status(400).json({
         success: false,
@@ -71,7 +76,6 @@ exports.createOrder = async (req, res) => {
       });
     }
 
-    // Validate customer email: must be a string, reject objects/arrays, trim and validate format
     if (typeof email !== 'string' || !email.trim()) {
       return res.status(400).json({
         success: false,
@@ -87,7 +91,6 @@ exports.createOrder = async (req, res) => {
       });
     }
 
-    // Validate customer phone: must be a string, reject objects/arrays, trim and validate
     if (typeof phone !== 'string' || !phone.trim()) {
       return res.status(400).json({
         success: false,
@@ -96,8 +99,8 @@ exports.createOrder = async (req, res) => {
     }
 
     const trimmedPhone = phone.trim().replace(/[^0-9+]/g, '');
-    // Remove +91 prefix if present, then validate 10 digits
     const phoneDigits = trimmedPhone.replace(/^\+91/, '');
+
     if (!INDIAN_PHONE_REGEX.test(phoneDigits)) {
       return res.status(400).json({
         success: false,
@@ -105,7 +108,7 @@ exports.createOrder = async (req, res) => {
       });
     }
 
-    // Validate shipping address: must be a plain object (not null, not array)
+    // Validate shipping address
     if (typeof shippingAddress !== 'object' || shippingAddress === null || Array.isArray(shippingAddress)) {
       return res.status(400).json({
         success: false,
@@ -115,7 +118,6 @@ exports.createOrder = async (req, res) => {
 
     const { line1, line2, city, state, pincode, country } = shippingAddress;
 
-    // Validate address line 1: must be a string, reject objects/arrays, trim before validating
     if (typeof line1 !== 'string' || !line1.trim()) {
       return res.status(400).json({
         success: false,
@@ -131,7 +133,6 @@ exports.createOrder = async (req, res) => {
       });
     }
 
-    // Validate address line 2: optional, but if provided must be string, trim before validating
     const trimmedLine2 = line2 && typeof line2 === 'string' ? line2.trim() : '';
     if (trimmedLine2.length > 200) {
       return res.status(400).json({
@@ -140,7 +141,6 @@ exports.createOrder = async (req, res) => {
       });
     }
 
-    // Validate city: must be a string, reject objects/arrays, trim before validating
     if (typeof city !== 'string' || !city.trim()) {
       return res.status(400).json({
         success: false,
@@ -156,7 +156,6 @@ exports.createOrder = async (req, res) => {
       });
     }
 
-    // Validate state: must be a string, reject objects/arrays, trim before validating
     if (typeof state !== 'string' || !state.trim()) {
       return res.status(400).json({
         success: false,
@@ -172,7 +171,6 @@ exports.createOrder = async (req, res) => {
       });
     }
 
-    // Validate pincode: must be a string matching 6-digit pattern
     if (typeof pincode !== 'string' || !PINCODE_REGEX.test(pincode.trim())) {
       return res.status(400).json({
         success: false,
@@ -181,11 +179,8 @@ exports.createOrder = async (req, res) => {
     }
 
     const trimmedPincode = pincode.trim();
-
-    // Validate country: optional string
     const trimmedCountry = country && typeof country === 'string' ? country.trim() : 'India';
 
-    // Validate notes if provided: optional string, trim before validating length
     if (notes && typeof notes === 'string') {
       const trimmedNotes = notes.trim();
       if (trimmedNotes.length > 500) {
@@ -220,12 +215,13 @@ exports.createOrder = async (req, res) => {
       });
     }
 
-    // Compute unitPrice and totalAmount from server side (never trust client)
+    // Calculate price on the server
     const unitPrice = product.price;
     const totalAmount = unitPrice * parsedQuantity;
 
     // Create order
     const orderNumber = generateOrderNumber();
+
     const order = await Order.create({
       orderNumber,
       product: product._id,
@@ -249,15 +245,20 @@ exports.createOrder = async (req, res) => {
       notes: notes ? notes.trim() : ''
     });
 
-    // Send emails (don't fail order if email fails)
-    const contactEmails = process.env.CONTACT_EMAILS?.split(',') || [];
+    // Send emails through Resend. Email failures must not cancel the order.
+    const contactEmails = (process.env.CONTACT_EMAILS || SUPPORT_EMAIL)
+      .split(',')
+      .map((address) => address.trim())
+      .filter(Boolean);
 
-    // Email to contact recipients (admin notification)
-    const adminMailOptions = {
-      from: `"STEMSAGE Store" <${process.env.EMAIL_USER}>`,
-      to: contactEmails.join(','),
-      subject: `New Order: ${order.orderNumber}`,
-      text: `
+    // Admin order notification
+    try {
+      const { data, error } = await resend.emails.send({
+        from: EMAIL_FROM,
+        to: contactEmails,
+        replyTo: trimmedEmail,
+        subject: `New Order: ${order.orderNumber}`,
+        text: `
 New Order Details:
 
 Order Number: ${order.orderNumber}
@@ -278,22 +279,26 @@ ${order.shippingAddress.city}, ${order.shippingAddress.state} - ${order.shipping
 ${order.shippingAddress.country}
 
 ${order.notes ? `Notes: ${order.notes}` : ''}
-      `.trim()
-    };
+        `.trim()
+      });
 
-    try {
-      await transporter.sendMail(adminMailOptions);
+      if (error) {
+        throw new Error(error.message || 'Resend admin notification failed.');
+      }
+
+      console.log('Admin order notification accepted by Resend:', data?.id);
     } catch (emailError) {
       console.error('Error sending admin order email:', emailError.message);
-      // Don't fail the order - just log the error
     }
 
-    // Confirmation email to customer
-    const customerMailOptions = {
-      from: `"STEMSAGE Store" <${process.env.EMAIL_USER}>`,
-      to: trimmedEmail,
-      subject: `Order Confirmation: ${order.orderNumber}`,
-      text: `
+    // Customer order confirmation
+    try {
+      const { data, error } = await resend.emails.send({
+        from: EMAIL_FROM,
+        to: [trimmedEmail],
+        replyTo: SUPPORT_EMAIL,
+        subject: `Order Confirmation: ${order.orderNumber}`,
+        text: `
 Dear ${order.customer.name},
 
 Thank you for your order! Here are the details:
@@ -309,14 +314,16 @@ If you have any questions, please contact us.
 
 Best regards,
 STEMSAGE Team
-      `.trim()
-    };
+        `.trim()
+      });
 
-    try {
-      await transporter.sendMail(customerMailOptions);
+      if (error) {
+        throw new Error(error.message || 'Resend customer confirmation failed.');
+      }
+
+      console.log('Customer confirmation accepted by Resend:', data?.id);
     } catch (emailError) {
       console.error('Error sending customer confirmation email:', emailError.message);
-      // Don't fail the order - just log the error
     }
 
     return res.status(201).json({
@@ -328,13 +335,16 @@ STEMSAGE Team
     });
   } catch (error) {
     console.error('Error creating order:', error);
+
     const response = {
       success: false,
       message: 'Server error creating order.'
     };
+
     if (process.env.NODE_ENV !== 'production') {
       response.error = error.message;
     }
+
     return res.status(500).json(response);
   }
 };
@@ -394,7 +404,9 @@ exports.getOrderById = async (req, res) => {
         message: 'Invalid order ID format.'
       });
     }
+
     console.error('Error fetching order:', error.message);
+
     return res.status(500).json({
       success: false,
       message: 'Server error fetching order.'
@@ -458,7 +470,9 @@ exports.updateOrder = async (req, res) => {
         message: 'Invalid order ID format.'
       });
     }
+
     console.error('Error updating order:', error.message);
+
     return res.status(500).json({
       success: false,
       message: 'Server error updating order.'
@@ -477,27 +491,4 @@ exports.deleteOrder = async (req, res) => {
     const order = await Order.findByIdAndDelete(req.params.id);
 
     if (!order) {
-      return res.status(404).json({
-        success: false,
-        message: 'Order not found.'
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: 'Order deleted successfully.'
-    });
-  } catch (error) {
-    if (error.name === 'CastError') {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid order ID format.'
-      });
-    }
-    console.error('Error deleting order:', error.message);
-    return res.status(500).json({
-      success: false,
-      message: 'Server error deleting order.'
-    });
-  }
-};
+      return
