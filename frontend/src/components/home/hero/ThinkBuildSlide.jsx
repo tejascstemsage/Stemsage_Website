@@ -7,9 +7,9 @@ import { DEMO_LINK, useReducedMotion } from "./heroShared";
    Step line THINK -> BUILD -> MAKE IT REAL; big photo changes per step.
    Photos: /public/images/hero/think-build/*-photo.webp */
 const STOPS = [
-    { id: "think", title: "Think It", line: "Explore the idea with guided activity manuals", icon: Lightbulb, image: "/images/hero/think-build/think-photo.webp", position: "50% 55%" },
-    { id: "build", title: "Build It", line: "Wire, assemble and code real circuits", icon: Hammer, image: "/images/hero/think-build/build-photo.webp", position: "50% 50%" },
-    { id: "real", title: "Make It Real", line: "Take home a working project you built yourself", icon: Rocket, image: "/images/hero/think-build/real-photo.webp", position: "50% 35%" },
+    { id: "think", title: "Think It", line: "Imagine the robot before you build it", icon: Lightbulb, image: "/images/hero/think-build/think-photo.webp", position: "62% 15%" },
+    { id: "build", title: "Build It", line: "Assemble the chassis, motors and wiring", icon: Hammer, image: "/images/hero/think-build/build-photo.webp", position: "45% 45%" },
+    { id: "real", title: "Make It Real", line: "A finished robot that senses and moves", icon: Rocket, image: "/images/hero/think-build/real-photo.webp", position: "40% 50%" },
 ];
 
 const TOPICS = ["AI", "Robotics", "STEM", "Drones", "Electronics", "Innovation"];
