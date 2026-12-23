@@ -7,7 +7,7 @@ import { DEMO_LINK, useReducedMotion } from "./heroShared";
    Step line THINK -> BUILD -> MAKE IT REAL; big photo changes per step.
    Photos: /public/images/hero/think-build/*-photo.webp */
 const STOPS = [
-    { id: "think", title: "Think It", line: "Imagine the robot before you build it", icon: Lightbulb, image: "/images/hero/think-build/think-photo.webp", position: "62% 15%" },
+    { id: "think", title: "Think It", line: "Imagine the robot before you build it", icon: Lightbulb, image: "/images/hero/think-build/think-photo.webp", position: "100% 10%" },
     { id: "build", title: "Build It", line: "Assemble the chassis, motors and wiring", icon: Hammer, image: "/images/hero/think-build/build-photo.webp", position: "45% 45%" },
     { id: "real", title: "Make It Real", line: "A finished robot that senses and moves", icon: Rocket, image: "/images/hero/think-build/real-photo.webp", position: "40% 50%" },
 ];
@@ -52,7 +52,7 @@ function Slices({ active, setActive }) {
                                 className="relative h-full min-w-0 overflow-hidden text-left outline-none transition-[flex-grow] duration-700 ease-[cubic-bezier(.22,1,.36,1)]"
                                 style={{ flexGrow: on ? 3 : 1, flexBasis: 0 }}>
                                 {/* un-skew the content so photos and text stay upright */}
-                                <div className="absolute inset-y-0 -left-[30%] -right-[30%]" style={{ transform: `skewX(${SLANT}deg)` }}>
+                                <div className="absolute inset-y-0 -left-[14%] -right-[14%]" style={{ transform: `skewX(${SLANT}deg)` }}>
                                     <img src={st.image} alt="" className={`h-full w-full object-cover transition-all duration-700 ${on ? "" : "saturate-[0.4] brightness-75"}`} style={{ objectPosition: st.position }} />
                                     <div className="absolute inset-0" style={{ background: on ? "linear-gradient(to top, rgba(15,27,61,.9), rgba(15,27,61,0) 55%)" : "rgba(15,27,61,.35)" }} />
                                 </div>
