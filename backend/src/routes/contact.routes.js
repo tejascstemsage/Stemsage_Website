@@ -1,9 +1,12 @@
+
 const express = require('express');
 const router = express.Router();
 const adminRouter = express.Router();
 const ContactMessage = require('../models/ContactMessage');
-const transporter = require('../config/mailer');
+const { Resend } = require('resend');
 const { protect, requireAdmin } = require('../middleware/auth.middleware');
+
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -85,7 +88,9 @@ router.post('/', async (req, res) => {
       });
     }
 
+    // Save enquiry to MongoDB
     let newEnquiry;
+
     try {
       newEnquiry = await ContactMessage.create({
         name: trimmedName,
@@ -96,20 +101,26 @@ router.post('/', async (req, res) => {
       });
     } catch (dbError) {
       console.error('Error saving contact message to MongoDB:', dbError.message);
+
       return res.status(500).json({
         success: false,
         message: 'Unable to send your message. Please try again later.'
       });
     }
 
+    // Send notification email through Resend
     try {
+      if (!process.env.RESEND_API_KEY) {
+        throw new Error('RESEND_API_KEY is not configured.');
+      }
+
       const submissionDate = newEnquiry.createdAt
         ? new Date(newEnquiry.createdAt).toISOString()
         : new Date().toISOString();
 
-      const mailOptions = {
-        from: `"STEMSAGE Website" <${process.env.EMAIL_USER}>`,
-        to: process.env.CONTACT_EMAILS,
+      const { data, error } = await resend.emails.send({
+        from: 'STEMSAGE Website <noreply@stemsage.cc>',
+        to: [process.env.CONTACT_EMAILS || 'support@stemsage.cc'],
         replyTo: trimmedEmail,
         subject: `New STEMSAGE Enquiry: ${trimmedSubject}`,
         text: `New enquiry received from STEMSAGE Website:
@@ -123,11 +134,16 @@ Message:
 ${trimmedMessage}
 
 Submission Date/Time: ${submissionDate}`
-      };
+      });
 
-      await transporter.sendMail(mailOptions);
+      if (error) {
+        throw new Error(error.message || 'Resend email delivery request failed.');
+      }
+
+      console.log('Contact notification email accepted by Resend:', data?.id);
     } catch (mailError) {
-      console.error('Error sending contact email via Nodemailer:', mailError.message);
+      console.error('Error sending contact email via Resend:', mailError.message);
+
       return res.status(500).json({
         success: false,
         message: 'Unable to send your message. Please try again later.'
@@ -141,8 +157,10 @@ Submission Date/Time: ${submissionDate}`
         id: newEnquiry._id
       }
     });
+
   } catch (error) {
     console.error('Unexpected error in POST /api/contact:', error.message);
+
     return res.status(500).json({
       success: false,
       message: 'Unable to send your message. Please try again later.'
@@ -160,6 +178,7 @@ Submission Date/Time: ${submissionDate}`
 adminRouter.get('/', protect, requireAdmin, async (req, res) => {
   try {
     const messages = await ContactMessage.find().sort({ createdAt: -1 });
+
     return res.status(200).json({
       success: true,
       count: messages.length,
@@ -167,6 +186,7 @@ adminRouter.get('/', protect, requireAdmin, async (req, res) => {
     });
   } catch (error) {
     console.error('Admin fetch contact messages error:', error.message);
+
     return res.status(500).json({
       success: false,
       message: 'Server error fetching contact messages.'
@@ -176,7 +196,7 @@ adminRouter.get('/', protect, requireAdmin, async (req, res) => {
 
 /**
  * @route   PATCH /api/admin/contact/:id/status
- * @desc    Update contact message status (NEW, IN_REVIEW, REPLIED, ARCHIVED)
+ * @desc    Update contact message status
  * @access  Admin
  */
 adminRouter.patch('/:id/status', protect, requireAdmin, async (req, res) => {
@@ -211,6 +231,7 @@ adminRouter.patch('/:id/status', protect, requireAdmin, async (req, res) => {
     });
   } catch (error) {
     console.error('Admin update contact status error:', error.message);
+
     return res.status(400).json({
       success: false,
       message: error.message
@@ -240,6 +261,7 @@ adminRouter.delete('/:id', protect, requireAdmin, async (req, res) => {
     });
   } catch (error) {
     console.error('Admin delete contact message error:', error.message);
+
     return res.status(500).json({
       success: false,
       message: 'Server error deleting contact message.'
