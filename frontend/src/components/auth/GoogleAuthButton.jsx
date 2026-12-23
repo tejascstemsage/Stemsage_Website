@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { googleAuthenticate } from "../../services/authService";
 
 export default function GoogleAuthButton({ buttonText = "Log in with Google", onError }) {
   const navigate = useNavigate();
+  const from = useLocation().state?.from;
   const { login } = useAuth();
   const [loading, setLoading] = useState(false);
   const googleOverlayRef = useRef(null);
@@ -33,7 +34,7 @@ export default function GoogleAuthButton({ buttonText = "Log in with Google", on
 
       if (res && res.success && res.data) {
         await login(res.data.token, res.data.user);
-        navigate("/");
+        navigate(from ?? "/", { replace: true });
       } else {
         throw new Error(res?.message || "Google authentication failed.");
       }
@@ -77,7 +78,7 @@ export default function GoogleAuthButton({ buttonText = "Log in with Google", on
               type: "standard",
               theme: "outline",
               size: "large",
-              width: 360,
+              width: Math.min(400, googleOverlayRef.current.offsetWidth || 360), // Google allows 400 at most
             });
           }
         } catch (e) {
@@ -106,6 +107,10 @@ export default function GoogleAuthButton({ buttonText = "Log in with Google", on
 
   const handleClick = () => {
     if (loading) return;
+    if (!import.meta.env.VITE_GOOGLE_CLIENT_ID) {
+      if (onError) onError("Google login is not available right now. Please contact us.");
+      return;
+    }
     if (window.google?.accounts?.id) {
       window.google.accounts.id.prompt();
     } else {
@@ -119,7 +124,7 @@ export default function GoogleAuthButton({ buttonText = "Log in with Google", on
         type="button"
         onClick={handleClick}
         disabled={loading}
-        className="relative w-full h-11 rounded-lg border-2 border-navy-900 bg-white hover:bg-slate-50 active:bg-slate-100 transition-colors flex items-center justify-center px-4 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed overflow-hidden"
+        className="relative w-full h-[52px] rounded-lg border-2 border-navy-900 bg-white hover:bg-mist transition-colors flex items-center justify-center px-4 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed overflow-hidden"
       >
         {/* Invisible Google GIS Button Overlay */}
         {!loading && (
@@ -153,8 +158,8 @@ export default function GoogleAuthButton({ buttonText = "Log in with Google", on
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
               ></path>
             </svg>
-            <span className="text-[15px] font-bold text-navy-900">
-              Authenticating...
+            <span className="text-base font-bold text-navy-900">
+              Logging you in...
             </span>
           </div>
         ) : (
@@ -179,7 +184,7 @@ export default function GoogleAuthButton({ buttonText = "Log in with Google", on
                 />
               </svg>
             </div>
-            <span className="text-[15px] font-bold text-navy-900">
+            <span className="text-base font-bold text-navy-900">
               {buttonText}
             </span>
           </>

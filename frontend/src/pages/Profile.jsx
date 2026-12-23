@@ -41,7 +41,7 @@ function Profile() {
   // Redirect to login if not authenticated
   useEffect(() => {
     if (!token) {
-      navigate("/login", { replace: true });
+      navigate("/login", { replace: true, state: { from: "/profile" } });
     }
   }, [token, navigate]);
 
