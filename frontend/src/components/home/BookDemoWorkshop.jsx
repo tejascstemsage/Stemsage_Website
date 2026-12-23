@@ -25,7 +25,7 @@ function check(f) {
 }
 
 function BookDemoWorkshop() {
-    const { hash, key } = useLocation();
+    const { hash, key, state } = useLocation();
     const section = useRef(null);
     const form = useRef(null);
     const done = useRef(null);
@@ -37,9 +37,13 @@ function BookDemoWorkshop() {
     // "Book a Demo" buttons anywhere on the site link to /#book-demo
     useEffect(() => {
         if (hash !== "#book-demo") return undefined;
-        const t = setTimeout(() => section.current?.scrollIntoView({ behavior: "smooth" }), 80);
+        const t = setTimeout(() => {
+            // a link can say which service it is about, e.g. state={{ topic: "Smart Lab Setup" }}
+            if (state?.topic) setTopics((list) => (list.includes(state.topic) ? list : [...list, state.topic]));
+            section.current?.scrollIntoView({ behavior: "smooth" });
+        }, 80);
         return () => clearTimeout(t);
-    }, [hash, key]);
+    }, [hash, key, state]);
     useEffect(() => { if (status === "sent") done.current?.focus(); }, [status]);
 
     const toggle = (t) => setTopics((list) => (list.includes(t) ? list.filter((x) => x !== t) : [...list, t]));
