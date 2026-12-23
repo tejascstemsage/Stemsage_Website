@@ -1,379 +1,145 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Footer from "../components/common/Footer";
+import SectionTitle from "../components/common/SectionTitle";
+import { EMAIL, OFFICES, PHONE } from "../data/company";
 import { submitContact } from "../services/contactService";
 
-const gridBg = {
-  backgroundImage:
-    "linear-gradient(to right, rgba(226,232,240,0.6) 1px, transparent 1px), linear-gradient(to bottom, rgba(226,232,240,0.6) 1px, transparent 1px)",
-  backgroundSize: "40px 40px",
-};
+const SUBJECTS = ["General Enquiry", "Courses & Learning", "Workshops", "Projects", "Products", "Partnership / Collaboration", "Other"];
+const EMPTY = { name: "", email: "", phone: "", subject: "", message: "" };
+const ORDER = ["name", "email", "subject", "message"];
 
-const contactDetails = [
-  {
-    icon: "✉️",
-    label: "Email Us",
-    value: "support@stemsage.cc",
-    href: "https://mail.google.com/mail/?view=cm&fs=1&to=support@stemsage.cc&su=Enquiry%20from%20Website",
-    sub: "We typically reply within 24 hours",
-    target: "_blank",
-  },
-  {
-    icon: "📞",
-    label: "Call Us",
-    value: "+91 9922552891",
-    href: "tel:+919922552891",
-    sub: "We typically reply within 24 hours",
-  },
-  {
-    icon: "📍",
-    label: "Location",
-    value: "Pune, Maharashtra, India",
-    href: null,
-    sub: "STEMSAGE Techworld LLP",
-  },
-  // {
-  //   icon: "🕐",
-  //   label: "Working Hours",
-  //   value: "Mon – Sat, 9 AM – 6 PM",
-  //   href: null,
-  //   sub: "IST (Indian Standard Time)",
-  // },
+const FAQS = [
+    { q: "How do I enrol in a course or workshop?", a: "Look through the Courses page, pick what suits you, and send us a message here. Our team will get back to you with the details." },
+    { q: "Do you offer in-person or online sessions?", a: "Both. Some workshops and courses are held in person at our Pune location, and others are online." },
+    { q: "Can schools or colleges partner with STEMSAGE?", a: "Yes. We work with schools and colleges to run STEM programmes. Choose “Partnership / Collaboration” in the form." },
+    { q: "How long does it take to get a reply?", a: "We aim to answer every enquiry within 24 hours on working days, Monday to Saturday, 9 AM to 6 PM." },
 ];
 
-const SUBJECTS = [
-  "General Enquiry",
-  "Courses & Learning",
-  "Workshops",
-  "Projects",
-  "Our Store",
-  "Partnership / Collaboration",
-  "Other",
-];
-
-const INITIAL_FORM = { name: "", email: "", phone: "", subject: "", message: "" };
-const ERRORS_INIT = {};
-
-function validate(form) {
-  const errs = {};
-  if (!form.name.trim()) errs.name = "Name is required.";
-  if (!form.email.trim()) errs.email = "Email is required.";
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = "Enter a valid email address.";
-  if (!form.subject) errs.subject = "Please select a subject.";
-  if (!form.message.trim()) errs.message = "Message cannot be empty.";
-  else if (form.message.trim().length < 20) errs.message = "Message must be at least 20 characters.";
-  return errs;
+function check(f) {
+    const e = {};
+    if (!f.name.trim()) e.name = "Please enter your name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = "Enter a valid email address.";
+    if (!f.subject) e.subject = "Please choose a subject.";
+    if (f.message.trim().length < 20) e.message = "Please write a little more, at least 20 characters.";
+    return e;
 }
 
-function InputField({ label, id, error, children }) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-      <label htmlFor={id} style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: "#475569" }}>
-        {label}
-      </label>
-      {children}
-      {error && <span style={{ fontSize: "11px", color: "#C8250E", fontWeight: 600 }}>{error}</span>}
-    </div>
-  );
+function Field({ id, label, error, children }) {
+    return (
+        <div>
+            <label htmlFor={id} className="block text-sm font-bold text-slate-900">{label}</label>
+            {children}
+            {error && <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-red-600">{error}</p>}
+        </div>
+    );
 }
-
-const inputStyle = (hasError) => ({
-  padding: "11px 14px",
-  border: `2px solid ${hasError ? "#fca5a5" : "#e2e8f0"}`,
-  borderRadius: "8px",
-  fontSize: "14px",
-  outline: "none",
-  color: "#0f172a",
-  background: "white",
-  width: "100%",
-  boxSizing: "border-box",
-  transition: "border-color 0.15s",
-});
 
 function ContactForm() {
-  const [form, setForm] = useState(INITIAL_FORM);
-  const [errors, setErrors] = useState(ERRORS_INIT);
-  const [submitted, setSubmitted] = useState(false);
-  const [submittedEmail, setSubmittedEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [apiError, setApiError] = useState("");
+    const form = useRef(null);
+    const done = useRef(null);
+    const [values, setValues] = useState(EMPTY);
+    const [errors, setErrors] = useState({});
+    const [status, setStatus] = useState("idle"); // idle | sending | sent | failed
+    useEffect(() => { if (status === "sent") done.current?.focus(); }, [status]);
 
-  const set = (key) => (e) => {
-    setForm((f) => ({ ...f, [key]: e.target.value }));
-    if (errors[key]) setErrors((er) => ({ ...er, [key]: undefined }));
-    if (apiError) setApiError("");
-  };
+    const field = (key) => ({
+        id: key, name: key, value: values[key],
+        onChange: (e) => { setValues((v) => ({ ...v, [key]: e.target.value })); if (errors[key]) setErrors((x) => ({ ...x, [key]: undefined })); },
+        "aria-invalid": Boolean(errors[key]), "aria-describedby": errors[key] ? `${key}-error` : undefined,
+        className: `mt-2 w-full rounded-lg border bg-white px-3.5 text-base text-slate-900 outline-none focus:border-navy-900 focus:ring-1 focus:ring-navy-900 ${key === "message" ? "block py-3 leading-relaxed" : "h-12"} ${errors[key] ? "border-red-600" : "border-slate-300"}`,
+    });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setApiError("");
+    const submit = async (e) => {
+        e.preventDefault();
+        const found = check(values);
+        setErrors(found);
+        const first = ORDER.find((k) => found[k]);
+        if (first) { form.current.elements[first].focus(); return; }
+        setStatus("sending");
+        try {
+            const res = await submitContact({ name: values.name.trim(), email: values.email.trim(), phone: values.phone.trim(), subject: values.subject, message: values.message.trim() });
+            setStatus(res?.success === false ? "failed" : "sent");
+        } catch {
+            setStatus("failed");
+        }
+    };
 
-    const errs = validate(form);
-    if (Object.keys(errs).length) {
-      setErrors(errs);
-      return;
+    if (status === "sent") {
+        return (
+            <div ref={done} tabIndex={-1} role="status" className="py-10 outline-none">
+                <h2 className="text-3xl font-extrabold tracking-tight">Your message is sent.</h2>
+                <p className="mt-4 text-lg leading-relaxed text-slate-600">Thank you, {values.name.trim()}. We will reply to <span className="break-all font-semibold text-slate-900">{values.email.trim()}</span>.</p>
+                <button type="button" onClick={() => { setValues(EMPTY); setStatus("idle"); }} className="btn btn-line mt-8">Send Another Message</button>
+            </div>
+        );
     }
-
-    setLoading(true);
-
-    try {
-      const data = await submitContact({
-        name: form.name,
-        email: form.email,
-        phone: form.phone || "",
-        subject: form.subject,
-        message: form.message,
-      });
-
-      if (data.success) {
-        setSubmittedEmail(form.email);
-        setSubmitted(true);
-        setForm(INITIAL_FORM);
-        setErrors(ERRORS_INIT);
-      } else {
-        setApiError(data.message || "Please check your inputs and try again.");
-      }
-    } catch (error) {
-      console.error("Network or submission error:", error);
-      // Handle error from apiClient
-      if (error.status === 400 && error.data?.message) {
-        setApiError(error.data.message);
-      } else if (error.message) {
-        setApiError(error.message);
-      } else {
-        setApiError("Unable to send your message. Please try again later.");
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (submitted) {
     return (
-      <div style={{ textAlign: "center", padding: "40px 20px" }}>
-        <div style={{ fontSize: "56px", marginBottom: "16px" }}>🎉</div>
-        <h3 style={{ fontSize: "22px", fontWeight: 900, color: "#0f172a", marginBottom: "10px" }}>Message Sent!</h3>
-        <p style={{ color: "#475569", fontSize: "14px", lineHeight: 1.75, maxWidth: "360px", margin: "0 auto 24px" }}>
-          Your message has been sent successfully. The STEMSAGE team will get back to you at <strong>{submittedEmail}</strong> within 24 hours.
-        </p>
-        <button
-          onClick={() => { setForm(INITIAL_FORM); setErrors(ERRORS_INIT); setSubmitted(false); setApiError(""); }}
-          className="btn btn-line"
-        >
-          Send Another
-        </button>
-      </div>
+        <form ref={form} onSubmit={submit} noValidate>
+            <h2 className="text-2xl font-extrabold tracking-tight">Send Us a Message</h2>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                <Field id="name" label="Your name" error={errors.name}><input type="text" autoComplete="name" maxLength={100} {...field("name")} /></Field>
+                <Field id="email" label="Email address" error={errors.email}><input type="email" autoComplete="email" maxLength={150} {...field("email")} /></Field>
+                <Field id="phone" label="Phone number (optional)"><input type="tel" autoComplete="tel" maxLength={16} {...field("phone")} /></Field>
+                <Field id="subject" label="Subject" error={errors.subject}>
+                    <select {...field("subject")}>
+                        <option value="">Choose a subject</option>
+                        {SUBJECTS.map((s) => <option key={s}>{s}</option>)}
+                    </select>
+                </Field>
+                <div className="sm:col-span-2">
+                    <Field id="message" label="How can we help?" error={errors.message}><textarea rows={4} {...field("message")} /></Field>
+                </div>
+            </div>
+            {status === "failed" && (
+                <p role="alert" className="mt-6 text-sm font-medium leading-relaxed text-red-600">
+                    We could not send your message. Please try again, or call us on <a href={PHONE.href} className="whitespace-nowrap underline">{PHONE.label}</a>.
+                </p>
+            )}
+            <button type="submit" disabled={status === "sending"} className="btn btn-red mt-7 w-full">{status === "sending" ? "Sending..." : "Send Message"}</button>
+        </form>
     );
-  }
-
-  return (
-    <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-      {apiError && (
-        <div style={{ padding: "10px 14px", borderRadius: "8px", background: "#fef2f2", border: "1px solid #fca5a5", color: "#A51E0B", fontSize: "13px", fontWeight: 600 }}>
-          {apiError}
-        </div>
-      )}
-
-      {/* Name + Email */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-        <InputField label="Full Name *" id="name" error={errors.name}>
-          <input
-            id="name" type="text" placeholder="Your name"
-            value={form.name} onChange={set("name")}
-            style={inputStyle(!!errors.name)}
-            onFocus={(e) => (e.target.style.borderColor = "#0f172a")}
-            onBlur={(e) => (e.target.style.borderColor = errors.name ? "#fca5a5" : "#e2e8f0")}
-          />
-        </InputField>
-        <InputField label="Email Address *" id="email" error={errors.email}>
-          <input
-            id="email" type="email" placeholder="you@example.com"
-            value={form.email} onChange={set("email")}
-            style={inputStyle(!!errors.email)}
-            onFocus={(e) => (e.target.style.borderColor = "#0f172a")}
-            onBlur={(e) => (e.target.style.borderColor = errors.email ? "#fca5a5" : "#e2e8f0")}
-          />
-        </InputField>
-      </div>
-
-      {/* Phone + Subject */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-        <InputField label="Phone (Optional)" id="phone" error={errors.phone}>
-          <input
-            id="phone" type="tel" placeholder="+91 00000 00000"
-            value={form.phone} onChange={set("phone")}
-            style={inputStyle(false)}
-            onFocus={(e) => (e.target.style.borderColor = "#0f172a")}
-            onBlur={(e) => (e.target.style.borderColor = "#e2e8f0")}
-          />
-        </InputField>
-        <InputField label="Subject *" id="subject" error={errors.subject}>
-          <select
-            id="subject"
-            value={form.subject} onChange={set("subject")}
-            style={{ ...inputStyle(!!errors.subject), background: "white", cursor: "pointer" }}
-            onFocus={(e) => (e.target.style.borderColor = "#0f172a")}
-            onBlur={(e) => (e.target.style.borderColor = errors.subject ? "#fca5a5" : "#e2e8f0")}
-          >
-            <option value="">Select a subject</option>
-            {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </InputField>
-      </div>
-
-      {/* Message */}
-      <InputField label="Message *" id="message" error={errors.message}>
-        <textarea
-          id="message" rows={5} placeholder="Tell us how we can help you..."
-          value={form.message} onChange={set("message")}
-          style={{ ...inputStyle(!!errors.message), resize: "vertical", lineHeight: 1.6 }}
-          onFocus={(e) => (e.target.style.borderColor = "#0f172a")}
-          onBlur={(e) => (e.target.style.borderColor = errors.message ? "#fca5a5" : "#e2e8f0")}
-        />
-      </InputField>
-
-      <button
-        type="submit"
-        disabled={loading}
-        className="btn btn-red w-full"
-      >
-        {loading ? "Sending..." : "Send Message"}
-      </button>
-    </form>
-  );
 }
 
 function Contact() {
-  return (
-    <div style={{ minHeight: "100vh" }}>
-
-      {/* ── HERO ── */}
-      <section style={{ ...gridBg, background: "#fff", position: "relative", overflow: "hidden", padding: "80px 24px 72px" }}>
-        {/* Decorative circles */}
-        <div style={{ position: "absolute", top: "-50px", left: "-50px", width: "220px", height: "220px", borderRadius: "50%", border: "20px solid rgba(225,29,72,0.07)", pointerEvents: "none" }} />
-        <div style={{ position: "absolute", bottom: "-70px", right: "-70px", width: "280px", height: "280px", borderRadius: "50%", border: "20px solid rgba(15,23,42,0.04)", pointerEvents: "none" }} />
-
-        <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-          <p style={{ fontFamily: "monospace", fontSize: "11px", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#C8250E", margin: "0 0 14px" }}>
-            CONTACT US // STEMSAGE
-          </p>
-          <h1 style={{ fontSize: "clamp(2.4rem, 6vw, 4rem)", fontWeight: 900, lineHeight: 1.05, letterSpacing: "-0.03em", color: "#0f172a", margin: "0 0 8px" }}>
-            Let's Start a{" "}
-            <span style={{ color: "#C8250E" }}>Conversation.</span>
-          </h1>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px", margin: "16px 0" }}>
-            <span style={{ height: "1px", width: "40px", background: "#C8250E", display: "block" }} />
-            <span style={{ height: "10px", width: "10px", borderRadius: "50%", background: "#C8250E", display: "block" }} />
-            <span style={{ height: "1px", width: "40px", background: "#C8250E", display: "block" }} />
-          </div>
-          <p style={{ fontSize: "clamp(1rem, 2vw, 1.15rem)", color: "#475569", maxWidth: "560px", lineHeight: 1.75, margin: 0 }}>
-            Have a question, want to enrol in a programme, or looking to collaborate? Reach out — we'd love to hear from you.
-          </p>
-        </div>
-      </section>
-
-      {/* ── MAIN CONTENT ── */}
-      <section style={{ background: "#f8fafc", padding: "64px 24px" }}>
-        <div style={{ maxWidth: "1200px", margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "40px", alignItems: "start" }}>
-
-          {/* ── LEFT: Contact Details ── */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-            <div>
-              <p style={{ fontFamily: "monospace", fontSize: "11px", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#C8250E", margin: "0 0 10px" }}>
-                Get In Touch
-              </p>
-              <h2 style={{ fontSize: "26px", fontWeight: 900, color: "#0f172a", margin: "0 0 12px", letterSpacing: "-0.02em" }}>
-                Contact Information
-              </h2>
-              <p style={{ fontSize: "14px", color: "#64748b", lineHeight: 1.7, margin: 0 }}>
-                Choose the most convenient way to reach us. We're always happy to help.
-              </p>
-            </div>
-
-            {/* Detail Cards */}
-            {contactDetails.map((item) => (
-              <div
-                key={item.label}
-                style={{ background: "white", borderRadius: "12px", border: "1px solid #e2e8f0", padding: "20px", display: "flex", alignItems: "flex-start", gap: "16px", boxShadow: "0 2px 10px rgba(0,0,0,0.04)" }}
-              >
-                <div style={{ fontSize: "26px", flexShrink: 0, marginTop: "2px" }}>{item.icon}</div>
-                <div>
-                  <div style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: "#94a3b8", marginBottom: "4px" }}>{item.label}</div>
-                  {item.href ? (
-                    <a
-                      href={item.href}
-                      target={item.target || "_self"}
-                      rel="noopener noreferrer"
-                      style={{ fontSize: "14px", fontWeight: 700, color: "#0f172a", textDecoration: "none" }}
-                      onMouseEnter={(e) => (e.target.style.color = "#C8250E")}
-                      onMouseLeave={(e) => (e.target.style.color = "#0f172a")}
-                    >
-                      {item.value}
-                    </a>
-                  ) : (
-                    <div style={{ fontSize: "14px", fontWeight: 700, color: "#0f172a" }}>{item.value}</div>
-                  )}
-                  <div style={{ fontSize: "12px", color: "#94a3b8", marginTop: "3px" }}>{item.sub}</div>
+    return (
+        <main className="overflow-x-hidden bg-white">
+            <section className="band-y bg-mist">
+                <div className="band-x grid gap-x-20 gap-y-12 lg:grid-cols-[1fr_1.05fr]">
+                    <div>
+                        <SectionTitle as="h1" align="left" before="Let's Start a" red="Conversation" text="Have a question, want to join a programme, or looking to work together? We'd love to hear from you." />
+                        <p className="mt-9">
+                            <a href={PHONE.href} className="block w-max text-3xl font-extrabold tracking-tight text-slate-900 hover:text-red-600 sm:text-4xl">{PHONE.label}</a>
+                            <a href={EMAIL.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block border-b-2 border-red-600 pb-0.5 text-lg font-bold text-slate-900 hover:text-red-600">{EMAIL.label}</a>
+                        </p>
+                        <ul className="mt-10 divide-y divide-slate-300 border-y border-slate-300">
+                            {OFFICES.map((o) => (
+                                <li key={o.city} className="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[110px_1fr]">
+                                    <h2 className="text-lg font-bold">{o.city}</h2>
+                                    <address className="text-base not-italic leading-relaxed text-slate-600">{o.address}</address>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    <div className="self-start rounded-2xl bg-white p-6 sm:p-10"><ContactForm /></div>
                 </div>
-              </div>
-            ))}
+            </section>
 
-            {/* Direct Email CTA */}
-            <a
-              href="https://mail.google.com/mail/?view=cm&fs=1&to=support@stemsage.cc&su=Enquiry%20from%20Website"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-line"
-            >
-              Email Us Directly
-            </a>
-          </div>
-
-          {/* ── RIGHT: Contact Form ── */}
-          <div style={{ background: "white", borderRadius: "16px", border: "1px solid #e2e8f0", padding: "36px", boxShadow: "0 4px 24px rgba(0,0,0,0.07)" }}>
-            <div style={{ marginBottom: "28px" }}>
-              <p style={{ fontFamily: "monospace", fontSize: "10px", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#C8250E", margin: "0 0 8px" }}>
-                Enquiry Form
-              </p>
-              <h2 style={{ fontSize: "22px", fontWeight: 900, color: "#0f172a", margin: 0, letterSpacing: "-0.02em" }}>
-                Send Us a Message
-              </h2>
-            </div>
-            <ContactForm />
-          </div>
-        </div>
-      </section>
-
-      {/* ── FAQs ── */}
-      <section style={{ background: "#0f172a", padding: "72px 24px", position: "relative", overflow: "hidden" }}>
-        <div style={{ position: "absolute", inset: 0, opacity: 0.05, backgroundImage: "linear-gradient(rgba(255,255,255,.4) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.4) 1px, transparent 1px)", backgroundSize: "50px 50px", pointerEvents: "none" }} />
-        <div style={{ maxWidth: "800px", margin: "0 auto", position: "relative" }}>
-          <div style={{ textAlign: "center", marginBottom: "48px" }}>
-            <p style={{ fontFamily: "monospace", fontSize: "11px", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#C8250E", margin: "0 0 12px" }}>
-              Quick Answers
-            </p>
-            <h2 style={{ fontSize: "clamp(1.6rem, 3.5vw, 2.2rem)", fontWeight: 900, color: "white", letterSpacing: "-0.02em", margin: 0 }}>
-              Frequently Asked Questions
-            </h2>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-            {[
-              { q: "How do I enrol in a course or workshop?", a: "Browse the Courses or Workshops pages, pick a programme that suits you, and fill out the enquiry form or email us directly. Our team will get back to you with details." },
-              { q: "Do you offer in-person or online sessions?", a: "We offer both. Some workshops and courses are conducted in person at our Pune location, while others are available online. Details are listed on each programme page." },
-              { q: "Can schools or colleges partner with STEMSAGE?", a: "Absolutely. We actively collaborate with educational institutions to run STEM programmes. Reach out via the enquiry form and select 'Partnership / Collaboration'." },
-              { q: "How long does it take to receive a reply?", a: "We aim to respond to all enquiries within 24 hours on working days (Monday–Saturday, 9 AM – 6 PM IST)." },
-            ].map((faq, i) => (
-              <div key={i} style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "12px", padding: "22px 24px" }}>
-                <h4 style={{ margin: "0 0 10px", fontSize: "15px", fontWeight: 800, color: "white" }}>{faq.q}</h4>
-                <p style={{ margin: 0, fontSize: "13px", color: "#94a3b8", lineHeight: 1.75 }}>{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <Footer />
-    </div>
-  );
+            <section className="band-y bg-white">
+                <div className="band-x grid gap-x-20 gap-y-9 lg:grid-cols-[1fr_2.1fr]">
+                    <SectionTitle align="left" before="Common" red="Questions" />
+                    <dl className="grid gap-x-14 gap-y-9 sm:grid-cols-2">
+                        {FAQS.map((f) => (
+                            <div key={f.q} className="border-t-2 border-slate-900 pt-5">
+                                <dt className="text-pretty text-lg font-bold leading-snug text-slate-900">{f.q}</dt>
+                                <dd className="mt-2.5 text-base leading-relaxed text-slate-600">{f.a}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </div>
+            </section>
+            <Footer />
+        </main>
+    );
 }
 
 export default Contact;
