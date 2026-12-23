@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import SectionTitle from "../common/SectionTitle";
 import impactPhoto from "../../assets/stemsage_impact.jpg";
 
@@ -131,6 +132,10 @@ function StemsageImpact() {
                                 );
                             })}
                         </div>
+
+                        <Link to="/#book-demo" className="self-start rounded-lg bg-red-600 px-8 py-4 text-base font-bold text-white transition-colors hover:bg-red-700">
+                            Bring STEMSAGE to Your School
+                        </Link>
                     </div>
 
                     {/* ── RIGHT COLUMN — Image ── */}
