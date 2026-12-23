@@ -129,6 +129,28 @@ img {
 .eco-ping { animation: eco-ping 2.2s ease-out infinite; }
 @keyframes eco-reveal { from { opacity: 0; transform: translateY(10px); } }
 @keyframes eco-ping { from { opacity: 0.55; transform: scale(1); } 70%, to { opacity: 0; transform: scale(1.9); } }
+/* building interiors */
+.eco-inside { animation: eco-inside 0.7s 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.eco-inside-quick { animation: eco-inside 0.45s ease-out both; }
+.eco-inside-out { animation: eco-inside-out 0.35s ease-in both; }
+@keyframes eco-inside { from { opacity: 0; transform: scale(0.82); } }
+@keyframes eco-inside-out { to { opacity: 0; transform: scale(0.86); } }
+.eco-room { cursor: pointer; transition: opacity 0.35s; }
+[data-lit] .eco-room { opacity: 0.42; }
+[data-lit="0"] .eco-room[data-room="0"],
+[data-lit="1"] .eco-room[data-room="1"],
+[data-lit="2"] .eco-room[data-room="2"],
+[data-lit="3"] .eco-room[data-room="3"],
+[data-lit="4"] .eco-room[data-room="4"],
+[data-lit="5"] .eco-room[data-room="5"],
+[data-lit="6"] .eco-room[data-room="6"],
+[data-lit="7"] .eco-room[data-room="7"],
+[data-lit="8"] .eco-room[data-room="8"] { opacity: 1; }
+.eco-spin { animation: eco-spin 9s linear infinite; }
+.eco-spin2 { animation: eco-spin 7s linear infinite reverse; }
+.eco-print { animation: eco-print 3.2s ease-in-out infinite alternate; }
+@keyframes eco-spin { to { transform: rotate(360deg); } }
+@keyframes eco-print { from { transform: translateY(6px); } to { transform: translateY(-5px); } }
 /* sprites are 60 units wide, so 1800 iso units = 2598% across and 1500% down */
 .eco-go-u { animation: eco-go-u 26s linear infinite; }
 .eco-go-v { animation: eco-go-v 26s linear infinite; }
@@ -146,6 +168,6 @@ img {
   .eco-go-u, .eco-go-v, .eco-go-boat { display: none; }
   .eco-cloud-a, .eco-cloud-b { animation: none; }
   .eco-camera { transition: none; }
-  .eco-reveal, .eco-panel, .eco-ping { animation: none; }
+  .eco-reveal, .eco-panel, .eco-ping, .eco-inside, .eco-inside-quick, .eco-spin, .eco-spin2, .eco-print { animation: none; }
   .eco-ping { display: none; }
 }

@@ -1,21 +1,20 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import INTERIORS from "../../data/campusInteriors.json";
 
-/* Interactive campus. Hover a building to see its name, click it to fly in and
-   reveal its services. campus.svg marks its parts with data-stage / data-group;
+/* Interactive campus. Hover a building to see its name, click it to fly in; the
+   view then opens into its interior (inside-<key>.svg), one room per service.
+   campus.svg marks its parts with data-stage / data-group;
    world-back/front.svg are the town around it, moving sprites sit in between. */
 const VIEW = { x: 80, y: 85, w: 1080, h: 685 };
 const PINS = { early: [425, 238], school: [830, 346], higher: [905, 262], teachers: [400, 376] };
 const FOCUS = {
-    early: { x: 405, y: 345, z: 1.8 },
-    school: { x: 765, y: 520, z: 1.75 },
-    higher: { x: 850, y: 320, z: 1.75 },
-    teachers: { x: 420, y: 490, z: 2.15 },
-    STEM: { x: 745, y: 500, z: 2.5 },
-    Engineering: { x: 850, y: 470, z: 2.4 },
+    early: { x: 440, y: 320, z: 2.6 },
+    school: { x: 800, y: 480, z: 2.6 },
+    higher: { x: 850, y: 320, z: 2.6 },
+    teachers: { x: 420, y: 490, z: 2.8 },
 };
-const WING_PINS = { STEM: [728, 448], Engineering: [905, 385] };
 const PANEL = 400;
 const WORLD = { x: -460, y: -200, w: 2160, h: 1260 };
 const CORE_Y = 427;
@@ -59,13 +58,68 @@ function Cloud({ className }) {
     );
 }
 
-function ServiceList({ items }) {
+/* Service names: rows on desktop, compact chips on phones. */
+function ServiceList({ items, room, hoverRoom, onRoom, onHover }) {
     return (
-        <ul className="border-t border-slate-200">
-            {items.map((t, i) => (
-                <li key={t} className="eco-reveal border-b border-slate-200 py-1.5 text-[15px] sm:py-2 font-semibold leading-snug text-slate-800" style={{ animationDelay: `${0.15 + i * 0.06}s` }}>{t}</li>
-            ))}
+        <ul className="flex flex-wrap gap-2 min-[1000px]:block min-[1000px]:border-t min-[1000px]:border-slate-200">
+            {items.map((t, i) => {
+                const on = room === i;
+                return (
+                    <li key={t} className="eco-reveal min-[1000px]:border-b min-[1000px]:border-slate-200" style={{ animationDelay: `${0.5 + i * 0.05}s` }}>
+                        <button type="button" aria-pressed={on} onClick={() => onRoom(on ? null : i)}
+                            onPointerEnter={(e) => e.pointerType === "mouse" && onHover(i)} onPointerLeave={() => onHover(null)}
+                            className={`rounded-md border px-2.5 py-1.5 text-left text-[13px] font-semibold leading-snug transition-colors min-[1000px]:w-full min-[1000px]:rounded-none min-[1000px]:border-0 min-[1000px]:px-0 min-[1000px]:py-2 min-[1000px]:text-[15px] ${on ? "border-red-600 bg-red-600 text-white min-[1000px]:bg-transparent min-[1000px]:text-red-600" : `border-slate-300 text-slate-800 ${hoverRoom === i ? "min-[1000px]:text-red-600" : ""}`}`}>
+                            {t}
+                        </button>
+                    </li>
+                );
+            })}
         </ul>
+    );
+}
+
+const svgCache = {};
+const loadSvg = (name) => (svgCache[name] ??= fetch(`/images/eco/${name}.svg`)
+    .then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))))
+    .catch((e) => { delete svgCache[name]; throw e; }));
+
+/* Inside a building: a floor of rooms, one per service. */
+function Interior({ sceneKey, names, size, wide, area, room, hoverRoom, onRoom, onHover, leaving, quick }) {
+    const [svg, setSvg] = useState("");
+    useEffect(() => {
+        let live = true;
+        loadSvg(`inside-${sceneKey}`).then((t) => live && setSvg(t)).catch(() => {});
+        return () => { live = false; };
+    }, [sceneKey]);
+
+    const m = INTERIORS[sceneKey];
+    const base = Math.min(area.w / m.w, area.h / m.h, 1.7);
+    const target = room === null ? null : m.rooms[room];
+    const focus = target ? Math.max(base * 1.25, Math.min((area.w * 0.8) / m.rw, (area.h * 0.8) / m.rh, 2.3)) : base;
+    const px = target ? target[0] : m.x + m.w / 2;
+    const py = target ? target[1] - 40 : m.y + m.h / 2;
+    const camera = `translate(${area.x + area.w / 2 - px * focus}px, ${area.y + area.h / 2 - py * focus}px) scale(${focus})`;
+    const roomOf = (e) => { const r = e.target.closest?.("[data-room]")?.dataset.room; return r === undefined ? null : Number(r); };
+    const lit = hoverRoom ?? room;
+
+    return (
+        <div className={`absolute inset-0 overflow-hidden ${leaving ? "eco-inside-out" : quick ? "eco-inside-quick" : "eco-inside"}`} style={{ width: size.w, height: size.h, visibility: svg ? "visible" : "hidden" }}
+            onClick={(e) => { if (e.target.closest?.("button")) return; e.stopPropagation(); const r = roomOf(e); onRoom(r === room ? null : r); }}
+            onPointerOver={(e) => { e.stopPropagation(); if (e.pointerType === "mouse") onHover(roomOf(e)); }}>
+            <div className="eco-camera absolute left-0 top-0 origin-top-left" data-lit={lit ?? undefined} style={{ transform: camera }}>
+                <div aria-hidden="true" className="absolute [&>svg]:h-full [&>svg]:w-full [&>svg]:overflow-visible" style={{ left: m.x, top: m.y, width: m.w, height: m.h }} dangerouslySetInnerHTML={{ __html: svg }} />
+                {names.map((n, i) => {
+                    const [x, y] = m.rooms[i];
+                    if (!wide && room !== i) return null;
+                    return (
+                        <button key={n} type="button" tabIndex={-1} onClick={() => onRoom(room === i ? null : i)}
+                            className="absolute left-0 top-0" style={{ transform: `translate(${x}px, ${y - m.top}px) scale(${1 / focus})`, transformOrigin: "0 0" }}>
+                            <span className={`eco-reveal absolute bottom-0 left-0 block -translate-x-1/2 whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-bold shadow-md ${lit === i ? "bg-red-600 text-white" : "bg-white text-slate-900"}`} style={{ animationDelay: `${(quick ? 0.2 : 0.8) + i * 0.06}s` }}>{n}</span>
+                        </button>
+                    );
+                })}
+            </div>
+        </div>
     );
 }
 
@@ -81,14 +135,23 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
     const [hover, setHover] = useState(null);
     const [visible, setVisible] = useState(true);
 
+    const [room, setRoom] = useState(null);
+    const [hoverRoom, setHoverRoom] = useState(null);
+    const [leaving, setLeaving] = useState(null);
+    const [quick, setQuick] = useState(false);
+
     useEffect(() => {
         let live = true;
-        fetch("/images/eco/campus.svg")
-            .then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))))
-            .then((t) => live && setSvg(t))
-            .catch(() => {});
+        loadSvg("campus").then((t) => live && setSvg(t)).catch(() => {});
         return () => { live = false; };
     }, []);
+    useEffect(() => {
+        if (!leaving) return undefined;
+        const t = setTimeout(() => setLeaving(null), 400);
+        return () => clearTimeout(t);
+    }, [leaving]);
+    // warm the interior while the pointer is over a building
+    useEffect(() => { if (hover) loadSvg(`inside-${hover}`).catch(() => {}); }, [hover]);
 
     useLayoutEffect(() => {
         const el = frame.current;
@@ -108,9 +171,12 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
     const stage = stages[index];
     const wing = stage?.groups?.find((g) => g.title === group);
 
-    const open = (id, g = null) => { setActive(id); setGroup(g); setHover(null); };
+    const sceneKey = group ?? active;
+    const open = (id, g = null) => { setActive(id); setGroup(g); setHover(null); setRoom(null); setHoverRoom(null); setQuick(false); };
+    const showGroup = (g) => { setGroup(g); setRoom(null); setHoverRoom(null); setQuick(true); };
     const close = () => {
         const last = active;
+        setLeaving({ key: sceneKey, names: (wing ?? stage).items });
         open(null);
         requestAnimationFrame(() => pinRefs.current[last]?.focus({ preventScroll: true }));
     };
@@ -127,8 +193,7 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
         const id = e.target.closest?.("[data-stage]")?.dataset.stage;
         const g = e.target.closest?.("[data-group]")?.dataset.group;
         if (!id) { if (active) close(); return; }
-        if (id === active) { if (g) setGroup(g); return; }
-        open(id);
+        if (id !== active) open(id, g ?? null);
     };
     const onSceneOver = (e) => {
         if (e.pointerType !== "mouse") return;
@@ -139,12 +204,15 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
     // camera
     const wide = size.w >= 1000;
     const base = Math.max(wide ? Math.min(1.06, size.w / 1180) : Math.min(0.76, Math.max(size.w / 860, 0.45)), size.w / WORLD.w);
-    const f = FOCUS[group ?? active];
+    const f = FOCUS[active];
     const z = f ? (wide ? f.z : f.z * 0.92) : 1;
-    const rows = (wing ?? stage)?.items.length ?? 0;
-    const sheet = 175 + rows * 35 + (stage?.groups ? 45 : 0);
+    const right = wide ? Math.max(20, (size.w - 1280) / 2) : 0;
+    const sheet = 330 + (stage?.groups ? 50 : 0);
+    const area = wide
+        ? { x: 24, y: 56, w: size.w - PANEL - right - 34, h: Math.min(size.h - 90, 820) }
+        : { x: 8, y: 34, w: size.w - 16, h: size.h - sheet - 40 };
     const cx = f && wide ? (size.w - PANEL) / 2 : size.w / 2;
-    const cy = f ? (wide ? size.h / 2 : Math.max(110, (size.h - sheet) / 2)) : size.h * (wide ? 0.635 : 0.66);
+    const cy = f ? (wide ? size.h / 2 : (size.h - sheet) / 2) : size.h * (wide ? 0.635 : 0.66);
     const px = (f ? f.x : 620) - VIEW.x;
     const py = (f ? f.y : CORE_Y) - VIEW.y;
     const camera = `translate(${cx - px * base * z}px, ${cy - py * base * z}px) scale(${z})`;
@@ -152,7 +220,7 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
 
     return (
         <section ref={section} className={`relative scroll-mt-16 overflow-hidden border-b border-slate-100 bg-[#C9DDB8] ${visible ? "" : "eco-paused"}`}
-            onKeyDown={(e) => { if (e.key === "Escape" && active) close(); }}>
+            onKeyDown={(e) => { if (e.key === "Escape" && active) { if (room !== null) setRoom(null); else close(); } }}>
             <div ref={frame} className="relative h-[700px] overflow-hidden lg:h-[940px]" onClick={onSceneClick} onPointerOver={onSceneOver} onPointerLeave={() => setHover(null)}>
                 <div className="eco-scene eco-camera absolute left-0 top-0 origin-top-left" data-active={active ?? undefined} data-hover={hover ?? undefined}
                     style={{ width: VIEW.w * base, height: VIEW.h * base, transform: camera, visibility: size.w ? "visible" : "hidden" }}>
@@ -184,14 +252,6 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
                             </button>
                         );
                     })}
-
-                    {stage?.groups?.map((g) => (
-                        <button key={g.title} type="button" onClick={() => setGroup(g.title)} aria-pressed={group === g.title}
-                            className={`eco-reveal absolute z-10 whitespace-nowrap rounded-full px-4 py-2 text-xs font-extrabold shadow-lg ring-2 ring-white sm:text-sm ${group === g.title ? "bg-red-600 text-white" : "bg-slate-900 text-white hover:bg-red-600"}`}
-                            style={{ ...at(WING_PINS[g.title]), translate: "-50% -50%", scale: String((wide ? 1 : 0.8) / z), animationDelay: "0.5s" }}>
-                            {g.title}
-                        </button>
-                    ))}
                 </div>
 
                 {/* morning light and haze behind the heading */}
@@ -200,6 +260,14 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
                 <Cloud className={`eco-cloud-a left-[6%] top-[250px] w-24 lg:w-36 ${fade}`} />
                 <Cloud className={`eco-cloud-b right-[8%] top-[225px] w-20 lg:w-44 ${fade}`} />
                 <Cloud className={`eco-cloud-b left-[27%] top-[262px] hidden w-24 lg:block ${fade}`} />
+
+                {size.w > 0 && (active ? { key: sceneKey, names: (wing ?? stage).items } : leaving) && (() => {
+                    const v = active ? { key: sceneKey, names: (wing ?? stage).items } : leaving;
+                    return (
+                        <Interior key={v.key} sceneKey={v.key} names={v.names} size={size} wide={wide} area={area} leaving={!active} quick={quick}
+                            room={room} hoverRoom={hoverRoom} onRoom={setRoom} onHover={setHoverRoom} />
+                    );
+                })()}
 
                 <div className={`pointer-events-none absolute inset-x-0 top-0 px-5 pt-14 text-center sm:pt-16 ${fade}`}>
                     <h2 className="mx-auto max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">{title}</h2>
@@ -213,7 +281,7 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
 
             {stage && (
                 <aside key={stage.id} aria-label={stage.title}
-                    className="eco-panel absolute inset-x-3 bottom-3 z-30 flex max-h-[600px] flex-col rounded-2xl bg-white p-5 shadow-2xl min-[1000px]:inset-x-auto min-[1000px]:bottom-auto min-[1000px]:right-[max(1.25rem,calc((100vw-80rem)/2))] min-[1000px]:top-16 min-[1000px]:max-h-[640px] min-[1000px]:w-[360px] min-[1000px]:p-6">
+                    className="eco-panel absolute inset-x-3 bottom-3 z-30 flex max-h-[430px] flex-col rounded-2xl bg-white p-5 shadow-2xl min-[1000px]:inset-x-auto min-[1000px]:bottom-auto min-[1000px]:right-[max(1.25rem,calc((100vw-80rem)/2))] min-[1000px]:top-16 min-[1000px]:max-h-[640px] min-[1000px]:w-[360px] min-[1000px]:p-6">
                         <div className="flex items-start gap-3">
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600 text-sm font-extrabold text-white">{index + 1}</span>
                             <h3 ref={titleRef} tabIndex={-1} className="flex-1 pt-0.5 text-2xl font-extrabold leading-tight tracking-tight text-slate-900 outline-none">{stage.title}</h3>
@@ -224,14 +292,14 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
                             {stage.groups && (
                                 <div className="mb-4 grid grid-cols-3 border-b border-slate-200" role="group" aria-label="School programmes">
                                     {[null, ...stage.groups.map((g) => g.title)].map((g) => (
-                                        <button key={g ?? "all"} type="button" onClick={() => setGroup(g)} aria-pressed={group === g}
+                                        <button key={g ?? "all"} type="button" onClick={() => showGroup(g)} aria-pressed={group === g}
                                             className={`-mb-px border-b-2 pb-2.5 pt-1 text-sm font-bold ${group === g ? "border-red-600 text-red-600" : "border-transparent text-slate-500 hover:text-slate-900"}`}>
                                             {g ?? "All schools"}
                                         </button>
                                     ))}
                                 </div>
                             )}
-                            <ServiceList key={group ?? "all"} items={wing ? wing.items : stage.items} />
+                            <ServiceList key={group ?? "all"} items={wing ? wing.items : stage.items} room={room} hoverRoom={hoverRoom} onRoom={setRoom} onHover={setHoverRoom} />
                         </div>
 
                         <div className="mt-5 flex items-center justify-between gap-3">
