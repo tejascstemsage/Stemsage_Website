@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import DemoBand from "../components/common/DemoBand";
 import Footer from "../components/common/Footer";
 import SectionTitle from "../components/common/SectionTitle";
 
@@ -103,15 +103,7 @@ function About() {
                 </div>
             </section>
 
-            <section className="bg-white py-14 lg:py-16">
-                <div className="band-x flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
-                    <h2 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Want to see how we teach?</h2>
-                    <div className="flex flex-wrap gap-3 sm:gap-4">
-                        <Link to="/#book-demo" className="btn btn-red">Book a Demo</Link>
-                        <Link to="/contact" className="btn btn-line">Contact Us</Link>
-                    </div>
-                </div>
-            </section>
+            <DemoBand title="Want to see how we teach?" />
             <Footer />
         </main>
     );

@@ -35,11 +35,15 @@ function Field({ id, label, error, children }) {
     );
 }
 
-/* course: set when the visitor picked a course in the menu */
-function ContactForm({ course }) {
+/* course or product: set when the visitor came from an "Enquire Now" button */
+function ContactForm({ course, product }) {
     const form = useRef(null);
     const done = useRef(null);
-    const [values, setValues] = useState(() => (course ? { ...EMPTY, subject: "Courses & Learning", message: `I would like to know more about this course: ${course}.` } : EMPTY));
+    const [values, setValues] = useState(() => {
+        if (course) return { ...EMPTY, subject: "Courses & Learning", message: `I would like to know more about this course: ${course}.` };
+        if (product) return { ...EMPTY, subject: "Products", message: `I would like to know more about this product: ${product}.` };
+        return EMPTY;
+    });
     const [errors, setErrors] = useState({});
     const [status, setStatus] = useState("idle"); // idle | sending | sent | failed
     useEffect(() => { if (status === "sent") done.current?.focus(); }, [status]);
@@ -103,7 +107,7 @@ function ContactForm({ course }) {
 }
 
 function Contact() {
-    const course = useLocation().state?.course;
+    const { course, product } = useLocation().state ?? {};
     return (
         <main className="overflow-x-hidden bg-white">
             <section className="band-y bg-mist">
@@ -123,7 +127,7 @@ function Contact() {
                             ))}
                         </ul>
                     </div>
-                    <div className="self-start rounded-2xl bg-white p-6 sm:p-10"><ContactForm key={course ?? "form"} course={course} /></div>
+                    <div className="self-start rounded-2xl bg-white p-6 sm:p-10"><ContactForm key={course ?? product ?? "form"} course={course} product={product} /></div>
                 </div>
             </section>
 
