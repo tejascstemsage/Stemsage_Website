@@ -1,7 +1,6 @@
-import { Link } from "react-router-dom";
 import SectionTitle from "../common/SectionTitle";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { ChevronLeft, ChevronRight, Play, Quote } from "lucide-react";
+import { Play, Quote } from "lucide-react";
 import { getTestimonials } from "../../services/testimonialService";
 
 /*
@@ -238,6 +237,7 @@ function TestimonialsSection() {
     const [animDir, setAnimDir] = useState(null);
     const [visible, setVisible] = useState(true);
     const autoRef = useRef(null);
+    const touch = useRef(null);
 
     // Load testimonials from API
     useEffect(() => {
@@ -325,6 +325,13 @@ function TestimonialsSection() {
                 {/* ── Cards row ── */}
                 <div
                     className="grid gap-5 transition-opacity duration-200"
+                    onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; pause(); }}
+                    onTouchEnd={(e) => {
+                        const dx = e.changedTouches[0].clientX - touch.current.x;
+                        const dy = e.changedTouches[0].clientY - touch.current.y;
+                        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) slide(dx < 0 ? "right" : "left");
+                        resume();
+                    }}
                     style={{
                         gridTemplateColumns: `repeat(${cardsPerPage}, minmax(0, 1fr))`,
                         opacity: visible ? 1 : 0,
@@ -367,10 +374,8 @@ function TestimonialsSection() {
                     )}
                 </div>
 
-                {/* ── Button, dots, arrows ── */}
-                <div className="mt-9 flex flex-wrap items-center justify-between gap-x-6 gap-y-7">
-                    <Link to="/#book-demo" className="rounded-lg bg-red-600 px-8 py-4 text-base font-bold text-white transition-colors hover:bg-red-700">Book a Demo</Link>
-                    <div className="order-first flex w-full items-center justify-center gap-2 md:order-none md:w-auto">
+                {/* ── Pagination dots ── */}
+                <div className="mt-8 flex items-center justify-center">
                     {Array.from({ length: dotCount }).map((_, idx) => (
                         <button
                             key={idx}
@@ -386,19 +391,12 @@ function TestimonialsSection() {
                                 }, 220);
                             }}
                             aria-label={"Go to slide " + (idx + 1)}
-                            className={[
-                                "h-2.5 rounded-full transition-all duration-300",
-                                idx === currentOffset
-                                    ? "w-7 bg-[#1c2d5a]"
-                                    : "w-2.5 bg-slate-300 hover:bg-slate-500",
-                            ].join(" ")}
-                        />
+                            aria-current={idx === currentOffset}
+                            className="group flex h-11 min-w-6 items-center justify-center px-1"
+                        >
+                            <span className={`h-2.5 rounded-full transition-all duration-300 ${idx === currentOffset ? "w-7 bg-[#1c2d5a]" : "w-2.5 bg-slate-300 group-hover:bg-slate-500"}`} />
+                        </button>
                     ))}
-                    </div>
-                    <div className="flex gap-3">
-                        <button type="button" id="testimonials-prev-btn" onClick={() => slide("left")} aria-label="Previous testimonials" className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-900/20 text-slate-900 transition-colors hover:border-red-600 hover:bg-red-600 hover:text-white"><ChevronLeft className="h-5 w-5" /></button>
-                        <button type="button" id="testimonials-next-btn" onClick={() => slide("right")} aria-label="Next testimonials" className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-900/20 text-slate-900 transition-colors hover:border-red-600 hover:bg-red-600 hover:text-white"><ChevronRight className="h-5 w-5" /></button>
-                    </div>
                 </div>
             </div>
         </section>
