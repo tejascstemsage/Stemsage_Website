@@ -161,7 +161,8 @@ img {
 .eco-cloud-a { animation: eco-cloud 38s ease-in-out infinite alternate; }
 .eco-cloud-b { animation: eco-cloud 52s ease-in-out infinite alternate-reverse; }
 @keyframes eco-cloud { to { transform: translateX(90px); } }
-.eco-haze { background: linear-gradient(to bottom, #FBFCFD 0%, #FBFCFD 52%, rgb(251 252 253 / 0.82) 68%, rgb(251 252 253 / 0) 100%); }
+.eco-haze { background: linear-gradient(to bottom, #FFFFFF 0%, #FFFFFF 52%, rgb(255 255 255 / 0.82) 68%, rgb(255 255 255 / 0) 100%); }
+.eco-haze-end { background: linear-gradient(to top, #fff 0%, rgb(255 255 255 / 0.9) 18%, rgb(255 255 255 / 0.45) 52%, rgb(255 255 255 / 0) 100%); }
 .eco-sun { background: radial-gradient(90% 80% at 12% 12%, rgb(255 205 120 / 0.2), rgb(255 226 170 / 0.07) 55%, rgb(60 90 160 / 0.05) 100%); }
 .eco-paused, .eco-paused * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {

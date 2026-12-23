@@ -209,19 +209,19 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
     const right = wide ? Math.max(20, (size.w - 1280) / 2) : 0;
     const sheet = 330 + (stage?.groups ? 50 : 0);
     const area = wide
-        ? { x: 24, y: 56, w: size.w - PANEL - right - 34, h: Math.min(size.h - 90, 820) }
-        : { x: 8, y: 34, w: size.w - 16, h: size.h - sheet - 40 };
+        ? { x: 24, y: 56, w: size.w - PANEL - right - 34, h: size.h - 200 }
+        : { x: 8, y: 34, w: size.w - 16, h: size.h - sheet - 70 };
     const cx = f && wide ? (size.w - PANEL) / 2 : size.w / 2;
-    const cy = f ? (wide ? size.h / 2 : (size.h - sheet) / 2) : size.h * (wide ? 0.635 : 0.66);
+    const cy = f ? (wide ? size.h * 0.47 : (size.h - sheet) / 2) : size.h * (wide ? 0.61 : 0.6);
     const px = (f ? f.x : 620) - VIEW.x;
     const py = (f ? f.y : CORE_Y) - VIEW.y;
     const camera = `translate(${cx - px * base * z}px, ${cy - py * base * z}px) scale(${z})`;
     const fade = `transition-opacity duration-500 ${active ? "opacity-0" : ""}`;
 
     return (
-        <section ref={section} className={`relative scroll-mt-16 overflow-hidden border-b border-slate-100 bg-[#C9DDB8] ${visible ? "" : "eco-paused"}`}
+        <section ref={section} className={`relative scroll-mt-16 overflow-hidden bg-[#C9DDB8] ${visible ? "" : "eco-paused"}`}
             onKeyDown={(e) => { if (e.key === "Escape" && active) { if (room !== null) setRoom(null); else close(); } }}>
-            <div ref={frame} className="relative h-[700px] overflow-hidden lg:h-[940px]" onClick={onSceneClick} onPointerOver={onSceneOver} onPointerLeave={() => setHover(null)}>
+            <div ref={frame} className="relative h-[780px] overflow-hidden lg:h-[1060px]" onClick={onSceneClick} onPointerOver={onSceneOver} onPointerLeave={() => setHover(null)}>
                 <div className="eco-scene eco-camera absolute left-0 top-0 origin-top-left" data-active={active ?? undefined} data-hover={hover ?? undefined}
                     style={{ width: VIEW.w * base, height: VIEW.h * base, transform: camera, visibility: size.w ? "visible" : "hidden" }}>
                     <WorldLayer name="world-back" />
@@ -256,7 +256,7 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
 
                 {/* morning light and haze behind the heading */}
                 <div className="eco-sun pointer-events-none absolute inset-0" />
-                <div className={`eco-haze pointer-events-none absolute inset-x-0 top-0 h-[320px] lg:h-[365px] ${fade}`} />
+                <div className={`eco-haze pointer-events-none absolute inset-x-0 top-0 h-[340px] lg:h-[400px] ${fade}`} />
                 <Cloud className={`eco-cloud-a left-[6%] top-[250px] w-24 lg:w-36 ${fade}`} />
                 <Cloud className={`eco-cloud-b right-[8%] top-[225px] w-20 lg:w-44 ${fade}`} />
                 <Cloud className={`eco-cloud-b left-[27%] top-[262px] hidden w-24 lg:block ${fade}`} />
@@ -269,19 +269,23 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
                     );
                 })()}
 
-                <div className={`pointer-events-none absolute inset-x-0 top-0 px-5 pt-14 text-center sm:pt-16 ${fade}`}>
+                {/* the section melts into the page at both ends */}
+                {active && <div className="eco-panel pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b lg:h-20 from-white to-transparent" />}
+                <div className="eco-haze-end pointer-events-none absolute inset-x-0 bottom-0 h-28 lg:h-56" />
+
+                <div className={`pointer-events-none absolute inset-x-0 top-0 px-5 pt-16 text-center sm:pt-20 ${fade}`}>
                     <h2 className="mx-auto max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">{title}</h2>
-                    <p className="mx-auto mt-4 max-w-3xl text-base text-slate-700 sm:text-lg">{subtitle}</p>
+                    <p className="mx-auto mt-5 max-w-3xl text-base text-slate-700 sm:text-lg">{subtitle}</p>
                 </div>
 
-                <p className={`pointer-events-none absolute inset-x-0 bottom-5 text-center lg:bottom-8 ${fade}`}>
+                <p className={`pointer-events-none absolute inset-x-0 bottom-16 text-center lg:bottom-28 ${fade}`}>
                     <span className="inline-block rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-lg">Select a building to see what we offer there</span>
                 </p>
             </div>
 
             {stage && (
                 <aside key={stage.id} aria-label={stage.title}
-                    className="eco-panel absolute inset-x-3 bottom-3 z-30 flex max-h-[430px] flex-col rounded-2xl bg-white p-5 shadow-2xl min-[1000px]:inset-x-auto min-[1000px]:bottom-auto min-[1000px]:right-[max(1.25rem,calc((100vw-80rem)/2))] min-[1000px]:top-16 min-[1000px]:max-h-[640px] min-[1000px]:w-[360px] min-[1000px]:p-6">
+                    className="eco-panel absolute inset-x-3 bottom-6 z-30 flex max-h-[430px] flex-col rounded-2xl bg-white p-5 shadow-2xl min-[1000px]:inset-x-auto min-[1000px]:bottom-auto min-[1000px]:right-[max(1.25rem,calc((100vw-80rem)/2))] min-[1000px]:top-20 min-[1000px]:max-h-[640px] min-[1000px]:w-[360px] min-[1000px]:p-6">
                         <div className="flex items-start gap-3">
                             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600 text-sm font-extrabold text-white">{index + 1}</span>
                             <h3 ref={titleRef} tabIndex={-1} className="flex-1 pt-0.5 text-2xl font-extrabold leading-tight tracking-tight text-slate-900 outline-none">{stage.title}</h3>

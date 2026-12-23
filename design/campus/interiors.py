@@ -373,7 +373,7 @@ SCENES={
 meta={}
 for key,(names,rows,(f1,f2)) in SCENES.items():
     rnd.seed(key); f=ROOMS[names[0]]; S,D=f[4],f[5]
-    rw=(S+D)*C; rh=(S+D)/2; px=rw+34; py=rh/2+H+24
+    rw=(S+D)*C; rh=(S+D)/2; px=rw+84; py=rh/2+H+78
     pos=[];n=0;W=max(rows)
     for j,cnt in enumerate(rows):
         for i in range(cnt):
@@ -407,8 +407,8 @@ for key,(names,rows,(f1,f2)) in SCENES.items():
         else: folk(u,v,c=rnd.choice((RD,NV3,Y,G1)),sk=i,s=1.12)
         O.sort(key=lambda t:t[0]); items.append((y-rh/2-20 if False else y-40,''.join(s for _,s in O))); O.clear()
     items.sort(key=lambda t:t[0])
-    pad=30; vb=(x0-pad,y0-54,x1-x0+2*pad,y1-y0+54+34)
-    bg=f'<defs><pattern id="eco-fl-{key}" width="52" height="52" patternUnits="userSpaceOnUse" patternTransform="matrix(.866 .5 -.866 .5 0 0)"><rect width="52" height="52" fill="{f1}"/><path d="M0 0H52M0 0V52" stroke="{f2}" stroke-width="2.4"/></pattern></defs><rect x="{x0-1800:.0f}" y="{y0-1500:.0f}" width="{x1-x0+3600:.0f}" height="{y1-y0+3000:.0f}" fill="url(#eco-fl-{key})"/>'
+    pad=24; vb=(x0-pad,y0-54,x1-x0+2*pad,y1-y0+54+34)
+    bg=f'<defs><pattern id="eco-fl-{key}" width="52" height="52" patternUnits="userSpaceOnUse" patternTransform="matrix(.866 .5 -.866 .5 0 0)"><rect width="52" height="52" fill="{f1}"/><path d="M0 0H52M0 0V52" stroke="{f2}" stroke-width="2.4"/></pattern></defs><rect x="{x0-4000:.0f}" y="{y0-4000:.0f}" width="{x1-x0+8000:.0f}" height="{y1-y0+8000:.0f}" fill="url(#eco-fl-{key})"/>'
     svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb[0]:.0f} {vb[1]:.0f} {vb[2]:.0f} {vb[3]:.0f}">{bg}{"".join(s for _,s in items)}</svg>'
     open(f'{OUT}/inside-{key}.svg','w').write(svg)
     meta[key]={'x':round(vb[0]),'y':round(vb[1]),'w':round(vb[2]),'h':round(vb[3]),'top':round(rh/2+H),'rw':round(rw),'rh':round(rh+H),'rooms':placed}
