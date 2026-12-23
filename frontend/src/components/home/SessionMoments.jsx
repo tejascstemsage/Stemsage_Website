@@ -1,24 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import SectionTitle from "../common/SectionTitle";
 
-/* Real photos from STEMSAGE sessions. Captions say only what the photo shows. */
+/* Real photos from STEMSAGE sessions. Captions say only what the photo shows;
+   places and months come from the event folders in the STEMSAGE Drive. */
+const MILITARY = "Mukeshbhai R. Patel Military School, April 2023";
+const RCP = "R. C. Patel Secondary School, Shirpur";
 const MOMENTS = [
-    { photo: "hands-up", event: "Atal Lab Summer Camp", text: "Hands up in the middle of a session." },
-    { photo: "trainer", event: "Teacher Training", text: "Our trainer explains a model to teachers at their table." },
-    { photo: "school-session", event: "School Session", text: "A full room of students with their teachers." },
-    { photo: "circuit", event: "Atal Lab Summer Camp", text: "Three students wire up a circuit together." },
-    { photo: "presentation", event: "School Session", text: "The whole room follows the presentation." },
-    { photo: "camp-guests", event: "Atal Lab Summer Camp", text: "Guests meet the students beside their own models." },
-    { photo: "project-book", event: "Atal Lab Summer Camp", text: "Working through a project, one page at a time." },
-    { photo: "rope", event: "Atal Lab Summer Camp", text: "Solving a rope puzzle as a team." },
-    { photo: "team", event: "School Session", text: "With students after the session." },
+    { photo: "ai-camp", event: "Summer Camp", text: "Our trainer shows block coding on the big screen.", where: "H. R. Patel School, April 2026" },
+    { photo: "circuit", event: "Robotics Summer Camp", text: "Three students wire up a circuit together.", where: MILITARY },
+    { photo: "orientation", event: "Orientation Program", text: "Teachers and our team open the program in the Atal Tinkering Lab.", where: `${RCP}, August 2026` },
+    { photo: "bootcamp", event: "Robotics Bootcamp", text: "Fitting the motors on a robot base.", where: "Madari Veda, Pune, May 2023" },
+    { photo: "trainer", event: "Teacher Training", text: "Our trainer explains a model to teachers at their table.", where: "Bhekrai Mata, April 2026" },
+    { photo: "robots", event: "Robotics Summer Camp", text: "Students drive their robots on the test floor.", where: MILITARY },
+    { photo: "led-lesson", event: "ATL Summer Camp", text: "A lesson on how an LED lets current through.", where: `${RCP}, June 2022` },
+    { photo: "hands-up", event: "Robotics Summer Camp", text: "Hands up in the middle of a session.", where: MILITARY },
+    { photo: "computer-vision", event: "Computer Vision Camp", text: "Students try computer vision on the lab computers.", where: `${RCP}, April 2026` },
+    { photo: "students-explain", event: "ATL Summer Camp", text: "Students talk an idea through together.", where: "H. R. Patel School, May 2026" },
+    { photo: "printing", event: "Orientation Program", text: "A full room learns about 3D printing.", where: `${RCP}, August 2026` },
+    { photo: "camp-guests", event: "Robotics Summer Camp", text: "Guests meet the students beside their own models.", where: MILITARY },
 ];
 
 function SessionMoments() {
     const track = useRef(null);
     const hold = useRef(false);
     const [page, setPage] = useState(0);
-    const [pages, setPages] = useState(3);
+    const [pages, setPages] = useState(4);
 
     const go = (n) => track.current.scrollTo({ left: n * track.current.clientWidth, behavior: "smooth" });
 
@@ -55,6 +61,7 @@ function SessionMoments() {
                             <img src={`/images/moments/${m.photo}.webp`} alt="" width="1000" height="750" loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
                             <p className="mt-5 text-sm font-bold text-red-600">{m.event}</p>
                             <p className="mt-1.5 text-balance text-lg font-bold leading-snug text-slate-900">{m.text}</p>
+                            <p className="mt-1.5 text-[15px] leading-snug text-slate-600">{m.where}</p>
                         </li>
                     ))}
                 </ul>
