@@ -16,11 +16,13 @@ const TOPICS = ["AI", "Robotics", "STEM", "Drones", "Electronics", "Innovation"]
 const EXPLORE_LINK = "/services";
 const STEP_MS = 3500;
 
-function Caption({ st, className = "" }) {
+/* Same notation as slide 1: red numbered circle, big title, one line */
+function Caption({ st, i, className = "" }) {
     return (
         <div className={className}>
-            <span className="block text-lg font-extrabold uppercase tracking-tight sm:text-xl" style={{ color: "#fff" }}>{st.title}</span>
-            <p className="mt-1 text-xs text-white/85 sm:text-sm">{st.line}</p>
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-sm font-extrabold text-white">{i + 1}</span>
+            <p className="mt-3 whitespace-nowrap text-2xl font-extrabold uppercase tracking-tight sm:text-3xl" style={{ color: "#fff" }}>{st.title}</p>
+            <p className="mt-1 max-w-[18rem] text-sm leading-snug text-white/85 sm:text-[15px]">{st.line}</p>
         </div>
     );
 }
@@ -53,9 +55,12 @@ function Slices({ active, setActive }) {
                                 </div>
                                 <div className="absolute inset-0" style={{ transform: `skewX(${SLANT}deg)` }}>
                                     {on ? (
-                                        <Caption st={st} className="absolute bottom-0 left-[8%] right-[8%] p-3 sm:p-5" />
+                                        <Caption st={st} i={i} className="absolute bottom-0 left-[8%] right-[8%] p-3 sm:p-5" />
                                     ) : (
-                                        <span className="absolute left-1/2 top-1/2 whitespace-nowrap text-xs font-extrabold uppercase text-white sm:text-sm" style={{ writingMode: "vertical-rl", transform: "translate(-50%, -50%) rotate(180deg)" }}>{st.title}</span>
+                                        <span className="absolute inset-x-0 bottom-5 flex flex-col items-center">
+                                            <span className="mb-3 text-xs font-extrabold text-red-400">0{i + 1}</span>
+                                            <span className="whitespace-nowrap text-sm font-extrabold uppercase tracking-[0.18em] text-white sm:text-base" style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}>{st.title}</span>
+                                        </span>
                                     )}
                                 </div>
                             </button>

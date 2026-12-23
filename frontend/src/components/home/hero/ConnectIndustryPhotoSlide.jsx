@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Briefcase, Cpu, GraduationCap, Wrench } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { DEMO_LINK, useReducedMotion } from "./heroShared";
 
 /* Slide 3 (photo version) — Connect Institute with Industry.
    A journey line from INSTITUTE to INDUSTRY with 4 stops; the big photo
    changes with each stop. Photos: /public/images/hero/connect/ (Team folder). */
 const STOPS = [
-    { id: "training", title: "Industry-oriented training", line: "Teams learn on real industrial builds", icon: GraduationCap, image: "/images/hero/connect/training.webp", position: "50% 45%" },
-    { id: "tech", title: "Emerging technology programs", line: "Drones, IoT, robotics and more", icon: Cpu, image: "/images/hero/connect/tech.webp", position: "45% 42%" },
-    { id: "projects", title: "Hands-on projects", line: "Prototype, wire and test real ideas", icon: Wrench, image: "/images/hero/connect/projects.webp", position: "50% 70%" },
-    { id: "placement", title: "Placement support", line: "Job-ready skills, straight into industry", icon: Briefcase, image: "/images/hero/connect/placement.webp", position: "50% 55%" },
+    { id: "training", title: "Industry-oriented training", line: "Teams learn on real industrial builds", image: "/images/hero/connect/training.webp", position: "50% 45%" },
+    { id: "tech", title: "Emerging technology programs", line: "Drones, IoT, robotics and more", image: "/images/hero/connect/tech.webp", position: "45% 42%" },
+    { id: "projects", title: "Hands-on projects", line: "Prototype, wire and test real ideas", image: "/images/hero/connect/projects.webp", position: "50% 70%" },
+    { id: "placement", title: "Placement support", line: "Job-ready skills, straight into industry", image: "/images/hero/connect/placement.webp", position: "50% 55%" },
 ];
 
 const TRAININGS = ["Embedded Systems", "Industrial IoT", "Autonomous Robotics", "ROS", "VLSI", "Industrial Automation", "Drones"];
@@ -70,7 +70,6 @@ export default function ConnectIndustryPhotoSlide() {
                             style={{ width: `calc((100% - 1.5rem) * ${progress / 100})` }}
                         />
                         {STOPS.map((s, i) => {
-                            const Icon = s.icon;
                             const done = i <= active;
                             return (
                                 <button
@@ -82,7 +81,7 @@ export default function ConnectIndustryPhotoSlide() {
                                     aria-pressed={active === i}
                                     className={`relative z-10 flex h-9 w-9 items-center justify-center rounded-full border-2 transition-all duration-500 sm:h-10 sm:w-10 ${active === i ? "scale-110 border-red-600 bg-red-600 text-white shadow-lg shadow-red-600/30" : done ? "border-red-600 bg-white text-red-600" : "border-slate-200 bg-white text-slate-400"}`}
                                 >
-                                    <Icon className="h-4 w-4" />
+                                    <span className="text-sm font-extrabold">{i + 1}</span>
                                 </button>
                             );
                         })}
@@ -104,8 +103,8 @@ export default function ConnectIndustryPhotoSlide() {
                     ))}
                     <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(15,27,61,0.9) 0%, rgba(15,27,61,0.2) 40%, rgba(15,27,61,0) 60%)" }} />
                     <div key={active} className="absolute inset-x-0 bottom-0 p-5 sm:p-7" style={{ animation: "ciUp 600ms ease-out" }}>
-                        <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-red-400">Step {active + 1} of {STOPS.length}</span>
-                        <p className="mt-1 text-xl font-extrabold uppercase tracking-tight text-white sm:text-3xl">{STOPS[active].title}</p>
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-sm font-extrabold text-white">{active + 1}</span>
+                        <p className="mt-3 text-xl font-extrabold uppercase tracking-tight text-white sm:text-3xl">{STOPS[active].title}</p>
                         <p className="mt-1 text-sm text-white/85 sm:text-base">{STOPS[active].line}</p>
                     </div>
                     <style>{`@keyframes ciUp { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }`}</style>
