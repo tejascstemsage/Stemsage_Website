@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 860">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1F4F9"/><stop offset="1" stop-color="#E6EBF3"/></linearGradient>
+<linearGradient id="nv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A3B6E"/><stop offset="1" stop-color="#0F1B3D"/></linearGradient>
+<linearGradient id="rd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4472B"/><stop offset="1" stop-color="#A51E0B"/></linearGradient>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#0F1B3D" flood-opacity=".18"/></filter>
+</defs>
+<style>
+.road{stroke:#fff;stroke-width:34;fill:none;stroke-linecap:round}
+.lane{stroke:#C8250E;stroke-width:3;fill:none;stroke-dasharray:10 12;animation:flow 2.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-44}}
+.win{fill:#BFDBFE}
+.tree{fill:#9FB8A6}
+</style>
+<!-- ground -->
+<ellipse cx="620" cy="440" rx="560" ry="360" fill="url(#g)"/>
+<!-- roads from hub to buildings -->
+<path class="road" d="M620 430 C560 360 520 300 470 270"/><path class="lane" d="M620 430 C560 360 520 300 470 270"/>
+<path class="road" d="M620 430 C680 360 720 300 770 270"/><path class="lane" d="M620 430 C680 360 720 300 770 270"/>
+<path class="road" d="M620 430 C560 500 520 560 470 590"/><path class="lane" d="M620 430 C560 500 520 560 470 590"/>
+<path class="road" d="M620 430 C680 500 720 560 770 590"/><path class="lane" d="M620 430 C680 500 720 560 770 590"/>
+<!-- plaza -->
+<circle cx="620" cy="430" r="118" fill="#fff" opacity=".7"/>
+<circle cx="620" cy="430" r="118" fill="none" stroke="#C8250E" stroke-opacity=".25" stroke-dasharray="3 7"/>
+
+<!-- EARLY EDUCATION: montessori house -->
+<g filter="url(#sh)" transform="translate(330 150)">
+<rect x="20" y="60" width="160" height="100" rx="6" fill="#fff"/>
+<path d="M8 66 L100 8 L192 66 Z" fill="url(#rd)"/>
+<rect x="80" y="104" width="40" height="56" rx="20 20 0 0" fill="url(#nv)"/>
+<rect x="38" y="84" width="28" height="24" rx="4" class="win"/><rect x="134" y="84" width="28" height="24" rx="4" class="win"/>
+<g transform="translate(196 118)"><rect width="22" height="22" rx="3" fill="#F59E0B"/><rect x="24" width="22" height="22" rx="3" fill="#C8250E"/><rect x="12" y="-24" width="22" height="22" rx="3" fill="#2A3B6E"/>
+<text x="11" y="16" font-family="Arial" font-weight="700" font-size="13" fill="#fff" text-anchor="middle">A</text><text x="35" y="16" font-family="Arial" font-weight="700" font-size="13" fill="#fff" text-anchor="middle">B</text><text x="23" y="-8" font-family="Arial" font-weight="700" font-size="13" fill="#fff" text-anchor="middle">C</text></g>
+</g>
+
+<!-- HIGHER INSTITUTES: college -->
+<g filter="url(#sh)" transform="translate(690 130)">
+<path d="M10 70 L110 18 L210 70 Z" fill="url(#nv)"/>
+<rect x="18" y="70" width="184" height="12" fill="#2A3B6E"/>
+<g fill="#fff"><rect x="28" y="84" width="16" height="84" rx="3"/><rect x="62" y="84" width="16" height="84" rx="3"/><rect x="96" y="84" width="16" height="84" rx="3"/><rect x="130" y="84" width="16" height="84" rx="3"/><rect x="164" y="84" width="16" height="84" rx="3"/><rect x="198" y="84" width="16" height="84" rx="3"/></g>
+<rect x="10" y="168" width="200" height="14" rx="3" fill="#2A3B6E"/>
+<g transform="translate(110 -6)"><rect x="-1.5" y="0" width="3" height="26" fill="#0F1B3D"/><path d="M1.5 0 h24 l-6 7 6 7 h-24z" fill="#C8250E"/></g>
+</g>
+
+<!-- TEACHERS: academy with board -->
+<g filter="url(#sh)" transform="translate(320 530)">
+<rect x="10" y="20" width="200" height="130" rx="8" fill="#fff"/>
+<rect x="10" y="20" width="200" height="18" rx="8" fill="url(#nv)"/>
+<rect x="38" y="54" width="110" height="64" rx="4" fill="#0F1B3D"/>
+<path d="M50 104 L70 84 L88 96 L110 70 L134 82" stroke="#F49C8B" stroke-width="3" fill="none"/>
+<circle cx="176" cy="78" r="12" fill="#C8250E"/><rect x="166" y="92" width="20" height="30" rx="8" fill="#2A3B6E"/>
+<rect x="88" y="118" width="44" height="32" fill="url(#rd)"/>
+</g>
+
+<!-- SCHOOL: two wings + clock tower -->
+<g filter="url(#sh)" transform="translate(690 500)">
+<rect x="0" y="60" width="110" height="120" rx="6" fill="#fff"/>
+<rect x="150" y="60" width="110" height="120" rx="6" fill="#fff"/>
+<rect x="96" y="20" width="68" height="160" rx="6" fill="url(#nv)"/>
+<path d="M90 24 L130 -10 L170 24Z" fill="url(#rd)"/>
+<circle cx="130" cy="52" r="16" fill="#fff"/><path d="M130 52 V42 M130 52 h7" stroke="#0F1B3D" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="114" y="132" width="32" height="48" rx="16 16 0 0" fill="#fff" opacity=".9"/>
+<g class="win"><rect x="14" y="90" width="26" height="22" rx="3"/><rect x="14" y="128" width="26" height="22" rx="3"/><rect x="62" y="90" width="26" height="22" rx="3"/><rect x="62" y="128" width="26" height="22" rx="3"/><rect x="164" y="90" width="26" height="22" rx="3"/><rect x="164" y="128" width="26" height="22" rx="3"/><rect x="212" y="90" width="26" height="22" rx="3"/><rect x="212" y="128" width="26" height="22" rx="3"/></g>
+<rect x="0" y="60" width="110" height="14" rx="6" fill="#C8250E"/><rect x="150" y="60" width="110" height="14" rx="6" fill="#2A3B6E"/>
+<text x="55" y="71" font-family="Arial" font-weight="700" font-size="10" letter-spacing="1.5" fill="#fff" text-anchor="middle">STEM</text>
+<text x="205" y="71" font-family="Arial" font-weight="700" font-size="10" letter-spacing="1.5" fill="#fff" text-anchor="middle">ENGINEERING</text>
+</g>
+
+<!-- trees -->
+<g class="tree"><circle cx="250" cy="420" r="18"/><circle cx="272" cy="430" r="14"/><circle cx="900" cy="420" r="16"/><circle cx="880" cy="430" r="12"/><circle cx="620" cy="770" r="16"/><circle cx="640" cy="780" r="12"/><circle cx="600" cy="140" r="14"/><circle cx="620" cy="132" r="17"/></g>
+</svg>
