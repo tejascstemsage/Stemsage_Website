@@ -1,3 +1,4 @@
+import SectionTitle from "../common/SectionTitle";
 import { useState, useEffect } from "react";
 import ViewAllButton from "../common/ViewAllButton";
 import { getNews } from "../../services/newsService";
@@ -132,16 +133,7 @@ function NewsHighlights() {
 
             <div className="relative mx-auto max-w-6xl">
                 {/* Heading */}
-                <div className="text-center">
-                    <h2 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                        News & <span className="text-red-600">Highlights</span>
-                    </h2>
-                    <div className="mt-4 mx-auto h-[3px] w-20 bg-red-600 rounded-full" />
-                    <p className="mt-5 max-w-xl mx-auto text-sm sm:text-base font-medium text-slate-500 leading-relaxed">
-                        Explore our latest breakthroughs, milestones, and moments shaping
-                        the future of learning.
-                    </p>
-                </div>
+                <SectionTitle before="News &" red="Highlights" text="Explore our latest breakthroughs, milestones, and moments shaping the future of learning." />
 
                 {/* Cards Grid - same gap and max-width as Services/Products */}
                 <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">

@@ -1,3 +1,4 @@
+import SectionTitle from "../common/SectionTitle";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -94,17 +95,8 @@ function WhatWeProvide() {
         <section className="relative overflow-hidden border-b border-slate-100 bg-white px-5 py-16 sm:px-8 sm:py-24">
             <div className="relative mx-auto max-w-7xl">
                 {/* Heading */}
-                <div className="mx-auto max-w-3xl text-center">
-                    <h2 className="text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl md:text-6xl">
-                        What we <span className="text-red-600">Provide</span>
-                    </h2>
-                    <div className="mx-auto mt-4 h-[3px] w-20 rounded-full bg-red-600" />
-                    <p className="mt-5 text-base leading-relaxed text-slate-600 sm:text-lg">
-                        From foundational education to advanced engineering, STEMSAGE integrates learning
-                        infrastructure, practical curriculums, technology products, and industry-oriented training to
-                        empower learners at every stage.
-                    </p>
-                </div>
+                <SectionTitle before="What We" red="Provide"
+                    text="From foundational education to advanced engineering, STEMSAGE integrates learning infrastructure, practical curriculums, technology products, and industry-oriented training to empower learners at every stage." />
 
                 <div
                     className="mt-12 grid gap-3 sm:gap-4 lg:grid-cols-[1.35fr_1fr]"

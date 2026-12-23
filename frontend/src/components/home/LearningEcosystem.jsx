@@ -1,3 +1,4 @@
+import SectionTitle from "../common/SectionTitle";
 import { Link } from "react-router-dom";
 import CampusExplorer from "./CampusExplorer";
 
@@ -81,8 +82,7 @@ function LearningEcosystem() {
         <section className="bg-white">
             <CampusExplorer
                 stages={STAGES} hub={<Hub />}
-                title={<>End-To-End Technology and <span className="text-red-600">Future Learning Ecosystem</span></>}
-                subtitle="From the first classroom to the first job, STEMSAGE supports every stage of learning."
+                heading={<SectionTitle before="End-To-End Technology and" red="Future Learning Ecosystem" text="From the first classroom to the first job, STEMSAGE supports every stage of learning." />}
             />
             <StageList />
             <EnquireBand />

@@ -1,3 +1,4 @@
+import SectionTitle from "../common/SectionTitle";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { ChevronLeft, ChevronRight, Play, Quote } from "lucide-react";
 import { getTestimonials } from "../../services/testimonialService";
@@ -325,26 +326,18 @@ function TestimonialsSection() {
     return (
         <section
             id="testimonials"
-            className="relative w-full overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/40 to-indigo-50/30 py-16 sm:py-20 border-b border-slate-100"
+            className="relative w-full overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50/40 to-indigo-50/30 py-16 sm:py-24 border-b border-slate-100"
             onMouseEnter={pause}
             onMouseLeave={resume}
         >
             <div className="mx-auto max-w-7xl px-5 sm:px-8">
 
                 {/* ── Header row ── */}
-                <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-10">
-                    <div>
-                        <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                            Testimonials
-                        </h2>
-                        <div className="mt-3 h-[3px] w-16 bg-red-600 rounded-full" />
-                        <p className="mt-4 text-sm sm:text-base text-slate-500 font-medium max-w-md leading-relaxed">
-                            What our clients say about us and the partners we work with.
-                        </p>
-                    </div>
+                <div className="relative mb-12">
+                    <SectionTitle before="Our" red="Testimonials" text="What our clients say about us and the partners we work with." />
 
                     {/* Navigation arrows — top-right */}
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="mt-7 flex items-center justify-center gap-3 lg:absolute lg:bottom-0 lg:right-0 lg:mt-0">
                         <button
                             type="button"
                             id="testimonials-prev-btn"

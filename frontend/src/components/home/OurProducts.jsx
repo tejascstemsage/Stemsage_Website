@@ -1,3 +1,4 @@
+import SectionTitle from "../common/SectionTitle";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -29,9 +30,7 @@ function OurProducts() {
     return (
         <section className="overflow-hidden bg-[#FDECEB] py-16 sm:py-24" aria-roledescription="carousel" aria-label="Our product range">
             <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
-                <h2 className="text-center text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
-                    Explore Our <span className="text-red-600">Product Range</span>
-                </h2>
+                <SectionTitle before="Explore Our" red="Product Range" />
 
                 <div ref={tabs} role="tablist" aria-label="Products" className="relative mt-8 flex gap-7 overflow-x-auto border-b border-slate-900/15 [scrollbar-width:none] sm:mt-12 lg:justify-between lg:gap-4">
                     {items.map((p, i) => (

@@ -84,7 +84,7 @@ function InlineSvg({ name }) {
     return <div className="h-full w-full [&>svg]:h-full [&>svg]:w-full [&>svg]:overflow-visible" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
-function CampusExplorer({ stages, hub, title, subtitle }) {
+function CampusExplorer({ stages, hub, heading }) {
     const frame = useRef(null);
     const el = useRef({}); // elements the camera drives
     const labels = useRef({});
@@ -437,8 +437,7 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
                 ))}
 
                 <div data-part="intro" className="pointer-events-none absolute inset-x-0 top-0 px-5 pt-16 text-center sm:pt-20">
-                    <h2 className="mx-auto max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">{title}</h2>
-                    <p className="mx-auto mt-5 max-w-3xl text-base text-slate-700 sm:text-lg">{subtitle}</p>
+                    {heading}
                 </div>
 
                 {!simple && (<>

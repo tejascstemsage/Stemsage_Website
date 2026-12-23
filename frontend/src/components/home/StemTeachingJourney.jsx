@@ -1,3 +1,4 @@
+import SectionTitle from "../common/SectionTitle";
 import { Link } from "react-router-dom";
 import { GraduationCap, ArrowRight, BookOpen, Award, Users } from "lucide-react";
 
@@ -35,22 +36,8 @@ function StemTeachingJourney() {
 
                     {/* Right Column: Content & CTA (Swapped to Right) */}
                     <div className="order-1 lg:order-2">
-                        <div className="mb-4 flex items-center gap-3">
-                            <span className="h-[2px] w-8 bg-red-600 sm:w-12" />
-                            <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-red-600 sm:text-xs">
-                                Educator Development
-                            </span>
-                        </div>
-
-                        <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl md:text-5xl leading-tight">
-                            Start Your <span className="text-red-600">STEM Teaching Journey</span>
-                        </h2>
-
-                        <p className="mt-6 text-base sm:text-lg leading-relaxed text-slate-600">
-                            We empower educators, teachers, and school administrators with comprehensive STEM curricula,
-                            hands-on training toolkits, and ongoing mentor support to seamlessly integrate robotics, coding,
-                            and experiential learning into standard education.
-                        </p>
+                        <SectionTitle align="left" before="Start Your" red="STEM Teaching Journey"
+                            text="We empower educators, teachers, and school administrators with comprehensive STEM curricula, hands-on training toolkits, and ongoing mentor support to seamlessly integrate robotics, coding, and experiential learning into standard education." />
 
                         {/* Educator Benefits List */}
                         <div className="mt-8 space-y-4">

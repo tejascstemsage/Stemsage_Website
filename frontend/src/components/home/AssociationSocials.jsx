@@ -1,3 +1,4 @@
+import SectionTitle from "../common/SectionTitle";
 import { useState, useEffect } from "react";
 import { getAssociations } from "../../services/associationService";
 
@@ -102,11 +103,7 @@ function AssociationSocials() {
             <div className="relative mx-auto w-full">
                 {/* Heading — Our Association */}
                 <div className="text-center px-5">
-                    <h2 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                        Our <span className="text-red-600">Association</span>
-                    </h2>
-                    {/* Red line under heading */}
-                    <div className="mt-4 mx-auto h-[3px] w-16 bg-red-600 rounded-full" />
+                    <SectionTitle before="Our" red="Association" />
                 </div>
 
                 {/* Marquee Section Container */}

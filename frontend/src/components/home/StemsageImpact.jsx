@@ -1,3 +1,4 @@
+import SectionTitle from "../common/SectionTitle";
 import impactPhoto from "../../assets/stemsage_impact.jpg";
 
 // Icons for each stat card
@@ -102,13 +103,7 @@ function StemsageImpact() {
                     <div className="flex flex-col gap-8">
 
                         {/* Heading */}
-                        <div className="-mt-4">
-                            <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
-                                A Growing Network of<br />
-                                <span className="text-red-600">Ideas, Innovation</span>
-                                <br />&amp; Impact Across the Nation
-                            </h2>
-                        </div>
+                        <SectionTitle align="left" before="A Growing Network of" red="Ideas, Innovation & Impact" after="Across the Nation" />
 
                         {/* Stats Grid */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
