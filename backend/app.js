@@ -6,6 +6,7 @@ require('dotenv').config();
 
 const { publicRouter: contactRoutes, adminRouter: contactAdminRoutes } = require('./src/routes/contact.routes');
 const authRoutes = require('./src/routes/auth.routes');
+const accountRoutes = require('./src/routes/account.routes');
 const userRoutes = require('./src/routes/user.routes');
 const { publicRouter: blogRoutes, adminRouter: blogAdminRoutes } = require('./src/routes/blog.routes');
 const { publicRouter: orderRoutes, adminRouter: orderAdminRoutes } = require('./src/routes/order.routes');
@@ -79,6 +80,7 @@ app.use('/api/auth/admin/login', loginLimiter);
 // Routes
 app.use('/api/contact', contactRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/auth', accountRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/blogs', blogRoutes);
 

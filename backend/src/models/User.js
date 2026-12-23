@@ -71,7 +71,14 @@ const userSchema = new mongoose.Schema(
     lastLogin: {
       type: Date,
       default: null
-    }
+    },
+    // tokens issued before this moment are no longer accepted
+    passwordChangedAt: Date,
+    // only hashes of the emailed links are stored; never returned by normal queries
+    verifyTokenHash: { type: String, select: false },
+    verifyTokenExpires: { type: Date, select: false },
+    resetTokenHash: { type: String, select: false },
+    resetTokenExpires: { type: Date, select: false }
   },
   {
     timestamps: true

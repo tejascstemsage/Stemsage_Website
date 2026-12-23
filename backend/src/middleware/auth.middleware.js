@@ -33,6 +33,14 @@ const protect = async (req, res, next) => {
       });
     }
 
+    // a password reset logs out every device
+    if (user.passwordChangedAt && decoded.iat * 1000 < Math.floor(user.passwordChangedAt.getTime() / 1000) * 1000) {
+      return res.status(401).json({
+        success: false,
+        message: 'Your password was changed. Please log in again.'
+      });
+    }
+
     if (!user.isActive) {
       return res.status(403).json({
         success: false,

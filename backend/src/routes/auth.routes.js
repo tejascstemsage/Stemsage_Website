@@ -144,10 +144,16 @@ router.post('/google', async (req, res) => {
         });
       }
 
-      // Step 8: Existing user account handling
-      if (user.authProvider === 'google') {
+      // Step 8: Existing user account handling. Google has proved who owns this email, so a
+      // customer who signed up with a password can also use Google. Admin accounts cannot.
+      if (user.authProvider === 'google' || user.role !== 'admin') {
+        if (user.authProvider !== 'google' && !user.isEmailVerified) {
+          // Never confirmed: someone else may have chosen this password, so remove it.
+          user.password = undefined;
+          user.passwordChangedAt = new Date(Date.now() - 1000);
+        }
         user.googleId = googleId;
-        if (name) user.name = name;
+        if (name && user.authProvider === 'google') user.name = name;
         if (!user.profilePicture && picture) user.profilePicture = picture;
         user.isEmailVerified = true;
         user.lastLogin = new Date();

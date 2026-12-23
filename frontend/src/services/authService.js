@@ -1,4 +1,4 @@
-import { getApiBase } from './apiClient';
+import { apiFetch, getApiBase } from './apiClient';
 
 const API_URL = getApiBase();
 
@@ -49,3 +49,20 @@ export const googleAuthenticate = async (credential) => {
     throw networkError;
   }
 };
+
+
+/* Email and password accounts. Errors carry .message (safe to show), .status and .data.code. */
+const post = async (path, body) => {
+  try {
+    return await apiFetch(`/auth/${path}`, { method: 'POST', body: JSON.stringify(body) });
+  } catch (error) {
+    if (error.status) throw error;
+    throw Object.assign(new Error('We could not reach the server. Please check your internet and try again.'), { status: 0 });
+  }
+};
+export const register = (name, email, password) => post('register', { name, email, password });
+export const loginWithEmail = (email, password) => post('login', { email, password });
+export const verifyEmail = (token) => post('verify-email', { token });
+export const resendVerification = (email) => post('resend-verification', { email });
+export const forgotPassword = (email) => post('forgot-password', { email });
+export const resetPassword = (token, password) => post('reset-password', { token, password });

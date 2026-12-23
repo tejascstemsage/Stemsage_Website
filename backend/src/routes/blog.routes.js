@@ -32,7 +32,7 @@ router.get('/', async (req, res) => {
     }
 
     const blogs = await Blog.find(query)
-      .populate('author', 'name profilePicture email')
+      .populate('author', 'name profilePicture')
       .sort({ publishedAt: -1, createdAt: -1 });
 
     return res.status(200).json({
@@ -59,7 +59,7 @@ router.get('/:slug', async (req, res) => {
     const { slug } = req.params;
 
     const blog = await Blog.findOne({ slug: slug.toLowerCase(), published: true })
-      .populate('author', 'name profilePicture email');
+      .populate('author', 'name profilePicture');
 
     if (!blog) {
       return res.status(404).json({
@@ -129,7 +129,7 @@ router.post('/', protect, async (req, res) => {
       publishedAt: isPublished ? new Date() : null
     });
 
-    const populatedBlog = await Blog.findById(blog._id).populate('author', 'name profilePicture email');
+    const populatedBlog = await Blog.findById(blog._id).populate('author', 'name profilePicture');
 
     return res.status(201).json({
       success: true,

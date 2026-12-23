@@ -288,7 +288,7 @@ function Profile() {
                     
                     <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-2">
                       <span className="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-medium border border-slate-200">
-                        {profileData.authProvider === "google" ? "Google Account" : "STEMSAGE Local Account"}
+                        {profileData.authProvider === "google" ? "Google Account" : "Email Account"}
                       </span>
 
                       <button
@@ -434,7 +434,7 @@ function Profile() {
                       <input
                         type="text"
                         disabled
-                        value={profileData.authProvider === "google" ? "Google OAuth" : "STEMSAGE Local"}
+                        value={profileData.authProvider === "google" ? "Google OAuth" : "Email and password"}
                         className="w-full rounded-lg border border-slate-100 bg-slate-50 px-4 py-2.5 text-sm font-normal text-slate-400 cursor-not-allowed uppercase"
                       />
                     </div>
@@ -513,7 +513,7 @@ function Profile() {
                           Authentication
                         </span>
                         <p className="text-sm font-semibold text-slate-900">
-                          {profileData.authProvider === "google" ? "Google OAuth" : "STEMSAGE Local"}
+                          {profileData.authProvider === "google" ? "Google OAuth" : "Email and password"}
                         </p>
                       </div>
 

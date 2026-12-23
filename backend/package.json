@@ -8,7 +8,8 @@
     "dev": "nodemon server.js",
     "start": "node server.js",
     "seed:content": "node scripts/seedContent.js",
-    "seed:content:dry-run": "node scripts/seedContent.js --dry-run"
+    "seed:content:dry-run": "node scripts/seedContent.js --dry-run",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",

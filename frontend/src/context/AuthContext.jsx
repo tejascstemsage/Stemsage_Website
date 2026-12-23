@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useCallback, useContext, useState, useEffect } from 'react';
 import { getApiBase } from '../services/apiClient';
 
 const API_URL = getApiBase();
@@ -39,6 +39,12 @@ export const AuthProvider = ({ children }) => {
             setUser(data.data.user);
             localStorage.setItem('stemsage_user', JSON.stringify(data.data.user));
           }
+        } else if (response.status === 401 && isMounted) {
+          // the login has expired, or the password was changed on another device
+          setToken(null);
+          setUser(null);
+          localStorage.removeItem('stemsage_token');
+          localStorage.removeItem('stemsage_user');
         }
       } catch (err) {
         console.error('Failed to refresh user profile from server:', err);
@@ -50,7 +56,9 @@ export const AuthProvider = ({ children }) => {
     };
   }, [token]);
 
-  const login = async (newToken, newUser) => {
+  // These keep the same identity between renders. Pages use them in effects, and a new
+  // function on every render made the Profile page reload its data forever.
+  const login = useCallback(async (newToken, newUser) => {
     setToken(newToken);
     localStorage.setItem('stemsage_token', newToken);
 
@@ -80,19 +88,19 @@ export const AuthProvider = ({ children }) => {
       console.error('Failed to fetch authoritative user on login:', err);
     }
     return newUser;
-  };
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setToken(null);
     setUser(null);
     localStorage.removeItem('stemsage_token');
     localStorage.removeItem('stemsage_user');
-  };
+  }, []);
 
-  const updateUser = (updatedUser) => {
+  const updateUser = useCallback((updatedUser) => {
     setUser(updatedUser);
     localStorage.setItem('stemsage_user', JSON.stringify(updatedUser));
-  };
+  }, []);
 
   return (
     <AuthContext.Provider
