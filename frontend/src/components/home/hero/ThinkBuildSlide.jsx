@@ -30,36 +30,44 @@ function Caption({ st, i, className = "" }) {
     );
 }
 
-/* One slanted frame split into 3 slanted slices; active slice widens */
+/* One slanted, rounded frame (same 28px radius as other slides) split into
+   3 slices that follow the frame's slant; the active slice widens.
+   SLANT is the angle of every edge; the frame is inset by half its slant
+   so the slanted corners stay inside the column. */
+const SLANT = 8; // degrees
 function Slices({ active, setActive }) {
+    const tan = Math.tan((SLANT * Math.PI) / 180);
     return (
-        <div className="relative h-[360px] sm:h-[480px]" style={{ filter: "drop-shadow(0 25px 30px rgba(15,27,61,.22))" }}>
-            <div className="absolute inset-0 overflow-hidden bg-slate-900" style={{ clipPath: "polygon(15.8% 0, 100% 0, 84.2% 100%, 0 100%)" }}>
-            <div className="absolute inset-y-0 -left-[2%] -right-[2%] flex gap-2">
-                {STOPS.map((st, i) => {
-                    const on = active === i;
-                    return (
-                        <button key={st.id} type="button" onMouseEnter={() => setActive(i)} onClick={() => setActive(i)} aria-pressed={on} aria-label={st.title}
-                            className="relative h-full min-w-0 overflow-hidden text-left transition-[flex-grow] duration-700 ease-[cubic-bezier(.22,1,.36,1)]"
-                            style={{ flexGrow: on ? 3 : 1, flexBasis: 0, transform: "skewX(-9deg)" }}>
-                            <div className="absolute inset-y-0 -left-[25%] -right-[25%]" style={{ transform: "skewX(9deg)" }}>
-                                <img src={st.image} alt="" className={`h-full w-full object-cover transition-all duration-700 ${on ? "" : "saturate-[0.4] brightness-75"}`} style={{ objectPosition: st.position }} />
-                            </div>
-                            <div className="absolute inset-0" style={{ background: on ? "linear-gradient(to top, rgba(15,27,61,.9), rgba(15,27,61,0) 55%)" : "rgba(15,27,61,.35)" }} />
-                            <div className="absolute inset-0" style={{ transform: "skewX(9deg)" }}>
-                                {on ? (
-                                    <Caption st={st} i={i} className="absolute bottom-0 left-[10%] right-[16%] sm:left-[18%] sm:right-[18%] p-4 sm:p-6" />
-                                ) : (
-                                    <span className="absolute top-1/2 whitespace-nowrap text-xs font-extrabold uppercase text-white sm:text-sm" style={{ left: i === 0 ? "64%" : i === 2 ? "36%" : "50%", writingMode: "vertical-rl", transform: "translate(-50%, -50%) rotate(180deg)" }}>{i + 1}. {st.title}</span>
-                                )}
-                            </div>
-                        </button>
-                    );
-                })}
+        <div className="h-[360px] sm:h-[480px]" style={{ paddingInline: `calc(${tan / 2} * var(--fh))`, "--fh": "360px" }}>
+            <style>{`@media (min-width: 640px) { .tb-frame-wrap { --fh: 480px; } }`}</style>
+            <div className="tb-frame-wrap h-full" style={{ "--fh": "inherit" }}>
+                <div
+                    className="flex h-full gap-1.5 overflow-hidden rounded-[1.75rem] bg-slate-900 shadow-2xl shadow-slate-900/20 ring-1 ring-black/5"
+                    style={{ transform: `skewX(-${SLANT}deg)` }}
+                >
+                    {STOPS.map((st, i) => {
+                        const on = active === i;
+                        return (
+                            <button key={st.id} type="button" onMouseEnter={() => setActive(i)} onClick={() => setActive(i)} aria-pressed={on} aria-label={st.title}
+                                className="relative h-full min-w-0 overflow-hidden text-left outline-none transition-[flex-grow] duration-700 ease-[cubic-bezier(.22,1,.36,1)]"
+                                style={{ flexGrow: on ? 3 : 1, flexBasis: 0 }}>
+                                {/* un-skew the content so photos and text stay upright */}
+                                <div className="absolute inset-y-0 -left-[30%] -right-[30%]" style={{ transform: `skewX(${SLANT}deg)` }}>
+                                    <img src={st.image} alt="" className={`h-full w-full object-cover transition-all duration-700 ${on ? "" : "saturate-[0.4] brightness-75"}`} style={{ objectPosition: st.position }} />
+                                    <div className="absolute inset-0" style={{ background: on ? "linear-gradient(to top, rgba(15,27,61,.9), rgba(15,27,61,0) 55%)" : "rgba(15,27,61,.35)" }} />
+                                </div>
+                                <div className="absolute inset-0" style={{ transform: `skewX(${SLANT}deg)` }}>
+                                    {on ? (
+                                        <Caption st={st} i={i} className="absolute bottom-0 left-[8%] right-[8%] p-4 sm:p-6" />
+                                    ) : (
+                                        <span className="absolute left-1/2 top-1/2 whitespace-nowrap text-xs font-extrabold uppercase text-white sm:text-sm" style={{ writingMode: "vertical-rl", transform: "translate(-50%, -50%) rotate(180deg)" }}>{i + 1}. {st.title}</span>
+                                    )}
+                                </div>
+                            </button>
+                        );
+                    })}
+                </div>
             </div>
-            </div>
-            {/* red accent edge along the slanted left side */}
-            <span className="pointer-events-none absolute inset-0" style={{ clipPath: "polygon(15.8% 0, 16.6% 0, 0.8% 100%, 0 100%)", background: "#C8250E" }} />
         </div>
     );
 }
