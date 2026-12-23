@@ -8,24 +8,23 @@ import { DEMO_LINK, useReducedMotion } from "./heroShared";
    Photos: /public/images/hero/think-build/*-photo.webp */
 const STOPS = [
     { id: "think", title: "Think It", line: "Imagine the robot before you build it", icon: Lightbulb, image: "/images/hero/think-build/think-photo.webp", position: "100% 10%" },
-    { id: "build", title: "Build It", line: "Assemble the chassis, motors and wiring", icon: Hammer, image: "/images/hero/think-build/build-photo.webp", position: "45% 45%" },
-    { id: "real", title: "Make It Real", line: "A finished robot that senses and moves", icon: Rocket, image: "/images/hero/think-build/real-photo.webp", position: "40% 50%" },
+    { id: "build", title: "Build It", line: "Assemble the chassis, motors and wheels", icon: Hammer, image: "/images/hero/think-build/build-photo.webp", position: "50% 50%" },
+    { id: "real", title: "Make It Real", line: "Watch your own robot come to life", icon: Rocket, image: "/images/hero/think-build/real-photo.webp", position: "50% 50%" },
 ];
 
 const TOPICS = ["AI", "Robotics", "STEM", "Drones", "Electronics", "Innovation"];
 const EXPLORE_LINK = "/services";
 const STEP_MS = 3500;
 
-function Caption({ st, i, className = "" }) {
+function Caption({ st, className = "" }) {
     const Icon = st.icon;
     return (
         <div className={className}>
             <span className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-white shadow"><Icon className="h-4 w-4" /></span>
-                <span className="whitespace-nowrap text-[11px] font-extrabold uppercase tracking-[0.14em] text-red-300">Step {i + 1} of 3</span>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-600 text-white shadow"><Icon className="h-3.5 w-3.5" /></span>
+                <span className="text-lg font-extrabold uppercase tracking-tight sm:text-xl" style={{ color: "#fff" }}>{st.title}</span>
             </span>
-            <p className="mt-2 text-lg font-extrabold uppercase tracking-tight sm:text-2xl" style={{ color: "#fff" }}>{st.title}</p>
-            <p className="mt-0.5 text-xs text-white/85 sm:text-sm">{st.line}</p>
+            <p className="mt-1 text-xs text-white/85 sm:text-sm">{st.line}</p>
         </div>
     );
 }
@@ -54,11 +53,11 @@ function Slices({ active, setActive }) {
                                 {/* un-skew the content so photos and text stay upright */}
                                 <div className="absolute inset-y-0 -left-[14%] -right-[14%]" style={{ transform: `skewX(${SLANT}deg)` }}>
                                     <img src={st.image} alt="" className={`h-full w-full object-cover transition-all duration-700 ${on ? "" : "saturate-[0.4] brightness-75"}`} style={{ objectPosition: st.position }} />
-                                    <div className="absolute inset-0" style={{ background: on ? "linear-gradient(to top, rgba(15,27,61,.9), rgba(15,27,61,0) 55%)" : "rgba(15,27,61,.35)" }} />
+                                    <div className="absolute inset-0" style={{ background: on ? "linear-gradient(to top, rgba(15,27,61,.85), rgba(15,27,61,0) 26%)" : "rgba(15,27,61,.35)" }} />
                                 </div>
                                 <div className="absolute inset-0" style={{ transform: `skewX(${SLANT}deg)` }}>
                                     {on ? (
-                                        <Caption st={st} i={i} className="absolute bottom-0 left-[8%] right-[8%] p-4 sm:p-6" />
+                                        <Caption st={st} className="absolute bottom-0 left-[8%] right-[8%] p-3 sm:p-5" />
                                     ) : (
                                         <span className="absolute left-1/2 top-1/2 whitespace-nowrap text-xs font-extrabold uppercase text-white sm:text-sm" style={{ writingMode: "vertical-rl", transform: "translate(-50%, -50%) rotate(180deg)" }}>{i + 1}. {st.title}</span>
                                     )}
