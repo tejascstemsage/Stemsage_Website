@@ -18,8 +18,8 @@ const SLIDES = [
     { key: "3", tab: "Colleges", Component: ConnectIndustryPhotoSlide },
     { key: "4", tab: "Teachers", Component: EmpowerEducatorsSlide },
 ];
-/* Review-only versions of slide 2 (not in rotation): ?hero=2a / 2b / 2c */
-const REVIEW = { "2a": "a", "2b": "b", "2c": "c" };
+/* Review: ?hero=2b / 2c pins one version; ?s2=b / ?s2=c tries it inside the rotation */
+const REVIEW = { "2b": "b", "2c": "c" };
 const ROTATE_MS = 11000;
 
 const TICKER_ITEMS = [
@@ -32,8 +32,8 @@ const TICKER_ITEMS = [
 
 function HeroSection() {
     const [params] = useSearchParams();
-    const review = REVIEW[params.get("hero")];
-    const forced = review ? 1 : SLIDES.findIndex((sl) => sl.key === params.get("hero"));
+    const review = REVIEW[params.get("hero")] || ({ b: "b", c: "c" })[params.get("s2")];
+    const forced = REVIEW[params.get("hero")] ? 1 : SLIDES.findIndex((sl) => sl.key === params.get("hero"));
     const [current, setCurrent] = useState(forced >= 0 ? forced : 0);
     const [paused, setPaused] = useState(false);
     const reducedMotion = useReducedMotion();
@@ -106,7 +106,7 @@ function HeroSection() {
                             inert={!on}
                         >
                             <div className="w-full">
-                                <Slide {...(i === 1 && review ? { variant: review } : {})} />
+                                <Slide {...(i === 1 ? { variant: review || "b" } : {})} />
                             </div>
                         </div>
                     );
