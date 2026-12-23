@@ -129,7 +129,22 @@ img {
 .eco-ping { animation: eco-ping 2.2s ease-out infinite; }
 @keyframes eco-reveal { from { opacity: 0; transform: translateY(10px); } }
 @keyframes eco-ping { from { opacity: 0.55; transform: scale(1); } 70%, to { opacity: 0; transform: scale(1.9); } }
+/* sprites are 60 units wide, so 1800 iso units = 2598% across and 1500% down */
+.eco-go-u { animation: eco-go-u 26s linear infinite; }
+.eco-go-v { animation: eco-go-v 26s linear infinite; }
+.eco-go-boat { animation: eco-go-boat 34s linear infinite; }
+@keyframes eco-go-u { to { transform: translate(2598%, 1500%); } }
+@keyframes eco-go-v { to { transform: translate(-2598%, 1500%); } }
+@keyframes eco-go-boat { 0% { opacity: 0; } 6%, 94% { opacity: 1; } to { opacity: 0; transform: translate(-595%, 458%); } }
+.eco-cloud-a { animation: eco-cloud 38s ease-in-out infinite alternate; }
+.eco-cloud-b { animation: eco-cloud 52s ease-in-out infinite alternate-reverse; }
+@keyframes eco-cloud { to { transform: translateX(90px); } }
+.eco-haze { background: linear-gradient(to bottom, #FBFCFD 0%, #FBFCFD 52%, rgb(251 252 253 / 0.82) 68%, rgb(251 252 253 / 0) 100%); }
+.eco-sun { background: radial-gradient(90% 80% at 12% 12%, rgb(255 205 120 / 0.2), rgb(255 226 170 / 0.07) 55%, rgb(60 90 160 / 0.05) 100%); }
+.eco-paused, .eco-paused * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
+  .eco-go-u, .eco-go-v, .eco-go-boat { display: none; }
+  .eco-cloud-a, .eco-cloud-b { animation: none; }
   .eco-camera { transition: none; }
   .eco-reveal, .eco-panel, .eco-ping { animation: none; }
   .eco-ping { display: none; }

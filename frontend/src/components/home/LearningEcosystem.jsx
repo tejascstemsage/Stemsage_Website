@@ -154,6 +154,15 @@ const CAMPUS_STAGES = [
 function LearningEcosystem() {
     const [params] = useSearchParams();
     const variant = params.get("eco") === "photo" ? "photo" : "campus";
+    if (variant === "campus") {
+        return (
+            <CampusExplorer
+                stages={CAMPUS_STAGES} hub={<Hub size="sm" />}
+                title={<>End-To-End Technology and <span className="text-red-600">Future Learning Ecosystem</span></>}
+                subtitle="From the first classroom to the first job, STEMSAGE supports every stage of learning."
+            />
+        );
+    }
     return (
         <section className="relative overflow-hidden border-b border-slate-100 bg-slate-50/60 px-5 py-16 sm:px-8 sm:py-24">
             <div className="mx-auto max-w-7xl">
@@ -166,11 +175,8 @@ function LearningEcosystem() {
                         From the first classroom to the first job, STEMSAGE supports every stage of learning.
                     </p>
                 </div>
-                {variant === "photo" ? (
-                    <><PhotoHub /><MobileList /></>
-                ) : (
-                    <CampusExplorer stages={CAMPUS_STAGES} hub={<Hub size="sm" />} />
-                )}
+                <PhotoHub />
+                <MobileList />
             </div>
         </section>
     );
