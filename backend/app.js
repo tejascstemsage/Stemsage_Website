@@ -51,6 +51,7 @@ app.use(cors({
     if (!normalizedOrigin || allowedOrigins.includes(normalizedOrigin)) {
       callback(null, true);
     } else {
+      console.error('CORS rejected origin:', origin);
       callback(new Error('Not allowed by CORS'));
     }
   },
