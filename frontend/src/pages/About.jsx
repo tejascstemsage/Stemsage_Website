@@ -1,265 +1,120 @@
+import { Link } from "react-router-dom";
 import Footer from "../components/common/Footer";
+import SectionTitle from "../components/common/SectionTitle";
 
-/**
- * AboutPage — Stemsage Techworld
- * Header (navbar + logo) fully removed.
- * Page now starts directly from the hero banner.
- */
-
-const coreValues = [
-  {
-    title: "Innovation:",
-    body:
-      "At Stemsage, innovation is the heart of everything we do. Whether it's developing cutting-edge robotics kits or designing personalized IoT solutions, we continuously push the boundaries to create impactful products and services.",
-  },
-  {
-    title: "Accessibility:",
-    body:
-      "We believe that education and innovation should be accessible to everyone. Our affordable workshops, user-friendly kits, and tailored programs ensure that technology reaches learners across all demographics.",
-  },
-  {
-    title: "Hands-On Learning:",
-    body:
-      "True learning happens through doing. Our approach emphasizes experiential education, equipping participants with practical skills that translate directly into real-world applications.",
-  },
+/* Dates come from the event folders in the STEMSAGE Drive and the company registration. */
+const JOURNEY = [
+    { when: "December 2021", what: "Robotics workshop at Mukeshbhai R. Patel Military School" },
+    { when: "June 2022", what: "Atal Tinkering Lab summer camp at R. C. Patel Secondary School, Shirpur" },
+    { when: "May 2024", what: "STEMSAGE Techworld LLP is registered as a company" },
+    { when: "August 2026", what: "Teacher training and lab orientation for schools in Shirpur" },
 ];
 
-const founders = [
-  {
-    name: "Mr. Prathamesh Mali",
-    role: "C.E.O",
-    image:
-      "https://static.wixstatic.com/media/dfd360_5513ee2876b14e5d9a25ddb811db3dc6~mv2.jpg/v1/crop/x_0,y_864,w_3456,h_3456/fill/w_238,h_238,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/IMG_7070_JPG.jpg",
-  },
-  
+const VALUES = [
+    { title: "Hands-On Learning", text: "People learn by doing. Our programs are planned around making things, testing them and understanding why they work." },
+    { title: "Open to Everyone", text: "Good STEM education should not depend on where you live. Our kits and workshops are made to be affordable and easy to start with." },
+    { title: "Always Improving", text: "Technology keeps changing, so we keep building new kits, new lessons and new ways to teach them." },
 ];
 
-const team = [
-  {
-    name: "Mr. Mandar Patil",
-    role: "Chief management officer (C.M.O)",
-    image:
-      "https://static.wixstatic.com/media/c0ea5f_8b5b595fc6a84521ab767b523271a146~mv2.jpg/v1/crop/x_208,y_59,w_641,h_641/fill/w_200,h_200,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/mandar_patil_CMO.jpg",
-  },
-  {
-    name: "Mr. Anurag Jamadar",
-    role: "Graphics Designer",
-    image:
-      "https://static.wixstatic.com/media/fa4da3_250a8a59a3c9412c813f6e450513c11f~mv2.jpg/v1/crop/x_500,y_0,w_2000,h_2000/fill/w_200,h_200,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/anni_edited.jpg",
-  },
-  {
-    name: "Mr. Chaitanya Patil",
-    role: "Project development",
-    image:
-      "https://static.wixstatic.com/media/dfd360_5513ee2876b14e5d9a25ddb811db3dc6~mv2.jpg/v1/crop/x_111,y_977,w_3223,h_3223/fill/w_200,h_200,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/dfd360_5513ee2876b14e5d9a25ddb811db3dc6~mv2.jpg",
-  },
-  
-  
-
+const LEADERS = [
+    { name: "Prathamesh Mali", role: "Co-Founder and CEO", photo: "prathamesh-mali" },
+    { name: "Harshal Sonawane", role: "Co-Founder and CMO", photo: "harshal-sonawane" },
+    { name: "Mandar Patil", role: "Chief Operating Officer", photo: "mandar-patil" },
+];
+const TEAM = [
+    { name: "Chaitanya Patil", role: "Product Development" },
+    { name: "Anurag Jamadar", role: "Graphic Design" },
 ];
 
-export default function AboutPage() {
-  return (
-    <div className="sg-page">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700&family=Inter:wght@400;600&display=swap');
+function About() {
+    return (
+        <main className="overflow-x-hidden bg-white">
+            <section className="band-y bg-mist">
+                <div className="band-x grid items-center gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.1fr]">
+                    <SectionTitle as="h1" align="left" before="We Help Students" red="Build What They Learn"
+                        text="STEMSAGE is an education and technology company. We help students think, create, build and solve real problems through STEM, robotics and AI." />
+                    <img src="/images/about/mentor.webp" width="1300" height="810" alt="A mentor talks with students about the circuit they are building" className="aspect-[8/5] w-full rounded-2xl object-cover" />
+                </div>
+            </section>
 
-        .sg-page {
-          --dark: rgb(44,44,44);
-          --white: #fff;
-          --line: #2c2c2c;
-          font-family: "Inter", Arial, sans-serif;
-          color: var(--dark);
-          background: var(--white);
-        }
-        .sg-page * { box-sizing: border-box; }
-        .sg-page h1, .sg-page h2 {
-          font-family: "Syne", sans-serif;
-          font-weight: 700;
-          letter-spacing: -0.02em;
-          margin: 0;
-        }
+            <section className="band-y bg-white">
+                <div className="band-x">
+                    <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[1fr_1.6fr]">
+                        <SectionTitle align="left" before="Our" red="Story" />
+                        <div className="space-y-5 text-lg leading-relaxed text-slate-600">
+                            <p className="text-pretty text-2xl font-bold leading-snug tracking-tight text-slate-900">We started STEMSAGE to close the gap between what students read in class and what they can actually make.</p>
+                            <p>We began with robotics and electronics workshops in schools. Today we set up labs, make our own kits, write yearlong curriculums and train teachers, so schools and colleges can run hands-on STEM learning from the early years to industry training.</p>
+                        </div>
+                    </div>
+                    <ol className="band-gap grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+                        {JOURNEY.map((j) => (
+                            <li key={j.when} className="border-t-2 border-slate-900 pt-5">
+                                <p className="text-xl font-extrabold tracking-tight text-red-600">{j.when}</p>
+                                <p className="mt-2 text-pretty text-base font-medium leading-relaxed text-slate-700">{j.what}</p>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            </section>
 
-        /* Hero banner + title */
-        .sg-banner { width: 100%; height: 300px; object-fit: cover; display: block; }
-        .sg-title { text-align: center; padding: 40px 24px 24px; }
-        .sg-title h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); }
+            <section className="band-y bg-navy-900">
+                <div className="band-x grid gap-x-16 gap-y-6 lg:grid-cols-[1fr_2.4fr]">
+                    <SectionTitle onDark align="left" before="Our" red="Vision" />
+                    <p className="text-pretty text-[26px] font-bold leading-snug tracking-tight text-white sm:text-4xl sm:leading-[1.25]">Every student, whatever their background, should have the tools and the knowledge to build their own ideas.</p>
+                </div>
+            </section>
 
-        .sg-container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+            <section className="band-y bg-white">
+                <div className="band-x">
+                    <SectionTitle align="left" before="What We" red="Believe In" />
+                    <ul className="band-gap grid gap-x-12 gap-y-9 md:grid-cols-3">
+                        {VALUES.map((v) => (
+                            <li key={v.title} className="border-t-2 border-slate-900 pt-5">
+                                <h3 className="text-2xl font-extrabold tracking-tight">{v.title}</h3>
+                                <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">{v.text}</p>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
 
-        /* Sections */
-        .sg-section { padding: 48px 0; text-align: center; }
-        .sg-section__inner { max-width: 780px; margin: 0 auto; text-align: left; }
-        .sg-section h2 {
-          font-size: clamp(1.8rem, 3.5vw, 2.4rem);
-          text-decoration: underline;
-          text-align: center;
-          margin-bottom: 24px;
-        }
-        .sg-section p {
-          text-align: justify;
-          font-size: 1.05rem;
-          line-height: 1.6;
-          margin: 0 0 16px;
-        }
+            <section className="band-y bg-mist">
+                <div className="band-x">
+                    <SectionTitle align="left" before="The People" red="Behind STEMSAGE" />
+                    <ul className="band-gap grid gap-x-8 gap-y-6 sm:grid-cols-3">
+                        {LEADERS.map((p) => (
+                            <li key={p.name} className="flex items-center gap-5 sm:block">
+                                <img src={`/images/about/${p.photo}.webp`} width="800" height="880" loading="lazy" alt={p.name} className="aspect-[10/11] w-32 shrink-0 rounded-2xl object-cover object-top sm:w-full" />
+                                <div className="sm:mt-5">
+                                    <h3 className="text-xl font-extrabold tracking-tight lg:text-2xl">{p.name}</h3>
+                                    <p className="mt-1 text-base font-semibold text-red-600">{p.role}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                    <ul className="mt-10 grid gap-x-8 border-t border-slate-300 sm:grid-cols-3">
+                        {TEAM.map((p) => (
+                            <li key={p.name} className="pt-6">
+                                <h3 className="text-xl font-extrabold tracking-tight">{p.name}</h3>
+                                <p className="mt-1 text-base font-semibold text-slate-600">{p.role}</p>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
 
-        /* Core values */
-        .sg-values { list-style: decimal; padding-left: 22px; text-align: left; }
-        .sg-values li { margin-bottom: 18px; font-size: 1.05rem; line-height: 1.6; }
-        .sg-values strong { font-weight: 700; }
-
-        /* People grids */
-        .sg-people {
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: center;
-          gap: 36px;
-        }
-        .sg-person { width: 200px; text-align: center; }
-        .sg-person img {
-          width: 200px;
-          height: 200px;
-          border-radius: 50%;
-          object-fit: cover;
-          display: block;
-          margin: 0 auto;
-        }
-        .sg-person__role { margin-top: 14px; font-weight: 700; font-size: 0.95rem; }
-        .sg-person__name { margin-top: 4px; font-size: 1.05rem; }
-
-        /* Footer */
-        .sg-footer { padding: 60px 0 32px; }
-        .sg-footer__top {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 24px;
-          align-items: center;
-          margin-bottom: 24px;
-        }
-        .sg-footer__top p { margin: 0; font-size: 0.95rem; }
-        .sg-footer hr {
-          border: none;
-          border-top: 1px solid var(--line);
-          margin: 24px 0;
-        }
-        .sg-footer__grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-          gap: 24px;
-        }
-        .sg-footer__col p, .sg-footer__col a {
-          display: block;
-          color: var(--dark);
-          text-decoration: none;
-          font-size: 0.9rem;
-          margin: 0 0 10px;
-        }
-        .sg-footer__col a { text-decoration: underline; }
-        .sg-footer__bottom {
-          text-align: center;
-          font-size: 0.85rem;
-          margin-top: 24px;
-        }
-      `}</style>
-
-      {/* No header — page starts from the hero banner */}
-
-      <img
-        className="sg-banner"
-        src="https://static.wixstatic.com/media/c0ea5f_582d2563cd8e4c2cb65ede0a71da27dd~mv2.jpg/v1/crop/x_0,y_1088,w_2083,h_520/fill/w_1828,h_300,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/YT.jpg"
-        alt=""
-      />
-
-      <div className="sg-title">
-        <h1>About</h1>
-      </div>
-
-      <main className="sg-container">
-        <section className="sg-section">
-          <div className="sg-section__inner">
-            <h2>The Full Story</h2>
-            <p>
-              STEMSAGE was born out of a shared passion for empowering
-              individuals to innovate and thrive in a rapidly evolving
-              technological landscape. Founded by a team of visionaries with a
-              background in engineering, education, and design, our mission is
-              to bridge the gap between theoretical knowledge and practical
-              application. Recognizing the growing demand for hands-on STEM
-              learning, we set out to create a platform that delivers
-              cutting-edge solutions in custom projects, 3D design, IoT,
-              robotics, Arduino, and electronics workshops.
-            </p>
-            <p>
-              From humble beginnings, we've grown into a trusted name,
-              providing robotic educational kits and tailored solutions that
-              spark curiosity, creativity, and confidence in learners of all
-              ages. STEMSAGE is more than a company—it's a movement dedicated
-              to nurturing problem solvers and innovators who will shape the
-              future.
-            </p>
-          </div>
-        </section>
-
-        <section className="sg-section">
-          <div className="sg-section__inner">
-            <h2>Our vision</h2>
-            <p>
-              At STEMSAGE, we envision a world where innovation knows no
-              bounds and where individuals, regardless of their background,
-              have access to the tools and knowledge needed to excel. Our
-              long-term goal is to revolutionize STEM education and innovation
-              by creating solutions that empower learners, educators, and
-              organizations. By integrating advanced technologies like
-              robotics, IoT, and 3D design into practical learning
-              experiences, we aim to build a globally recognized hub for
-              technological excellence.
-            </p>
-          </div>
-        </section>
-
-        <section className="sg-section">
-          <div className="sg-section__inner">
-            <h2>Our core values</h2>
-            <ol className="sg-values">
-              {coreValues.map((value) => (
-                <li key={value.title}>
-                  <strong>{value.title}</strong>
-                  <br />
-                  {value.body}
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section className="sg-section">
-          <h2>Our Founders</h2>
-          <div className="sg-people">
-            {founders.map((person) => (
-              <div className="sg-person" key={person.name}>
-                <img src={person.image} alt={person.name} loading="lazy" />
-                <div className="sg-person__role">{person.role}</div>
-                <div className="sg-person__name">{person.name}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="sg-section">
-          <h2>Our Team</h2>
-          <div className="sg-people">
-            {team.map((person) => (
-              <div className="sg-person" key={person.name}>
-                <img src={person.image} alt={person.name} loading="lazy" />
-                <div className="sg-person__role">{person.role}</div>
-                <div className="sg-person__name">{person.name}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-      </main>
-
-      <Footer />
-    </div>
-  );
+            <section className="bg-white py-14 lg:py-16">
+                <div className="band-x flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
+                    <h2 className="text-balance text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Want to see how we teach?</h2>
+                    <div className="flex flex-wrap gap-3 sm:gap-4">
+                        <Link to="/#book-demo" className="btn btn-red">Book a Demo</Link>
+                        <Link to="/contact" className="btn btn-line">Contact Us</Link>
+                    </div>
+                </div>
+            </section>
+            <Footer />
+        </main>
+    );
 }
+
+export default About;
