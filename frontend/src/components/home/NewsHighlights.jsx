@@ -8,18 +8,20 @@ function NewsHighlights() {
     const [lead, ...rest] = useNews(3);
 
     return (
-        <section id="news-highlights" className="bg-slate-50 px-5 py-16 sm:px-8 sm:py-24">
-            <div className="mx-auto max-w-7xl">
+        <section id="news-highlights" className="band-y bg-mist">
+            <div className="band-x">
                 <SectionTitle before="News &" red="Highlights" text="Explore our latest breakthroughs, milestones, and moments shaping the future of learning." />
 
-                <div className="mt-10 grid gap-x-14 gap-y-10 sm:mt-14 lg:min-h-[470px] lg:grid-cols-[1.3fr_1fr]">
+                <div className="band-gap grid gap-x-14 gap-y-10 lg:grid-cols-[1.3fr_1fr]">
                     <NewsCard item={lead} size="lead" />
-                    <div className="flex flex-col gap-10 lg:gap-0 lg:divide-y lg:divide-slate-300 lg:border-y lg:border-slate-300 lg:self-start">
+                    <div className="flex flex-col justify-between">
+                    <div className="flex flex-col gap-10 lg:gap-0 lg:divide-y lg:divide-slate-300 lg:border-y lg:border-slate-300">
                         {rest.map((n) => <div key={n.id} className="lg:py-8"><NewsCard item={n} size="row" /></div>)}
+                    </div>
+                    <Link to="/news" className="mt-10 self-start border-b-2 border-red-600 pb-1 text-base font-bold text-slate-900 hover:text-red-600">See all news</Link>
                     </div>
                 </div>
 
-                <Link to="/news" className="mt-10 inline-block border-b-2 border-red-600 pb-1 text-base font-bold text-slate-900 hover:text-red-600">See all news</Link>
             </div>
         </section>
     );

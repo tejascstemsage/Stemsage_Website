@@ -7,12 +7,12 @@ function Footer() {
     return (
         <footer className="w-full bg-white text-slate-800 font-sans border-t border-slate-100 pt-10 pb-12">
             {/* Red Horizontal Separator Line at top */}
-            <div className="w-full max-w-7xl mx-auto px-6">
+            <div className="band-x">
                 <div className="h-[2px] w-full bg-red-600" />
             </div>
 
             {/* Main Footer Content */}
-            <div className="mx-auto max-w-7xl px-6 pt-16 pb-10">
+            <div className="band-x pt-12 pb-10">
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-16 items-start">
                     {/* Column 1: Logo */}
                     <div className="md:col-span-5 flex flex-col items-start">

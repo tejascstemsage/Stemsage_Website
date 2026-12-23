@@ -17,54 +17,29 @@ import NewsHighlights from "../components/home/NewsHighlights";
 function Home() {
     return (
         <main className="w-full overflow-x-hidden bg-[var(--bg-primary)]">
-            {/* =========================================================
-                HERO — 4 slides + red technology strip
-                (edit slides in components/home/HeroSection.jsx)
-            ========================================================== */}
+            {/* The page tells one story, and backgrounds alternate so each section stands apart.
+                Spacing and width come from band-y / band-x in index.css. */}
+
+            {/* What STEMSAGE does */}
             <HeroSection />
+            <LearningEcosystem />     {/* white, closes with a navy strip */}
+            <WhatWeProvide />         {/* grey */}
+            <OurProducts />           {/* pink */}
+            <StemTeachingJourney />   {/* grey */}
 
-            {/* =========================================================
-                SECTION 2 — WHAT WE PROVIDE
-            ========================================================== */}
-            {/* END-TO-END LEARNING ECOSYSTEM */}
-            <LearningEcosystem />
+            {/* Why trust us */}
+            <StemsageImpact />        {/* white */}
+            <SessionMoments />        {/* grey */}
+            <Associations />          {/* white */}
 
-            <WhatWeProvide />
-
-            {/* =========================================================
-                SECTION — OUR PRODUCTS
-            ========================================================== */}
-            <OurProducts />
-
-            {/* =========================================================
-                SECTION 3 — STEMSAGE IMPACT / STATISTICS
-            ========================================================== */}
-            <StemsageImpact />
-
-            {/* TEACHER TRAINING — three steps */}
-            <StemTeachingJourney />
-
-            {/* BOOK A DEMO — request form (#book-demo) */}
-            <BookDemoWorkshop />
-
-            {/* NEWS & HIGHLIGHTS */}
-            <NewsHighlights />
-
-            {/* =========================================================
-                SECTION 7 — ASSOCIATIONS
-            ========================================================== */}
-            <Associations />
-
-            {/* MOMENTS — real session photos */}
-            <SessionMoments />
+            {/* Next step */}
+            <BookDemoWorkshop />      {/* navy, #book-demo */}
+            <NewsHighlights />        {/* grey */}
 
             {/* TESTIMONIALS — hidden until we have real quotes about STEMSAGE, given with
                 permission. To bring it back: import TestimonialsSection from
                 "../components/home/TestimonialsSection" and place it here. */}
 
-            {/* =========================================================
-                FOOTER
-            ========================================================== */}
             <Footer />
         </main>
     );

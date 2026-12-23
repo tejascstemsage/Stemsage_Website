@@ -92,12 +92,8 @@ const impactStats = [
 
 function StemsageImpact() {
     return (
-        <section className="relative overflow-hidden bg-white py-16 sm:py-24 border-b border-slate-100">
-            {/* Subtle background accent blobs */}
-            <div className="absolute top-0 left-0 w-72 h-72 bg-red-50 rounded-full -translate-x-1/2 -translate-y-1/2 opacity-60 pointer-events-none" />
-            <div className="absolute bottom-0 right-0 w-96 h-96 bg-slate-50 rounded-full translate-x-1/3 translate-y-1/3 opacity-70 pointer-events-none" />
-
-            <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
+        <section className="band-y overflow-hidden bg-white">
+            <div className="band-x">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
 
                     {/* ── LEFT COLUMN ── */}
@@ -107,7 +103,7 @@ function StemsageImpact() {
                         <SectionTitle align="left" before="A Growing Network of" red="Ideas, Innovation & Impact" after="Across the Nation" />
 
                         {/* Stats Grid */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 max-lg:[&>:last-child]:col-span-2">
                             {impactStats.map((item) => {
                                 const IconComponent = item.icon;
                                 return (
@@ -139,26 +135,14 @@ function StemsageImpact() {
                     </div>
 
                     {/* ── RIGHT COLUMN — Image ── */}
-                    <div className="relative flex items-start justify-center">
-                        {/* Decorative dot grid */}
-                        <div className="absolute top-4 right-4 grid grid-cols-5 gap-1.5 opacity-30 pointer-events-none">
-                            {Array.from({ length: 25 }).map((_, i) => (
-                                <span key={i} className="block w-1.5 h-1.5 rounded-full bg-red-400" />
-                            ))}
-                        </div>
-
-                        {/* Red blob accent */}
-                        <div className="absolute -bottom-6 -left-6 w-32 h-32 bg-red-600 rounded-3xl opacity-10 pointer-events-none" />
-
+                    <div>
                         {/* Photo */}
-                        <div className="relative w-full max-w-xl rounded-3xl overflow-hidden shadow-2xl border-4 border-white ring-1 ring-slate-200">
+                        <div className="overflow-hidden rounded-2xl">
                             <img
                                 src={impactPhoto}
                                 alt="Students and teachers engaged in STEM hands-on learning"
                                 className="w-full h-auto object-cover"
                             />
-                            {/* Bottom overlay gradient */}
-                            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-900/30 to-transparent" />
                         </div>
                     </div>
 

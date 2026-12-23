@@ -383,7 +383,7 @@ function CampusExplorer({ stages, hub, heading }) {
         <div className={`relative overflow-clip bg-[#C9DDB8] ${visible ? "" : "eco-paused"}`}>
             <div ref={frame} role="group" tabIndex={simple ? -1 : 0} aria-label={simple ? "Illustrated STEMSAGE campus" : "Campus map. Use plus and minus to zoom, arrow keys to move, Escape for the full view."}
                 onDoubleClick={onDouble} onKeyDown={onKey} onPointerEnter={() => !simple && setIndoors(true)}
-                className={`relative h-[600px] select-none sm:h-[760px] ${simple ? "" : "cursor-grab"} overflow-clip outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900 lg:h-[clamp(680px,calc(100svh-64px),1060px)]`}>
+                className={`relative h-[600px] select-none sm:h-[700px] ${simple ? "" : "cursor-grab"} overflow-clip outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900 lg:h-[clamp(660px,calc(100svh-120px),860px)]`}>
 
                 {/* outside */}
                 <div data-part="out" className="eco-scene eco-layer absolute left-0 top-0 origin-top-left">

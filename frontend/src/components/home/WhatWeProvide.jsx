@@ -92,19 +92,19 @@ function WhatWeProvide() {
     const s = SERVICES[active];
 
     return (
-        <section className="relative overflow-hidden border-b border-slate-100 bg-white px-5 py-16 sm:px-8 sm:py-24">
-            <div className="relative mx-auto max-w-7xl">
+        <section className="band-y relative overflow-hidden bg-mist">
+            <div className="band-x relative">
                 {/* Heading */}
                 <SectionTitle before="What We" red="Provide"
                     text="From foundational education to advanced engineering, STEMSAGE integrates learning infrastructure, practical curriculums, technology products, and industry-oriented training to empower learners at every stage." />
 
                 <div
-                    className="mt-12 grid gap-3 sm:gap-4 lg:grid-cols-[1.35fr_1fr]"
+                    className="band-gap grid gap-3 sm:gap-4 lg:grid-cols-[1.35fr_1fr]"
                     onMouseEnter={() => setPaused(true)}
                     onMouseLeave={() => setPaused(false)}
                 >
                     {/* ---------- BIG FEATURE TILE ---------- */}
-                    <article className="relative min-h-[420px] overflow-hidden rounded-[1.75rem] bg-slate-900 shadow-2xl shadow-slate-900/15 sm:min-h-[480px]">
+                    <article className="relative min-h-[420px] overflow-hidden rounded-[1.75rem] bg-slate-900 shadow-2xl shadow-slate-900/15 sm:min-h-[460px]">
                         {SERVICES.map((sv, i) => (
                             <img
                                 key={sv.id}
@@ -144,7 +144,7 @@ function WhatWeProvide() {
                                         onClick={() => setActive(i)}
                                         onMouseEnter={() => setActive(i)}
                                         aria-pressed={on}
-                                        className={`group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl text-left outline-none ring-red-600 ring-offset-2 transition-all duration-300 focus-visible:ring-2 lg:aspect-auto lg:h-full lg:min-h-[148px] ${on ? "ring-2 shadow-xl" : "shadow-md hover:shadow-lg"}`}
+                                        className={`group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl text-left outline-none ring-red-600 ring-offset-2 ring-offset-mist transition-all duration-300 focus-visible:ring-2 lg:aspect-auto lg:h-full lg:min-h-[148px] ${on ? "ring-2 shadow-xl" : "shadow-md hover:shadow-lg"}`}
                                     >
                                         <img
                                             src={sv.image}

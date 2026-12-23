@@ -34,30 +34,31 @@ function Hub() {
     );
 }
 
-const Names = ({ items }) => (
-    <ul className="grid grid-cols-2 gap-x-6 gap-y-3 text-[15px] font-medium leading-snug text-slate-700 sm:text-base lg:grid-cols-4">
-        {items.map((t) => <li key={t} className={items.length < 3 ? "lg:col-span-2" : ""}>{t}</li>)}
-    </ul>
-);
+const NAMES = "text-[15px] font-medium leading-snug text-slate-700 sm:text-base";
+const COLUMN = { early: "", school: "lg:row-span-2", higher: "", teachers: "lg:col-start-3" };
 
-/* One row per stage: its name on the left, its services in the same four columns throughout. */
+/* All four stages side by side on desktop; one under another on phones. */
 function StageList() {
     return (
-        <div className="mx-auto max-w-7xl px-5 pb-8 pt-6 sm:px-8 sm:pb-12">
+        <div className="band-x grid gap-x-12 gap-y-9 pb-14 pt-4 sm:pb-18 lg:grid-cols-[1fr_2.5fr_1fr] lg:grid-rows-[auto_1fr] lg:pb-20">
             {STAGES.map((s, i) => (
-                <div key={s.id} id={`stage-${s.id}`} className="grid scroll-mt-20 gap-x-10 gap-y-5 border-t border-slate-300 py-8 lg:grid-cols-[270px_1fr] lg:py-9">
-                    <h3 className="flex items-center gap-3 self-start text-xl font-extrabold leading-6 tracking-tight text-slate-900">
+                <div key={s.id} id={`stage-${s.id}`} className={`scroll-mt-20 border-t-2 border-slate-900 pt-5 ${COLUMN[s.id]}`}>
+                    <h3 className="flex items-center gap-3 text-xl font-extrabold leading-6 tracking-tight text-slate-900">
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-600 text-sm font-extrabold text-white">{i + 1}</span>
                         {s.title}
                     </h3>
-                    <div className="space-y-7 lg:pt-0.5">
-                        {s.groups ? [{ title: "For every school", items: s.items }, ...s.groups].map((g) => (
-                            <div key={g.title}>
-                                <p className="mb-3 text-sm font-bold text-red-600">{g.title}</p>
-                                <Names items={g.items} />
-                            </div>
-                        )) : <Names items={s.items} />}
-                    </div>
+                    {s.groups ? (
+                        <div className="mt-5 grid gap-x-8 gap-y-7 sm:grid-cols-3">
+                            {[{ title: "For every school", items: s.items }, ...s.groups].map((g) => (
+                                <div key={g.title}>
+                                    <p className="mb-3 text-sm font-bold text-red-600">{g.title}</p>
+                                    <ul className={`grid grid-cols-2 gap-x-6 gap-y-2.5 sm:grid-cols-1 ${NAMES}`}>{g.items.map((t) => <li key={t}>{t}</li>)}</ul>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <ul className={`mt-5 grid gap-y-2.5 ${NAMES}`}>{s.items.map((t) => <li key={t}>{t}</li>)}</ul>
+                    )}
                 </div>
             ))}
         </div>
@@ -67,7 +68,7 @@ function StageList() {
 function EnquireBand() {
     return (
         <div className="bg-navy-900">
-            <div className="mx-auto flex max-w-7xl flex-col items-start gap-6 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between lg:py-12">
+            <div className="band-x flex flex-col items-start gap-6 py-9 md:flex-row md:items-center md:justify-between">
                 <p className="text-balance text-xl font-bold leading-snug tracking-tight text-white sm:text-2xl">
                     Tell us which stage you teach, and we will suggest where to start.
                 </p>

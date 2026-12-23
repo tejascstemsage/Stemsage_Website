@@ -32,9 +32,10 @@ function Associations() {
     if (items?.length === 0) return null;
 
     return (
-        <section className="bg-white px-5 py-16 sm:px-8 sm:py-24">
+        <section className="band-y bg-white">
+            <div className="band-x">
             <SectionTitle before="Our" red="Associations" text="The institutions and companies we work with." />
-            <ul className="mx-auto mt-10 flex min-h-[180px] max-w-7xl flex-wrap justify-center gap-y-12 sm:mt-14">
+            <ul className="band-gap flex min-h-[180px] flex-wrap justify-center gap-y-10">
                 {(items ?? []).map((a) => {
                     const known = KNOWN[a.name];
                     return (
@@ -47,6 +48,7 @@ function Associations() {
                     );
                 })}
             </ul>
+            </div>
         </section>
     );
 }

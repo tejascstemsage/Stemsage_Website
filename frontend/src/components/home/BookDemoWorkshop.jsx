@@ -75,11 +75,11 @@ function BookDemoWorkshop() {
 
     return (
         <section id="book-demo" ref={section} className="scroll-mt-16 overflow-hidden bg-navy-900">
-            <div className="mx-auto grid max-w-7xl gap-x-16 px-5 sm:px-8 lg:grid-cols-2">
-                <div className="flex flex-col pt-16 sm:pt-24">
+            <div className="band-x grid gap-x-16 lg:grid-cols-2">
+                <div className="flex flex-col pt-14 sm:pt-18 lg:pt-20">
                     <SectionTitle onDark align="left" before="Book a" red="Demo" after="Now"
                         text="Pick what you want to see. Our team will walk you through it and answer your questions." />
-                    <div className="relative mt-10 aspect-[16/10] sm:mt-14 lg:aspect-auto lg:min-h-[380px] lg:flex-1">
+                    <div className="relative band-gap aspect-[16/10] lg:aspect-auto lg:min-h-[380px] lg:flex-1">
                         <img src="/images/hero/educators/engaged.webp" alt="School leaders and teachers watching a STEMSAGE session" loading="lazy" style={{ maxWidth: "none" }}
                             className="absolute inset-y-0 -left-5 h-full w-[calc(100%+2.5rem)] object-cover object-[60%_50%] sm:-left-8 sm:w-[calc(100%+4rem)] lg:-left-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:w-[calc(100%+max(2rem,(100vw-80rem)/2+2rem))] lg:rounded-tr-[2rem]" />
                     </div>

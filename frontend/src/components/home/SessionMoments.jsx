@@ -51,11 +51,11 @@ function SessionMoments() {
     const resume = () => { hold.current = false; };
 
     return (
-        <section className="overflow-hidden bg-slate-50 px-5 py-16 sm:px-8 sm:py-24" onPointerEnter={pause} onPointerLeave={resume} onFocus={pause} onBlur={resume}>
-            <div className="mx-auto max-w-7xl">
+        <section className="band-y overflow-hidden bg-mist" onPointerEnter={pause} onPointerLeave={resume} onFocus={pause} onBlur={resume}>
+            <div className="band-x">
                 <SectionTitle before="Moments From" red="Our Sessions" text="Real classrooms, real students and teachers." />
 
-                <ul ref={track} tabIndex={0} aria-label="Photos from our sessions" className="relative -mx-2.5 mt-10 flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] sm:mt-14 [&::-webkit-scrollbar]:hidden">
+                <ul ref={track} tabIndex={0} aria-label="Photos from our sessions" className="relative band-gap -mx-2.5 flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {MOMENTS.map((m) => (
                         <li key={m.photo} className="w-full shrink-0 snap-start px-2.5 sm:w-1/2 lg:w-1/3">
                             <img src={`/images/moments/${m.photo}.webp`} alt="" width="1000" height="750" loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
@@ -66,7 +66,7 @@ function SessionMoments() {
                     ))}
                 </ul>
 
-                <div className="mt-6 flex justify-center">
+                <div className="-mb-3 mt-5 flex justify-center">
                     {Array.from({ length: pages }, (_, i) => (
                         <button key={i} type="button" onClick={() => go(i)} aria-label={`Photos, page ${i + 1} of ${pages}`} aria-current={i === page} className="group flex h-11 min-w-6 items-center justify-center px-1">
                             <span className={`h-2.5 rounded-full transition-all duration-300 ${i === page ? "w-7 bg-navy-900" : "w-2.5 bg-slate-300 group-hover:bg-slate-500"}`} />
