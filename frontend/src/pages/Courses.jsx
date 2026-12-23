@@ -1,76 +1,27 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Loader2 } from "lucide-react";
 import Footer from "../components/common/Footer";
+import ProductCard from "../components/common/ProductCard";
+import { titleKey } from "../data/catalog";
+import { useCatalog } from "../hooks/useCatalog";
 import { getCourses } from "../services/courseService";
 
 import bannerBg from "../assets/services/Courses.png";
 import eduKitBg from "../assets/Edu-kit.webp";
 
-/* ============================================================
-   FALLBACK COURSE TRACKS DATA (used when API fails)
-   ============================================================ */
-// eslint-disable-next-line no-unused-vars
-const fallbackCourseTracks = [
-  {
-    id: "electronics",
-    title: "Electronics",
-    text: "Learn circuit design, microcontrollers, components, digital electronics, and practical troubleshooting with step-by-step hands-on guides.",
-    items: ["Basic electronics", "Fundamentals of Electronics", "Digital Electronics"],
-  },
-  {
-    id: "iot",
-    title: "Internet of Things",
-    text: "Connect physical microcontrollers and sensors to the web. Master Arduino programming, Wi-Fi modules, cloud dashboards, and automation.",
-    items: [
-      "Arduino Masterclass",
-      "Play with Sensors",
-      "IOT Masterclass",
-      "Industrial IOT Training & Workshops",
-    ],
-  },
-  {
-    id: "robotics",
-    title: "Robotics",
-    text: "Build and program autonomous mobile robots, obstacle avoiders, line followers, and explore physics simulation robotics.",
-    items: ["DIY Robotics", "Advanced Robotics Masterclass", "SRC (Simulation Robotics Class)"],
-  },
-  {
-    id: "3d-design",
-    title: "3D Designing & Animations",
-    text: "Go from concept sketch to finished 3D printed prototype. Master CAD modeling, enclosure design, slicing, and 3D animations.",
-    items: ["3D Designing Masterclass", "3D Animation Super Course"],
-  },
-];
-
 function Courses() {
   const [courses, setCourses] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { items } = useCatalog();
+  const main = items.filter((p) => p.course);
 
-  // Load courses from API
+  // Courses added in the admin panel are listed after the two main programmes
   useEffect(() => {
-    let cancelled = false;
-    async function loadCourses() {
-      try {
-        setLoading(true);
-        const apiCourses = await getCourses();
-        if (!cancelled) {
-          if (apiCourses && apiCourses.length > 0) {
-            setCourses(apiCourses);
-          }
-        }
-      } catch (err) {
-        console.warn("Failed to fetch courses:", err.message);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-    loadCourses();
-    return () => { cancelled = true; };
+    let live = true;
+    getCourses().then((rows) => { if (live && rows) setCourses(rows); }).catch(() => {});
+    return () => { live = false; };
   }, []);
-
-  // Check if there are active courses
-  const hasActiveCourses = courses.length > 0;
+  const known = new Set(main.map((p) => titleKey(p.title)));
+  const more = courses.filter((c) => !known.has(titleKey(c.title)));
 
   return (
     <main className="w-full bg-white font-sans text-slate-800">
@@ -89,38 +40,24 @@ function Courses() {
       <div className="relative z-10 mx-auto -mt-28 sm:-mt-36 md:-mt-48 max-w-4xl px-4 sm:px-6">
         <div className="bg-white border border-slate-200/90 shadow-xl px-6 py-10 sm:px-12 sm:py-14 md:px-16 text-center">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-slate-900 mb-6">
-            {hasActiveCourses ? (
-              <>
-                Our <span className="text-red-600 font-medium">Courses</span>
-              </>
-            ) : (
-              <>
-                Courses <span className="text-red-600 font-medium">Coming Soon</span>
-              </>
-            )}
+            Our <span className="text-red-600 font-medium">Courses</span>
           </h1>
-          {hasActiveCourses ? (
-            <p className="mx-auto max-w-3xl text-sm sm:text-base md:text-lg leading-relaxed text-slate-600 font-normal">
-              Explore our comprehensive, hands-on STEM courses designed for learners at every level.
-            </p>
-          ) : (
-            <p className="mx-auto max-w-3xl text-sm sm:text-base md:text-lg leading-relaxed text-slate-600 font-normal">
-              At STEMSAGE, we are dedicated to fostering hands-on STEM education. We are designing comprehensive, interactive courses in Electronics, IoT, Robotics, and 3D Design. Stay tuned as we prepare to launch our live learning tracks!
-            </p>
-          )}
+          <p className="mx-auto max-w-3xl text-sm sm:text-base md:text-lg leading-relaxed text-slate-600 font-normal">
+            Hands-on robotics and electronics programs, taught on your campus.
+          </p>
         </div>
       </div>
 
-      {/* ─── Courses Grid / Loader ─── */}
-      {loading ? (
-        <div className="flex justify-center items-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-red-600" />
-        </div>
-      ) : hasActiveCourses ? (
-        <section className="mx-auto max-w-7xl px-5 sm:px-8 py-16 sm:py-24">
+      <section className="mx-auto grid max-w-7xl gap-8 px-5 pt-16 sm:px-8 sm:pt-24 lg:grid-cols-2">
+        {main.map((p) => <ProductCard key={p.slug} product={p} />)}
+      </section>
+
+      {more.length > 0 && (
+        <section className="mx-auto max-w-7xl px-5 pt-16 sm:px-8">
+          <h2 className="mb-8 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">More courses</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {courses.map((course) => (
-              <div key={course.id} className="group relative flex flex-col rounded-xl bg-white border border-slate-200 overflow-hidden shadow-sm transition-all duration-300 hover:shadow-lg hover:border-red-200 hover:-translate-y-0.5">
+            {more.map((course) => (
+              <div key={course._id ?? course.id ?? course.title} className="group relative flex flex-col rounded-xl bg-white border border-slate-200 overflow-hidden shadow-sm transition-all duration-300 hover:shadow-lg hover:border-red-200 hover:-translate-y-0.5">
                 <div className="w-full h-48 overflow-hidden bg-slate-100 shrink-0 relative">
                   {course.coverImage ? (
                     <img
@@ -153,7 +90,7 @@ function Courses() {
             ))}
           </div>
         </section>
-      ) : null}
+      )}
 
       {/* Spacer for clean bottom margin */}
       <div className="pb-24 sm:pb-32" />
