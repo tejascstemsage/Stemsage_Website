@@ -19,7 +19,7 @@ function StemsageImpact() {
                     <div className="flex min-w-0 flex-col justify-between gap-y-9">
                         <SectionTitle align="left" before="A Growing Network of" red="Ideas, Innovation & Impact" after="Across the Nation" />
                         <p>
-                            <span className="block text-[min(84px,21.5vw)] font-extrabold leading-[0.85] tracking-[-0.055em] text-red-600 sm:text-[132px] xl:text-[152px]">{LEAD.stat}</span>
+                            <span className="block text-[min(84px,21.5vw)] font-extrabold leading-[0.85] tracking-[-0.055em] text-red-600 sm:text-[132px] lg:text-[112px] xl:text-[152px]">{LEAD.stat}</span>
                             <span className="mt-6 block text-xl font-bold tracking-tight text-slate-900 sm:mt-8 sm:text-2xl">{LEAD.label}</span>
                         </p>
                     </div>
