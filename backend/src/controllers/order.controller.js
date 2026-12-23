@@ -1,4 +1,3 @@
-```javascript
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const { Resend } = require('resend');
@@ -491,4 +490,29 @@ exports.deleteOrder = async (req, res) => {
     const order = await Order.findByIdAndDelete(req.params.id);
 
     if (!order) {
-      return
+      return res.status(404).json({
+        success: false,
+        message: 'Order not found.'
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Order deleted successfully.'
+    });
+  } catch (error) {
+    if (error.name === 'CastError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid order ID format.'
+      });
+    }
+
+    console.error('Error deleting order:', error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Server error deleting order.'
+    });
+  }
+};
