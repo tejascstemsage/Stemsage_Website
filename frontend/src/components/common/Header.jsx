@@ -68,15 +68,16 @@ function Header() {
     const { isAuthenticated, user } = useAuth();
     const { pathname, hash, key } = useLocation();
     const how = useNavigationType();
-    const [open, setOpen] = useState(null);      // which panel is open
-    const [phoneMenu, setPhoneMenu] = useState(false);
-    const [seen, setSeen] = useState(key);
+    // What is open belongs to the page it was opened on (its location key). After any
+    // navigation the key no longer matches, so every menu is closed, even if a slow
+    // mouse timer from the old page fires late.
+    const [menu, setMenu] = useState({ key: null, panel: null, phone: false });
+    const { panel: open, phone: phoneMenu } = menu.key === key ? menu : { panel: null, phone: false };
     const timer = useRef(null);
     const bar = useRef(null);
 
-    // every navigation closes the menus; a pending hover must not open them again
     useEffect(() => () => clearTimeout(timer.current), [key]);
-    if (seen !== key) { setSeen(key); setOpen(null); setPhoneMenu(false); }
+    const closeAll = () => setMenu({ key: null, panel: null, phone: false });
 
     // a new page starts at the top; the browser's Back button keeps its place
     useEffect(() => { if (!hash && how !== "POP") window.scrollTo({ top: 0, behavior: "instant" }); }, [pathname, hash, how, key]);
@@ -94,14 +95,14 @@ function Header() {
     }, [phoneMenu]);
     useEffect(() => {
         const wide = window.matchMedia("(min-width: 1024px)");
-        const change = () => { setPhoneMenu(false); setOpen(null); };
+        const change = () => setMenu({ key: null, panel: null, phone: false });
         wide.addEventListener("change", change);
         return () => wide.removeEventListener("change", change);
     }, []);
     useEffect(() => {
         if (!open && !phoneMenu) return undefined;
-        const esc = (e) => { if (e.key === "Escape") { setOpen(null); setPhoneMenu(false); } };
-        const outside = (e) => { if (!bar.current?.contains(e.target)) setOpen(null); };
+        const esc = (e) => { if (e.key === "Escape") setMenu({ key: null, panel: null, phone: false }); };
+        const outside = (e) => { if (!bar.current?.contains(e.target)) setMenu({ key: null, panel: null, phone: false }); };
         document.addEventListener("keydown", esc);
         document.addEventListener("pointerdown", outside);
         return () => { document.removeEventListener("keydown", esc); document.removeEventListener("pointerdown", outside); };
@@ -111,9 +112,9 @@ function Header() {
     const hover = (e, value, ms) => {
         if (e.pointerType !== "mouse" || phoneMenu) return;
         clearTimeout(timer.current);
-        timer.current = setTimeout(() => setOpen(value), ms);
+        timer.current = setTimeout(() => setMenu({ key, panel: value, phone: false }), ms);
     };
-    const press = (value) => { clearTimeout(timer.current); setOpen(value); };
+    const press = (value) => { clearTimeout(timer.current); setMenu({ key, panel: value, phone: phoneMenu }); };
 
     const isHere = (n) => pathname === n.to || n.also?.includes(pathname);
     const panel = NAV.find((n) => n.panel && n.panel === open);
@@ -158,7 +159,7 @@ function Header() {
                     <Link to="/#book-demo" className="btn btn-red btn-sm whitespace-nowrap">Book a Demo</Link>
                 </div>
 
-                <button type="button" aria-expanded={phoneMenu} aria-label={phoneMenu ? "Close menu" : "Open menu"} onClick={() => { setOpen(null); setPhoneMenu(!phoneMenu); }}
+                <button type="button" aria-expanded={phoneMenu} aria-label={phoneMenu ? "Close menu" : "Open menu"} onClick={() => setMenu({ key, panel: null, phone: !phoneMenu })}
                     className="-mr-2.5 flex h-12 w-12 cursor-pointer items-center justify-center text-slate-900 lg:hidden">
                     {phoneMenu ? <X size={28} /> : <Menu size={28} />}
                 </button>
@@ -190,14 +191,14 @@ function Header() {
                                 return (
                                     <li key={n.label} className="border-b border-slate-200">
                                         {n.panel ? (
-                                            <button type="button" aria-expanded={on} onClick={() => setOpen(on ? null : n.panel)} className={`${row} w-full cursor-pointer justify-between text-left`}>
+                                            <button type="button" aria-expanded={on} onClick={() => press(on ? null : n.panel)} className={`${row} w-full cursor-pointer justify-between text-left`}>
                                                 {n.label}<ChevronDown size={22} className={`text-slate-500 transition-transform duration-200 ${on ? "rotate-180" : ""}`} />
                                             </button>
-                                        ) : <Link to={n.to} onClick={() => setPhoneMenu(false)} className={row}>{n.label}</Link>}
+                                        ) : <Link to={n.to} onClick={() => closeAll()} className={row}>{n.label}</Link>}
                                         {on && (
                                             <ul className="pb-4">
-                                                {PHONE_LINKS[n.panel].map((l) => <li key={l.label}><Link to={l.to} state={l.state} onClick={() => setPhoneMenu(false)} className="flex min-h-11 items-center py-1.5 text-[17px] font-medium leading-snug text-slate-700">{l.label}</Link></li>)}
-                                                {n.all && <li><Link to={n.to} onClick={() => setPhoneMenu(false)} className="flex min-h-11 items-center text-[17px] font-bold text-red-600">{n.all}</Link></li>}
+                                                {PHONE_LINKS[n.panel].map((l) => <li key={l.label}><Link to={l.to} state={l.state} onClick={() => closeAll()} className="flex min-h-11 items-center py-1.5 text-[17px] font-medium leading-snug text-slate-700">{l.label}</Link></li>)}
+                                                {n.all && <li><Link to={n.to} onClick={() => closeAll()} className="flex min-h-11 items-center text-[17px] font-bold text-red-600">{n.all}</Link></li>}
                                             </ul>
                                         )}
                                     </li>
@@ -206,8 +207,8 @@ function Header() {
                         </ul>
                         <div className="mt-auto pt-8">
                             <div className="grid grid-cols-2 gap-3">
-                                <Link to="/#book-demo" onClick={() => setPhoneMenu(false)} className="btn btn-red">Book a Demo</Link>
-                                <Link to={account.to} onClick={() => setPhoneMenu(false)} className="btn btn-line">{account.label}</Link>
+                                <Link to="/#book-demo" onClick={() => closeAll()} className="btn btn-red">Book a Demo</Link>
+                                <Link to={account.to} onClick={() => closeAll()} className="btn btn-line">{account.label}</Link>
                             </div>
                             <a href={PHONE.href} className="mt-5 block text-center text-lg font-bold text-slate-900">Call {PHONE.label}</a>
                         </div>
