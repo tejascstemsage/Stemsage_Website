@@ -5,6 +5,7 @@ const rateLimit = require('express-rate-limit');
 const User = require('../models/User');
 const { generateToken } = require('../utils/jwt');
 const mail = require('../services/accountEmail.service');
+const { hashToken, newToken, verifyFields, sendVerificationLink, sendResetLink } = require('../utils/accountLinks');
 
 /* Customer accounts with email and password. Mounted at /api/auth, next to Google login.
    Admins keep using /api/auth/admin/login and are never served from here. */
@@ -12,7 +13,6 @@ const router = express.Router();
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ROUNDS = 12;
-const DAY = 24 * 60 * 60 * 1000;
 const HOUR = 60 * 60 * 1000;
 const COMMON = ['password', 'password1', 'password123', '12345678', '123456789', '1234567890', 'qwerty123', 'qwertyuiop', 'iloveyou', 'stemsage', 'stemsage123', '11111111', '00000000', 'abcd1234'];
 // compared against when there is no account, so both cases take the same time
@@ -25,11 +25,6 @@ const cleanEmail = (v) => {
 // the link fields are hidden from normal queries; without loading them they could not be cleared
 const LINK_FIELDS = '+verifyTokenHash +verifyTokenExpires +resetTokenHash +resetTokenExpires';
 const findUser = (filter) => User.findOne(filter).select(LINK_FIELDS);
-const hashToken = (t) => crypto.createHash('sha256').update(t).digest('hex');
-const newToken = () => {
-  const token = crypto.randomBytes(32).toString('hex');
-  return { token, hash: hashToken(token) };
-};
 const isToken = (t) => typeof t === 'string' && /^[a-f0-9]{64}$/.test(t);
 const passwordProblem = (p, email) => {
   if (typeof p !== 'string' || p.length < 8) return 'Use at least 8 characters for your password.';
@@ -85,7 +80,7 @@ router.post('/register', mailLimits, async (req, res) => {
     }
 
     const { token, hash: tokenHash } = newToken();
-    const fields = { name, password: hash, verifyTokenHash: tokenHash, verifyTokenExpires: new Date(Date.now() + DAY) };
+    const fields = { name, password: hash, ...verifyFields(tokenHash) };
     if (user) {
       // signed up before but never confirmed: the latest details and link win
       user.set(fields);
@@ -130,10 +125,7 @@ router.post('/resend-verification', mailLimits, async (req, res) => {
     if (!email) return fail(res, 400, 'Enter a valid email address.');
     const user = await findUser({ email });
     if (user && !user.isEmailVerified && user.isActive && user.role !== 'admin' && user.authProvider === 'local') {
-      const { token, hash } = newToken();
-      user.set({ verifyTokenHash: hash, verifyTokenExpires: new Date(Date.now() + DAY) });
-      await user.save();
-      await mail.sendVerification(email, token);
+      await sendVerificationLink(user);
     }
     return res.status(200).json({ success: true, message: CHECK_EMAIL });
   } catch (error) {
@@ -194,10 +186,7 @@ router.post('/forgot-password', mailLimits, async (req, res) => {
   try {
     const user = await findUser({ email });
     if (!user || !user.isActive || user.role === 'admin') return;
-    const { token, hash } = newToken();
-    user.set({ resetTokenHash: hash, resetTokenExpires: new Date(Date.now() + HOUR) });
-    await user.save();
-    await mail.sendPasswordReset(email, token);
+    await sendResetLink(user);
   } catch (error) {
     console.error('Forgot password error:', error.message);
   }

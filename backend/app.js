@@ -8,6 +8,7 @@ const { publicRouter: contactRoutes, adminRouter: contactAdminRoutes } = require
 const authRoutes = require('./src/routes/auth.routes');
 const accountRoutes = require('./src/routes/account.routes');
 const userRoutes = require('./src/routes/user.routes');
+const adminUserRoutes = require('./src/routes/adminUsers.routes');
 const { publicRouter: blogRoutes, adminRouter: blogAdminRoutes } = require('./src/routes/blog.routes');
 const { publicRouter: orderRoutes, adminRouter: orderAdminRoutes } = require('./src/routes/order.routes');
 
@@ -101,6 +102,9 @@ models.forEach(({ name, model, opts }) => {
   app.use(`/api/${name}`, publicRouter);
   app.use(`/api/admin/${name}`, adminRouter);
 });
+
+// Website users (list, block, send links)
+app.use('/api/admin/users', adminUserRoutes);
 
 // Blog admin routes (GET all, PUT, PATCH publish, DELETE)
 app.use('/api/admin/blogs', blogAdminRoutes);

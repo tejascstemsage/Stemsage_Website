@@ -10,7 +10,8 @@ import {
   Building2,
   Compass,
   FileText,
-  Mail
+  Mail,
+  Users
 } from 'lucide-react';
 
 const navItems = [
@@ -25,6 +26,7 @@ const navItems = [
   { path: '/innovations', label: 'Innovations', icon: Compass },
   { path: '/blogs', label: 'Blogs', icon: FileText },
   { path: '/messages', label: 'Messages', icon: Mail },
+  { path: '/users', label: 'Users', icon: Users },
 ];
 
 export default function Sidebar({ onClose }) {

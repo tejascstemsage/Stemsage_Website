@@ -195,3 +195,61 @@ test('the public blog does not show authors\' email addresses', async () => {
   await Blog.create({ title: 'Hi', slug: 'hi', excerpt: 'x', content: 'x', author: u._id, category: 'General', published: true, publishedAt: new Date() });
   for (const p of ['/blogs', '/blogs/hi']) { const r = await call(p, null, { method: 'GET' }); assert.equal(r.status, 200); assert.ok(!JSON.stringify(r.body).includes(email), p); }
 });
+
+test('admin panel: list, send links, block and unblock', async () => {
+  const { generateToken } = require('../src/utils/jwt');
+  const admin = await User.create({ name: 'Admin', email: fresh(), password: 'x'.repeat(60), role: 'admin', isEmailVerified: true });
+  const token = generateToken({ userId: admin._id, role: 'admin' });
+  const email = await signUp();
+  const user = await User.findOne({ email });
+  const login = await call('/auth/login', { email, password: PASS });
+  const userToken = login.body.data.token;
+  const at = (id, rest) => `/admin/users/${id}${rest}`;
+
+  // only an admin gets in
+  assert.equal((await call('/admin/users', null, { method: 'GET' })).status, 401);
+  assert.equal((await call('/admin/users', null, { method: 'GET', token: userToken })).status, 403);
+  assert.equal((await call(at(user._id, '/send-reset'), {}, { token: userToken })).status, 403);
+  assert.equal((await call(at(user._id, '/status'), { isActive: false }, { method: 'PATCH', token: userToken })).status, 403);
+
+  // the list has no secrets and no admins
+  const list = await call('/admin/users', null, { method: 'GET', token });
+  assert.equal(list.status, 200);
+  const row = list.body.data.find((u) => u.email === email);
+  assert.equal(row.isEmailVerified, true); assert.equal(row.hasPassword, true);
+  assert.ok(!list.body.data.some((u) => u.email === admin.email));
+  assert.ok(!/"password"|TokenHash|\$2[aby]\$/.test(JSON.stringify(list.body)));
+
+  // reset link: works, goes to the user, and is not shown to the admin
+  sent.length = 0;
+  const r = await call(at(user._id, '/send-reset'), {}, { token });
+  assert.equal(r.status, 200); assert.deepEqual(sent[0].to, [email]);
+  const link = linkToken(sent[0]);
+  assert.ok(!JSON.stringify(r.body).includes(link));
+  assert.equal((await call('/auth/reset-password', { token: link, password: 'Fresh robot 9' })).status, 200);
+  assert.equal((await call('/auth/login', { email, password: 'Fresh robot 9' })).status, 200);
+  assert.equal((await call(at(user._id, '/send-confirmation'), {}, { token })).status, 400); // already confirmed
+
+  // confirmation link
+  const other = fresh();
+  await call('/auth/register', { name: 'Ravi', email: other, password: PASS });
+  const o = await User.findOne({ email: other });
+  assert.equal((await call(at(o._id, '/send-confirmation'), {}, { token })).status, 200);
+  assert.equal((await call('/auth/verify-email', { token: linkToken(sent.at(-1)) })).status, 200);
+
+  // block: logged out, cannot log in, no links; then unblock
+  const live = (await call('/auth/login', { email: other, password: PASS })).body.data.token;
+  assert.equal((await call(at(o._id, '/status'), { isActive: false }, { method: 'PATCH', token })).body.data.isActive, false);
+  assert.equal((await call('/auth/me', null, { method: 'GET', token: live })).status, 403);
+  assert.equal((await call('/auth/login', { email: other, password: PASS })).status, 403);
+  assert.equal((await call(at(o._id, '/send-reset'), {}, { token })).status, 400);
+  assert.equal((await call(at(o._id, '/status'), { isActive: 'yes' }, { method: 'PATCH', token })).status, 400);
+  await call(at(o._id, '/status'), { isActive: true }, { method: 'PATCH', token });
+  assert.equal((await call('/auth/login', { email: other, password: PASS })).status, 200);
+
+  // admins and wrong ids are out of reach; a failed email is reported
+  assert.equal((await call(at(admin._id, '/status'), { isActive: false }, { method: 'PATCH', token })).status, 404);
+  assert.equal((await call(at('nope', '/send-reset'), {}, { token })).status, 404);
+  mailDown = true;
+  assert.equal((await call(at(user._id, '/send-reset'), {}, { token })).status, 502);
+});

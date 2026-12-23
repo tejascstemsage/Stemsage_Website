@@ -7,6 +7,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import ContentPage from './pages/ContentPage';
+import Users from './pages/Users';
 
 function AppRoutes() {
   const { token, loading } = useAuth();
@@ -30,6 +31,7 @@ function AppRoutes() {
         }
       >
         <Route path="/" element={<Dashboard />} />
+        <Route path="/users" element={<Users />} />
         <Route path="/:type" element={<ContentPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
