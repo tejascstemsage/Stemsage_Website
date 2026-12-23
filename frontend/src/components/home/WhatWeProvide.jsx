@@ -89,7 +89,6 @@ function WhatWeProvide() {
     }, [active, paused, reduced]);
 
     const s = SERVICES[active];
-    const Icon = s.icon;
 
     return (
         <section className="relative overflow-hidden border-b border-slate-100 bg-white px-5 py-16 sm:px-8 sm:py-24">
@@ -129,15 +128,8 @@ function WhatWeProvide() {
                             style={{ background: "linear-gradient(to top, rgba(15,27,61,0.95) 0%, rgba(15,27,61,0.65) 38%, rgba(15,27,61,0.05) 70%)" }}
                         />
                         <div key={active} className="absolute inset-x-0 bottom-0 p-6 sm:p-9" style={{ animation: reduced ? "none" : "wwpUp 600ms ease-out" }}>
-                            <div className="flex items-center gap-3">
-                                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-600 text-white shadow-lg">
-                                    <Icon className="h-5 w-5" />
-                                </span>
-                                <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-red-300">
-                                    {String(active + 1).padStart(2, "0")} / {String(SERVICES.length).padStart(2, "0")}
-                                </span>
-                            </div>
-                            <h3 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-4xl" style={{ color: "#fff" }}>{s.title}</h3>
+
+                            <h3 className="text-2xl font-extrabold tracking-tight sm:text-4xl" style={{ color: "#fff" }}>{s.title}</h3>
                             <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">{s.description}</p>
                             <Link
                                 to={s.link}
@@ -153,7 +145,6 @@ function WhatWeProvide() {
                     <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-2">
                         {SERVICES.map((sv, i) => {
                             const on = active === i;
-                            const TIcon = sv.icon;
                             return (
                                 <li key={sv.id}>
                                     <button
@@ -171,13 +162,7 @@ function WhatWeProvide() {
                                             style={{ objectPosition: sv.position }}
                                         />
                                         <div className={`absolute inset-0 transition-colors duration-300 ${on ? "bg-slate-900/45" : "bg-slate-900/60 group-hover:bg-slate-900/50"}`} />
-                                        <div className="absolute inset-0 flex flex-col justify-between p-3 sm:p-4">
-                                            <span className="flex items-center justify-between">
-                                                <span className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-300 ${on ? "bg-red-600 text-white" : "bg-white/15 text-white"}`}>
-                                                    <TIcon className="h-4 w-4" />
-                                                </span>
-                                                <span className="text-xs font-extrabold text-white/60">{String(i + 1).padStart(2, "0")}</span>
-                                            </span>
+                                        <div className="absolute inset-0 flex flex-col justify-end p-3 sm:p-4">
                                             <span className="text-sm font-extrabold leading-tight text-white sm:text-[15px]">{sv.title}</span>
                                         </div>
                                         {on && !paused && !reduced && (

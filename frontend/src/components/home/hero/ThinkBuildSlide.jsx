@@ -17,13 +17,9 @@ const EXPLORE_LINK = "/services";
 const STEP_MS = 3500;
 
 function Caption({ st, className = "" }) {
-    const Icon = st.icon;
     return (
         <div className={className}>
-            <span className="flex items-center gap-2">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-600 text-white shadow"><Icon className="h-3.5 w-3.5" /></span>
-                <span className="text-lg font-extrabold uppercase tracking-tight sm:text-xl" style={{ color: "#fff" }}>{st.title}</span>
-            </span>
+            <span className="block text-lg font-extrabold uppercase tracking-tight sm:text-xl" style={{ color: "#fff" }}>{st.title}</span>
             <p className="mt-1 text-xs text-white/85 sm:text-sm">{st.line}</p>
         </div>
     );
@@ -59,7 +55,7 @@ function Slices({ active, setActive }) {
                                     {on ? (
                                         <Caption st={st} className="absolute bottom-0 left-[8%] right-[8%] p-3 sm:p-5" />
                                     ) : (
-                                        <span className="absolute left-1/2 top-1/2 whitespace-nowrap text-xs font-extrabold uppercase text-white sm:text-sm" style={{ writingMode: "vertical-rl", transform: "translate(-50%, -50%) rotate(180deg)" }}>{i + 1}. {st.title}</span>
+                                        <span className="absolute left-1/2 top-1/2 whitespace-nowrap text-xs font-extrabold uppercase text-white sm:text-sm" style={{ writingMode: "vertical-rl", transform: "translate(-50%, -50%) rotate(180deg)" }}>{st.title}</span>
                                     )}
                                 </div>
                             </button>

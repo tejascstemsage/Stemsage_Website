@@ -740,8 +740,8 @@ function Header() {
 
         {/* Mobile Navigation Drawer */}
         {isMobileMenuOpen && (
-          <div className="fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col justify-between border-t border-slate-200 bg-white px-6 py-6 lg:hidden overflow-y-auto shadow-2xl">
-            <div className="space-y-1">
+          <div className="fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col justify-between bg-white px-6 pb-6 pt-2 lg:hidden overflow-y-auto">
+            <div className="border-t border-slate-200">
               {navItems.map((item) => {
                 const active = isGroupActive(item);
 
@@ -751,13 +751,10 @@ function Header() {
                   return (
                     <div key={item.label}>
                       <div
-                        className={`flex h-11 items-center justify-between rounded-lg px-3 cursor-pointer transition-colors ${active
-                            ? "border-l-4 border-red-500 bg-red-50/60 font-bold text-red-600 pl-4"
-                            : "font-medium text-slate-700 hover:bg-slate-50"
-                          }`}
+                        className={`flex h-14 items-center justify-between border-b border-slate-200 cursor-pointer text-[17px] font-semibold tracking-tight transition-colors ${active ? "text-red-600" : "text-slate-900"}`}
                         onClick={() => setOpenDropdown(isOpen ? null : item.label)}
                       >
-                        <span className="text-base">{item.label}</span>
+                        <span>{item.label}</span>
                         <ChevronDown
                           size={16}
                           className="text-slate-400 transition-transform duration-200"
@@ -766,12 +763,11 @@ function Header() {
                       </div>
 
                       {isOpen && (
-                        <div className="ml-4 mt-2 border-l-2 border-slate-100 pl-3 space-y-4 py-2">
+                        <div className="space-y-4 border-b border-slate-200 py-3 pl-4">
                           {coursesMegaMenuColumns.map((col) =>
                             col.categories.map((cat) => (
                               <div key={cat.title} className="space-y-1">
-                                <div className="flex items-center gap-1.5 text-xs font-bold text-blue-600">
-                                  <span>❖</span>
+                                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
                                   <span>{cat.title}</span>
                                 </div>
                                 {cat.items.map((child) => (
@@ -782,7 +778,7 @@ function Header() {
                                       setIsMobileMenuOpen(false);
                                       setComingSoonCourse(child.label);
                                     }}
-                                    className="block pl-3 text-xs text-slate-600 hover:text-blue-600 py-1 text-left w-full cursor-pointer"
+                                    className="block w-full cursor-pointer py-1.5 text-left text-[15px] text-slate-600 hover:text-slate-900"
                                   >
                                     {child.label}
                                   </button>
@@ -802,13 +798,10 @@ function Header() {
                   return (
                     <div key={item.label}>
                       <div
-                        className={`flex h-11 items-center justify-between rounded-lg px-3 cursor-pointer transition-colors ${active
-                            ? "border-l-4 border-red-500 bg-red-50/60 font-bold text-red-600 pl-4"
-                            : "font-medium text-slate-700 hover:bg-slate-50"
-                          }`}
+                        className={`flex h-14 items-center justify-between border-b border-slate-200 cursor-pointer text-[17px] font-semibold tracking-tight transition-colors ${active ? "text-red-600" : "text-slate-900"}`}
                         onClick={() => setOpenDropdown(isOpen ? null : item.label)}
                       >
-                        <span className="text-base">{item.label}</span>
+                        <span>{item.label}</span>
                         <ChevronDown
                           size={16}
                           className="text-slate-400 transition-transform duration-200"
@@ -816,14 +809,13 @@ function Header() {
                         />
                       </div>
                       {isOpen && (
-                        <div className="ml-4 mt-1 border-l-2 border-slate-100 pl-3 space-y-0.5">
+                        <div className="border-b border-slate-200 py-2 pl-4">
                           {item.dropdown.map((child) =>
                             child.disabled ? (
                               <div
                                 key={child.label}
-                                className="flex h-10 items-center gap-2 px-3 text-sm text-slate-400 cursor-not-allowed"
+                                className="flex h-10 items-center gap-2 text-[15px] text-slate-400 cursor-not-allowed"
                               >
-                                <span>{child.icon}</span>
                                 <span>{child.label}</span>
                                 <span className="ml-auto text-[9px] font-bold uppercase tracking-wider bg-slate-100 text-slate-400 px-1.5 py-0.5 rounded-full">Soon</span>
                               </div>
@@ -832,12 +824,8 @@ function Header() {
                                 key={child.label}
                                 to={child.path}
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className={`flex h-10 items-center gap-2 rounded-lg px-3 text-sm transition-colors ${isActiveRoute(child.path)
-                                    ? "font-bold text-red-600 bg-red-50/60"
-                                    : "font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                                  }`}
+                                className={`flex h-10 items-center text-[15px] transition-colors ${isActiveRoute(child.path) ? "font-semibold text-red-600" : "text-slate-600 hover:text-slate-900"}`}
                               >
-                                <span>{child.icon}</span>
                                 <span>{child.label}</span>
                               </Link>
                             )
@@ -854,22 +842,20 @@ function Header() {
                     key={item.label}
                     to={item.path}
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className={`flex h-11 items-center justify-between rounded-lg px-3 text-base transition-colors ${active
-                        ? "border-l-4 border-red-500 bg-red-50/60 font-bold text-red-600 pl-4"
-                        : "font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900"
-                      }`}
+                    className={`flex h-14 items-center justify-between border-b border-slate-200 text-[17px] font-semibold tracking-tight transition-colors ${active ? "text-red-600" : "text-slate-900"}`}
                   >
                     <span>{item.label}</span>
+                    {active && <span className="h-1.5 w-1.5 bg-red-600" aria-hidden="true" />}
                   </Link>
                 );
               })}
             </div>
 
-            <div className="pt-6 border-t border-slate-100">
+            <div className="pt-6">
               <Link
                 to={isAuthenticated ? "/profile" : "/login"}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-white text-sm font-bold uppercase tracking-wider text-slate-800 transition hover:bg-slate-50"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-md bg-slate-900 text-[15px] font-semibold text-white transition hover:bg-slate-800"
               >
                 <CircleUser className="w-5 h-5 stroke-[1.5]" />
                 <span>{isAuthenticated ? "My Profile" : "Sign In"}</span>
