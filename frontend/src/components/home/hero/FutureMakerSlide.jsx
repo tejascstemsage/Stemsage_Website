@@ -120,12 +120,8 @@ export default function FutureMakerSlide() {
     <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-12 pt-6 sm:px-8 sm:pt-8 lg:min-h-[calc(89vh-100px)] lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:px-10 lg:py-14">
         {/* ---------- TEXT ---------- */}
         <div>
-            <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-red-600 sm:text-xs">
-                <span className="h-[3px] w-8 rounded-full bg-red-600" />
-                STEMSAGE Future Maker Framework
-            </p>
 
-            <h1 className="mt-4 text-[2.4rem] font-extrabold uppercase leading-[1] tracking-tight text-slate-900 sm:text-6xl xl:text-[4.5rem]">
+            <h1 className="text-[2.4rem] font-extrabold uppercase leading-[1] tracking-tight text-slate-900 sm:text-6xl xl:text-[4.5rem]">
                 Raising
                 <span className="block">Future <span className="text-red-600">Makers</span></span>
             </h1>

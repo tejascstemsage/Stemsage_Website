@@ -34,11 +34,7 @@ export default function ConnectIndustryPhotoSlide() {
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-12 pt-6 sm:px-8 sm:pt-8 lg:min-h-[calc(89vh-100px)] lg:grid-cols-[0.95fr_1.05fr] lg:gap-14 lg:px-10 lg:py-14">
             {/* ---------- TEXT ---------- */}
             <div>
-                <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-red-600 sm:text-xs">
-                    <span className="h-[3px] w-8 rounded-full bg-red-600" />
-                    For Colleges and Organisations
-                </p>
-                <h1 className="mt-4 text-[2.4rem] font-extrabold uppercase leading-[1] tracking-tight text-slate-900 sm:text-6xl xl:text-[4.25rem]">
+                <h1 className="text-[2.4rem] font-extrabold uppercase leading-[1] tracking-tight text-slate-900 sm:text-6xl xl:text-[4.25rem]">
                     Connect Institute
                     <span className="block">with <span className="text-red-600">Industry</span></span>
                 </h1>
@@ -66,8 +62,8 @@ export default function ConnectIndustryPhotoSlide() {
             <div className="mx-auto w-full max-w-[580px]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
                 {/* Institute ●—●—●—● Industry */}
                 <div className="flex items-center gap-3">
-                    <span className="rounded-full bg-slate-900 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.15em] text-white sm:text-[11px]">Institute</span>
-                    <div className="relative flex flex-1 items-center justify-between">
+                    <span className="shrink-0 rounded-full bg-slate-900 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-white sm:px-3 sm:text-[11px]">Institute</span>
+                    <div className="relative flex min-w-0 flex-1 items-center justify-between">
                         <div className="absolute inset-x-3 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-slate-200" />
                         <div
                             className="absolute left-3 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-red-600 transition-all duration-700 ease-out"
@@ -91,7 +87,7 @@ export default function ConnectIndustryPhotoSlide() {
                             );
                         })}
                     </div>
-                    <span className="rounded-full bg-red-600 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.15em] text-white sm:text-[11px]">Industry</span>
+                    <span className="shrink-0 rounded-full bg-red-600 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-white sm:px-3 sm:text-[11px]">Industry</span>
                 </div>
 
                 {/* Photo stage */}

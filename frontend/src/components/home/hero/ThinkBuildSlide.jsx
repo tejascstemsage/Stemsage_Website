@@ -87,11 +87,7 @@ export default function ThinkBuildSlide() {
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-12 pt-6 sm:px-8 sm:pt-8 lg:min-h-[calc(89vh-100px)] lg:grid-cols-[0.95fr_1.05fr] lg:gap-14 lg:px-10 lg:py-14">
             {/* ---------- TEXT ---------- */}
             <div>
-                <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-red-600 sm:text-xs">
-                    <span className="h-[3px] w-8 rounded-full bg-red-600" />
-                    Curriculum and Lab Setup for Schools
-                </p>
-                <h1 className="mt-4 text-[2.5rem] font-extrabold uppercase leading-[1] tracking-tight text-slate-900 sm:text-6xl xl:text-[4.5rem]">
+                <h1 className="text-[2.5rem] font-extrabold uppercase leading-[1] tracking-tight text-slate-900 sm:text-6xl xl:text-[4.5rem]">
                     {STOPS.map((st, i) => (
                         <span key={st.id} className={`block transition-colors duration-500 ${active === i ? "text-slate-900" : "text-slate-300"}`}>
                             {st.title.split(" It")[0]} <span className={active === i ? "text-red-600" : ""}>It</span>{st.title.split(" It")[1]}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useReducedMotion } from "./hero/heroShared";
 import FutureMakerSlide from "./hero/FutureMakerSlide";
 import ThinkBuildSlide from "./hero/ThinkBuildSlide";
@@ -63,30 +64,6 @@ function HeroSection() {
                 }}
             />
 
-            {/* ---------- AUDIENCE TABS ---------- */}
-            <div className="relative mx-auto max-w-7xl px-5 pt-6 sm:px-8 lg:px-10">
-                <div className="flex gap-1 overflow-x-auto rounded-full border border-slate-200 bg-white/80 p-1 shadow-sm backdrop-blur sm:inline-flex" role="tablist" aria-label="Choose who you are">
-                    {SLIDES.map((sl, i) => {
-                        const on = current === i;
-                        return (
-                            <button
-                                key={sl.key}
-                                type="button"
-                                role="tab"
-                                aria-selected={on}
-                                onClick={() => setCurrent(i)}
-                                className={`relative flex-1 overflow-hidden whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold transition-colors duration-300 sm:flex-none sm:px-5 sm:text-sm ${on ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}
-                            >
-                                {sl.tab}
-                                {on && !locked && !paused && !reducedMotion && (
-                                    <span key={`bar-${current}`} className="absolute bottom-0 left-0 h-[3px] bg-red-500" style={{ animation: `heroTab ${ROTATE_MS}ms linear forwards` }} />
-                                )}
-                            </button>
-                        );
-                    })}
-                </div>
-            </div>
-
             {/* ---------- SLIDES ----------
                 All 4 are stacked in the same grid cell, so the hero always
                 takes the height of the tallest slide (no jumping). Only the
@@ -102,13 +79,36 @@ function HeroSection() {
                             aria-hidden={!on}
                             inert={!on}
                         >
-                            <div className="w-full">
+                            {/* side padding keeps content clear of the arrows */}
+                            <div className="w-full px-3 sm:px-12 xl:px-14 [&_.grid>*]:min-w-0">
                                 <Slide />
                             </div>
                         </div>
                     );
                 })}
             </div>
+
+            {/* ---------- PREV / NEXT ARROWS ---------- */}
+            {!locked && (
+                <>
+                    <button
+                        type="button"
+                        onClick={() => setCurrent((c) => (c - 1 + SLIDES.length) % SLIDES.length)}
+                        aria-label="Previous slide"
+                        className="absolute left-1 top-[calc(50%-22px)] z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-800 shadow-lg backdrop-blur transition-all duration-300 hover:border-red-600 hover:bg-red-600 hover:text-white sm:left-3 sm:h-11 sm:w-11 xl:left-6 xl:h-12 xl:w-12"
+                    >
+                        <ChevronLeft className="h-5 w-5" />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setCurrent((c) => (c + 1) % SLIDES.length)}
+                        aria-label="Next slide"
+                        className="absolute right-1 top-[calc(50%-22px)] z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-800 shadow-lg backdrop-blur transition-all duration-300 hover:border-red-600 hover:bg-red-600 hover:text-white sm:right-3 sm:h-11 sm:w-11 xl:right-6 xl:h-12 xl:w-12"
+                    >
+                        <ChevronRight className="h-5 w-5" />
+                    </button>
+                </>
+            )}
 
             {/* ---------- TECHNOLOGY STRIP (separator) — navy with red dots ---------- */}
             <div className="relative w-full overflow-hidden whitespace-nowrap bg-navy-900 py-[11px]">
@@ -127,7 +127,6 @@ function HeroSection() {
             </div>
 
             <style>{`
-                @keyframes heroTab { from { width: 0% } to { width: 100% } }
                 @keyframes heroIn { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
                 @keyframes heroTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
                 .hero-ticker-track { animation: heroTicker 35s linear infinite; will-change: transform; }
