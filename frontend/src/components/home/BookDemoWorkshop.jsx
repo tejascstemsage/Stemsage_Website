@@ -1,73 +1,132 @@
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import SectionTitle from "../common/SectionTitle";
-import { useState, useRef } from "react";
-import { Link } from "react-router-dom";
-import { Play } from "lucide-react";
+import { SERVICES } from "../../data/services";
+import { submitContact } from "../../services/contactService";
+
+/* Book a demo without leaving the page. Requests go through the same contact
+   endpoint as the Contact page, so they reach the same inbox and admin list. */
+const FIELDS = [
+    { key: "name", label: "Your name", type: "text", auto: "name", max: 100 },
+    { key: "school", label: "School or institute", type: "text", auto: "organization", max: 150 },
+    { key: "phone", label: "Phone number", type: "tel", auto: "tel", max: 16 },
+    { key: "email", label: "Email address", type: "email", auto: "email", max: 150 },
+];
+const EMPTY = { name: "", school: "", phone: "", email: "" };
+const digits = (v) => v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+
+function check(f) {
+    const e = {};
+    if (!f.name.trim()) e.name = "Please enter your name.";
+    if (!f.school.trim()) e.school = "Please enter your school or institute.";
+    if (!/^[6-9]\d{9}$/.test(digits(f.phone))) e.phone = "Enter a 10-digit mobile number.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = "Enter a valid email address.";
+    return e;
+}
 
 function BookDemoWorkshop() {
-    const videoRef = useRef(null);
-    const [isPlaying, setIsPlaying] = useState(false);
+    const { hash, key } = useLocation();
+    const section = useRef(null);
+    const form = useRef(null);
+    const done = useRef(null);
+    const [topics, setTopics] = useState([]);
+    const [values, setValues] = useState(EMPTY);
+    const [errors, setErrors] = useState({});
+    const [status, setStatus] = useState("idle"); // idle | sending | sent | failed
 
-    const handleVideoClick = () => {
-        if (videoRef.current) {
-            if (isPlaying) {
-                videoRef.current.pause();
-                setIsPlaying(false);
-            } else {
-                videoRef.current.play();
-                setIsPlaying(true);
-            }
+    // "Book a Demo" buttons anywhere on the site link to /#book-demo
+    useEffect(() => {
+        if (hash !== "#book-demo") return undefined;
+        const t = setTimeout(() => section.current?.scrollIntoView({ behavior: "smooth" }), 80);
+        return () => clearTimeout(t);
+    }, [hash, key]);
+    useEffect(() => { if (status === "sent") done.current?.focus(); }, [status]);
+
+    const toggle = (t) => setTopics((list) => (list.includes(t) ? list.filter((x) => x !== t) : [...list, t]));
+    const change = (k) => (e) => {
+        setValues((v) => ({ ...v, [k]: e.target.value }));
+        if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }));
+    };
+    const submit = async (e) => {
+        e.preventDefault();
+        const found = check(values);
+        setErrors(found);
+        const first = FIELDS.find((f) => found[f.key]);
+        if (first) { form.current.elements[first.key].focus(); return; }
+        setStatus("sending");
+        const wants = topics.length ? topics.join(", ") : "Not decided yet";
+        try {
+            await submitContact({
+                name: values.name.trim(),
+                email: values.email.trim(),
+                phone: digits(values.phone),
+                subject: `Demo request: ${values.school.trim()}`,
+                message: `Demo request from the website home page.\n\nSchool or institute: ${values.school.trim()}\nWants to see: ${wants}`,
+            });
+            setStatus("sent");
+        } catch {
+            setStatus("failed");
         }
     };
 
     return (
-        <section className="relative overflow-hidden bg-white py-16 sm:py-24 px-5 sm:px-8 border-b border-slate-100">
-            <div className="relative mx-auto max-w-6xl">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                    {/* Left Info Column: 6 cols */}
-                    <div className="lg:col-span-6 text-left">
-                        <SectionTitle align="left" before="Book a" red="Demo" after="Now"
-                            text="Join us for an engaging demo where you can experience our offerings firsthand! Discover valuable insights and your questions answered by our experts. Don't miss this opportunity to enhance your skills and knowledge. Book your spot today!" />
-
-                        {/* Red CTA Button */}
-                        <div className="mt-8">
-                            <Link
-                                to="/contact"
-                                className="inline-block rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm sm:text-base py-3.5 px-8 transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.02] text-center"
-                            >
-                                Book a Demo
-                            </Link>
-                        </div>
+        <section id="book-demo" ref={section} className="scroll-mt-16 overflow-hidden bg-navy-900">
+            <div className="mx-auto grid max-w-7xl gap-x-16 px-5 sm:px-8 lg:grid-cols-2">
+                <div className="flex flex-col pt-16 sm:pt-24">
+                    <SectionTitle onDark align="left" before="Book a" red="Demo" after="Now"
+                        text="Pick what you want to see. Our team will walk you through it and answer your questions." />
+                    <div className="relative mt-10 aspect-[16/10] sm:mt-14 lg:aspect-auto lg:min-h-[380px] lg:flex-1">
+                        <img src="/images/hero/educators/engaged.webp" alt="School leaders and teachers watching a STEMSAGE session" loading="lazy" style={{ maxWidth: "none" }}
+                            className="absolute inset-y-0 -left-5 h-full w-[calc(100%+2.5rem)] object-cover object-[60%_50%] sm:-left-8 sm:w-[calc(100%+4rem)] lg:-left-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:w-[calc(100%+max(2rem,(100vw-80rem)/2+2rem))] lg:rounded-tr-[2rem]" />
                     </div>
+                </div>
 
-                    {/* Right Video Player Column: 6 cols */}
-                    <div className="lg:col-span-6 relative w-full">
-                        <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-slate-300 bg-slate-950 aspect-video group">
-                            {/* Video Element */}
-                            <video
-                                ref={videoRef}
-                                controls
-                                poster="/images/hero-2.png"
-                                className="w-full h-full object-cover"
-                                onPlay={() => setIsPlaying(true)}
-                                onPause={() => setIsPlaying(false)}
-                            >
-                                <source src="/videos/demo.mp4" type="video/mp4" />
-                                Your browser does not support the video tag.
-                            </video>
+                <div className="-mx-5 bg-white p-5 py-10 sm:-mx-8 sm:p-10 lg:mx-0 lg:my-20 lg:flex lg:min-h-[560px] lg:flex-col lg:justify-center lg:rounded-2xl">
+                    {status === "sent" ? (
+                        <div ref={done} tabIndex={-1} className="py-10 outline-none" role="status">
+                            <h3 className="text-3xl font-extrabold tracking-tight text-slate-900">Your demo request is in.</h3>
+                            <p className="mt-4 text-lg leading-relaxed text-slate-600">Thank you, {values.name.trim()}. We will contact you on {digits(values.phone)} to fix a time.</p>
+                            <button type="button" onClick={() => { setValues(EMPTY); setTopics([]); setStatus("idle"); }} className="mt-8 border-b-2 border-red-600 pb-1 font-bold text-slate-900 hover:text-red-600">Book another demo</button>
+                        </div>
+                    ) : (
+                        <form ref={form} onSubmit={submit} noValidate>
+                            <fieldset>
+                                <legend className="text-lg font-extrabold tracking-tight text-slate-900">What would you like to see?</legend>
+                                <div className="mt-4 flex flex-wrap gap-2.5">
+                                    {SERVICES.map((s) => {
+                                        const on = topics.includes(s.title);
+                                        return (
+                                            <button key={s.title} type="button" aria-pressed={on} onClick={() => toggle(s.title)}
+                                                className={`rounded-lg border px-3.5 py-2.5 text-left text-sm font-semibold transition-colors ${on ? "border-navy-900 bg-navy-900 text-white" : "border-slate-300 text-slate-800 hover:border-slate-900"}`}>
+                                                {s.title}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </fieldset>
 
-                            {/* Play Button Overlay (visible when video is not playing) */}
-                            {!isPlaying && (
-                                <button
-                                    type="button"
-                                    onClick={handleVideoClick}
-                                    className="absolute inset-0 m-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-600/90 text-white shadow-xl backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:bg-red-600 pointer-events-auto"
-                                    aria-label="Play video"
-                                >
-                                    <Play className="h-8 w-8 fill-current ml-1" />
-                                </button>
+                            <div className="mt-8 grid gap-x-5 gap-y-5 sm:grid-cols-2">
+                                {FIELDS.map((f) => (
+                                    <div key={f.key}>
+                                        <label htmlFor={`demo-${f.key}`} className="block text-sm font-bold text-slate-900">{f.label}</label>
+                                        <input id={`demo-${f.key}`} name={f.key} type={f.type} autoComplete={f.auto} maxLength={f.max} value={values[f.key]} onChange={change(f.key)}
+                                            aria-invalid={Boolean(errors[f.key])} aria-describedby={errors[f.key] ? `demo-${f.key}-error` : undefined}
+                                            className={`mt-2 h-12 w-full rounded-lg border bg-white px-3.5 text-base text-slate-900 outline-none focus:border-navy-900 focus:ring-1 focus:ring-navy-900 ${errors[f.key] ? "border-red-600" : "border-slate-300"}`} />
+                                        {errors[f.key] && <p id={`demo-${f.key}-error`} className="mt-1.5 text-sm font-medium text-red-600">{errors[f.key]}</p>}
+                                    </div>
+                                ))}
+                            </div>
+
+                            {status === "failed" && (
+                                <p role="alert" className="mt-6 text-sm font-medium leading-relaxed text-red-600">
+                                    We could not send your request. Please try again, or call us on <a href="tel:+919922552891" className="whitespace-nowrap underline">+91 99225 52891</a>.
+                                </p>
                             )}
-                        </div>
-                    </div>
+                            <button type="submit" disabled={status === "sending"} className="mt-8 h-14 w-full rounded-lg bg-red-600 text-base font-bold text-white transition-colors hover:bg-red-700 disabled:opacity-60">
+                                {status === "sending" ? "Sending..." : "Book a Demo"}
+                            </button>
+                        </form>
+                    )}
                 </div>
             </div>
         </section>

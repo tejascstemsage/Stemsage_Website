@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export const DEMO_LINK = "/contact";
+export const DEMO_LINK = "/#book-demo";
 
 export function useReducedMotion() {
     const [reduced] = useState(
