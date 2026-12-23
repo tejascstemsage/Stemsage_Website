@@ -4,7 +4,7 @@ import CampusExplorer from "./CampusExplorer";
 /* END-TO-END TECHNOLOGY AND FUTURE LEARNING ECOSYSTEM
    The town shows the four stages at a glance; the list under it names every
    service. Zooming into the town is an extra on desktop, never the only way in. */
-const EARLY = { title: "Early Education", items: ["Montessori STEM Curriculum", "Teacher Capacity Building Programs", "Mont Lab Infra"] };
+const EARLY = { title: "Early Education", items: ["Montessori STEM Curriculum", "Teacher Capacity Building Programs", "Mont Lab Infrastructure"] };
 const SCHOOL = {
     title: "Primary & Secondary",
     items: ["Educational Kits", "Workshops", "Bootcamps", "Self Learning Curriculums"],

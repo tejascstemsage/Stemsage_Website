@@ -164,7 +164,7 @@ def _():
     table(70,85,86,48,22,WD,items=laptop(80,92,25)+openkit(108,100,25)+books(138,100,25,3)+laptop(140,116,25))
     for u,v,c,sk,g in((60,98,NV3,0,0),(62,122,Y,2,1),(168,92,G1,1,1),(170,120,RD3,0,0),(92,148,NV2,1,1),(122,150,Y,0,0),(150,150,RD,2,1)): folk(u,v,c=c,sk=sk,girl=bool(g),z=2)
     plant(186,16); plant(16,186); table(20,150,34,28,20,items=at(36,160,23,f'<rect x="-5" y="-10" width="10" height="10" rx="2" fill="{RD}"/><path d="M5 -8 q5 0 5 3 t-5 3" stroke="{RD}" fill="none" stroke-width="1.6"/>'))
-@room('Mont Lab Infra',TILEG,WC,G2,S=200,D=200)
+@room('Mont Lab Infrastructure',TILEG,WC,G2,S=200,D=200)
 def _():
     shelfL(14,84,'kits',4); winL(104,144); shelfR(26,96,'jars',rows=4); posterR(118,160,30,70,'#fff',f'<circle cx="17" cy="18" r="10" fill="{Y}"/><path d="M4 34 q15 -14 30 -2 v8h-30z" fill="{G1}"/>')
     table(60,60,52,34,16,'#fff',items=scope(74,72,19)+flask(90,70,19,RD3)+flask(100,80,19,G1,2)); folk(84,108,c=Y,sk=0,s=.86,girl=True); folk(66,104,c=NV3,sk=1,s=.86)
@@ -364,7 +364,7 @@ def _():
     plant(306,16,1.2); plant(16,264,1.2); plant(306,264,1.1); add(480,box(24,62,238,262,0,20,WD,WD2,WD3)+at(34,250,20,f'<rect x="-6" y="-14" width="12" height="14" rx="2" fill="{NV2}"/>')+at(50,252,20,f'<path d="M-4 0h8l1 -8h-10z" fill="{RD}"/>'))
 
 SCENES={
- 'early':(['Montessori STEM Curriculum','Teacher Capacity Building Programs','Mont Lab Infra'],[1,2],('#F5EAD8','#EADBC2')),
+ 'early':(['Montessori STEM Curriculum','Teacher Capacity Building Programs','Mont Lab Infrastructure'],[1,2],('#F5EAD8','#EADBC2')),
  'school':(['Educational Kits','Workshops','Bootcamps','Self Learning Curriculums'],[2,2],('#EAF0E4','#DCE6D3')),
  'STEM':(['Science Lab','STEM Lab','Composite Skill Labs','Innovation Labs','Yearlong Curriculums','STEM Kits','MY STEM BOX','STEM Books','STEM LMS'],[3,3,3],('#EFEDE8','#E3DFD7')),
  'Engineering':(['Maker Space','Space Lab','Robotics & AI Lab','3D Printing Lab','Yearlong Curriculum','Engineering Books','Engineering LMS'],[2,3,2],('#E6EBF3','#D8DFEB')),
