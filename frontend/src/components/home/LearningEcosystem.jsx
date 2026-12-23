@@ -72,7 +72,7 @@ function EnquireBand() {
                 <p className="text-balance text-xl font-bold leading-snug tracking-tight text-white sm:text-2xl">
                     Tell us which stage you teach, and we will suggest where to start.
                 </p>
-                <Link to="/contact" className="shrink-0 rounded-lg bg-red-600 px-8 py-3.5 text-base font-bold text-white transition-colors hover:bg-red-700">Enquire now</Link>
+                <Link to="/contact" className="btn btn-red shrink-0">Enquire Now</Link>
             </div>
         </div>
     );

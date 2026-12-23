@@ -18,7 +18,7 @@ function ProductCard({ product }) {
                 <p className="mt-6 text-sm leading-relaxed text-slate-500">{product.tags.join(", ")}</p>
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-7">
                     <p className="text-xl font-extrabold tracking-tight text-slate-900">{product.priceLabel}</p>
-                    <Link to={product.ctaLink} className="rounded-lg bg-red-600 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-red-700">{product.cta}</Link>
+                    <Link to={product.ctaLink} className="btn btn-red btn-sm">{product.cta}</Link>
                 </div>
             </div>
         </article>

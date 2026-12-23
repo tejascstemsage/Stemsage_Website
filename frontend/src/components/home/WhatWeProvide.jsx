@@ -1,7 +1,6 @@
 import SectionTitle from "../common/SectionTitle";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { SERVICES } from "../../data/services";
 
 /* ============================================================
@@ -64,7 +63,7 @@ export function ServiceCard({ item }) {
                 <div className="mt-auto pt-4">
                     <Link
                         to={item.link}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-sm py-2.5 px-4 transition-all duration-300 shadow hover:shadow-md hover:scale-[1.02]"
+                        className="btn btn-red btn-sm"
                     >
                         {item.buttonText}
                     </Link>
@@ -125,10 +124,9 @@ function WhatWeProvide() {
                             <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">{s.description}</p>
                             <Link
                                 to={s.link}
-                                className="group mt-6 inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-red-600/30 transition-colors duration-300 hover:bg-red-700"
+                                className="btn btn-red mt-6"
                             >
                                 {s.cta}
-                                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                             </Link>
                         </div>
                     </article>

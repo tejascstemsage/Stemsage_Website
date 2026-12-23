@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Sparkles, Cpu, Code2, Bot } from "lucide-react";
+import { Sparkles, Cpu, Code2, Bot } from "lucide-react";
 
 const explorePillars = [
     {
@@ -81,10 +81,9 @@ function ExploreStem() {
                         <div className="mt-10">
                             <Link
                                 to="/gallery"
-                                className="inline-flex items-center gap-3 rounded-full bg-red-600 px-8 py-4 text-sm font-bold text-white shadow-lg shadow-red-600/20 transition-all duration-300 hover:scale-105 hover:bg-red-700 hover:shadow-red-600/30"
+                                className="btn btn-red"
                             >
                                 <span>Explore Programs</span>
-                                <ArrowRight className="h-4 w-4" />
                             </Link>
                         </div>
                     </div>

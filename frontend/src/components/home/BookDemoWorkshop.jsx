@@ -126,7 +126,7 @@ function BookDemoWorkshop() {
                                     We could not send your request. Please try again, or call us on <a href="tel:+919922552891" className="whitespace-nowrap underline">+91 99225 52891</a>.
                                 </p>
                             )}
-                            <button type="submit" disabled={status === "sending"} className="mt-8 h-14 w-full rounded-lg bg-red-600 text-base font-bold text-white transition-colors hover:bg-red-700 disabled:opacity-60">
+                            <button type="submit" disabled={status === "sending"} className="btn btn-red mt-8 w-full">
                                 {status === "sending" ? "Sending..." : "Book a Demo"}
                             </button>
                         </form>

@@ -61,7 +61,7 @@ function OurProducts() {
                                     <p className="mt-6 text-sm leading-relaxed text-slate-600">{p.tags.join(", ")}</p>
                                     <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
                                         <p className="text-2xl font-extrabold tracking-tight text-slate-900">{p.priceLabel}</p>
-                                        <Link to={p.ctaLink} className="rounded-lg bg-red-600 px-7 py-3.5 text-base font-bold text-white transition-colors hover:bg-red-700">{p.cta}</Link>
+                                        <Link to={p.ctaLink} className="btn btn-red">{p.cta}</Link>
                                     </div>
                                 </div>
                             </div>

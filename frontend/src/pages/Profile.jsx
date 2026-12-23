@@ -313,7 +313,7 @@ function Profile() {
                         setSuccess("");
                         setError("");
                       }}
-                      className="rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider px-6 py-2.5 shadow-sm transition cursor-pointer flex items-center gap-2"
+                      className="btn btn-red btn-sm"
                     >
                       <Edit3 size={14} />
                       <span>Edit Profile</span>
@@ -322,7 +322,7 @@ function Profile() {
                     <button
                       type="button"
                       onClick={handleCancel}
-                      className="rounded-full border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs uppercase tracking-wider px-6 py-2.5 transition cursor-pointer flex items-center gap-2"
+                      className="btn btn-line btn-sm"
                     >
                       <X size={14} />
                       <span>Cancel Edit</span>
@@ -331,7 +331,7 @@ function Profile() {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="rounded-full border border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-slate-600 font-bold text-xs uppercase tracking-wider px-5 py-2.5 transition cursor-pointer flex items-center gap-2"
+                    className="btn btn-line btn-sm"
                   >
                     <LogOut size={14} />
                     <span>Logout</span>
@@ -445,14 +445,14 @@ function Profile() {
                       type="button"
                       onClick={handleCancel}
                       disabled={saving}
-                      className="rounded-full border border-slate-200 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                      className="btn btn-line btn-sm"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={saving}
-                      className="rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider px-6 py-2.5 shadow-sm transition cursor-pointer flex items-center gap-2"
+                      className="btn btn-red btn-sm"
                     >
                       <Save size={14} />
                       <span>{saving ? "Saving..." : "Save Changes"}</span>

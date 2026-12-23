@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { DEMO_LINK, useReducedMotion } from "./heroShared";
 
 /* Slide 1 — STEMSAGE Future Maker Framework (5 student outcomes).
@@ -156,14 +155,13 @@ export default function FutureMakerSlide() {
             <div className="mt-9 hidden flex-wrap lg:flex items-center gap-3 sm:gap-4">
                 <Link
                     to={EXPLORE_LINK}
-                    className="group inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-red-600/20 transition-all duration-300 hover:bg-red-700 sm:px-7 sm:py-3.5"
+                    className="btn btn-red"
                 >
                     Explore More
-                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
                 <Link
                     to={DEMO_LINK}
-                    className="inline-flex items-center rounded-full border-2 border-slate-900 bg-white px-6 py-[10px] text-sm font-bold text-slate-900 transition-all duration-300 hover:bg-slate-900 hover:text-white sm:px-7 sm:py-3"
+                    className="btn btn-line"
                 >
                     Book a Demo
                 </Link>
@@ -190,14 +188,13 @@ export default function FutureMakerSlide() {
         <div className="flex flex-wrap lg:hidden items-center gap-3 sm:gap-4">
             <Link
                 to={EXPLORE_LINK}
-                className="group inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-red-600/20 transition-all duration-300 hover:bg-red-700 sm:px-7 sm:py-3.5"
+                className="btn btn-red"
             >
                 Explore More
-                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
             <Link
                 to={DEMO_LINK}
-                className="inline-flex items-center rounded-full border-2 border-slate-900 bg-white px-6 py-[10px] text-sm font-bold text-slate-900 transition-all duration-300 hover:bg-slate-900 hover:text-white sm:px-7 sm:py-3"
+                className="btn btn-line"
             >
                 Book a Demo
             </Link>

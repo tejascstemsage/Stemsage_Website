@@ -193,11 +193,8 @@ export function Checkout() {
                     <div>
                         <Link
                             to="/store"
-                            className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-bold text-white shadow shadow-red-600/20 transition-all duration-300 hover:bg-red-700 hover:scale-105 hover:shadow-md hover:shadow-red-600/30"
+                            className="btn btn-red"
                         >
-                            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 3h2l.4 2 7.66 2A2 2 0 0118.16 9l-3.91-.68A2 2 0 0015.06 4l-.4-2 7.66-2A2 2 0 008.26 2l-3.91.68A2 2 0 003 3z" />
-                            </svg>
                             Go to Store
                         </Link>
                     </div>
@@ -222,11 +219,8 @@ export function Checkout() {
                             <p className="text-xl font-bold text-red-600 mb-2">Order Number: {orderNumber}</p>
                             <Link
                                 to="/store"
-                                className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-bold text-white shadow shadow-red-600/20 transition-all duration-300 hover:bg-red-700 hover:scale-105 hover:shadow-md hover:shadow-red-600/30"
+                                className="btn btn-red"
                             >
-                                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 3h2l.4 2 7.66 2A2 2 0 0118.16 9l-3.91-.68A2 2 0 0015.06 4l-.4-2 7.66-2A2 2 0 008.26 2l-3.91.68A2 2 0 003 3z" />
-                                </svg>
                                 Back to Store
                             </Link>
                         </div>
@@ -434,18 +428,12 @@ export function Checkout() {
                                 <button
                                     type="submit"
                                     disabled={submitting}
-                                    className="w-full flex items-center justify-center rounded-lg bg-red-600 px-6 py-3 text-sm font-bold text-white shadow shadow-red-600/20 transition-all duration-300 hover:bg-red-700 hover:scale-105 hover:shadow-md hover:shadow-red-600/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="btn btn-red w-full"
                                 >
                                     {submitting ? (
                                         <span>Placing order...</span>
                                     ) : (
-                                        <span className="flex items-center gap-2">
-                                            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 19l9 2-9-2-9 2 9-2z" />
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M14.75 9v-.75m4.25 4.25v-.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                            </svg>
-                                            Place Order
-                                        </span>
+                                        <span>Place Order</span>
                                     )}
                                 </button>
                             </form>

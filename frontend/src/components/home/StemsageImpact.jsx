@@ -35,7 +35,7 @@ function StemsageImpact() {
                         </li>
                     ))}
                     <li className="col-span-2 sm:col-span-4 lg:col-span-1 lg:pt-3">
-                        <Link to="/#book-demo" className="inline-block rounded-lg bg-red-600 px-6 py-4 text-base sm:px-8 font-bold text-white transition-colors hover:bg-red-700">Bring STEMSAGE to Your School</Link>
+                        <Link to="/#book-demo" className="btn btn-red">Bring STEMSAGE to Your School</Link>
                     </li>
                 </ul>
             </div>

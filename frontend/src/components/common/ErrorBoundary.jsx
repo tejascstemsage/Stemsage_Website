@@ -38,7 +38,7 @@ class ErrorBoundary extends Component {
                                     this.setState({ hasError: false, error: null });
                                     window.location.reload();
                                 }}
-                                className="inline-flex items-center gap-2 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-sm px-8 py-3 shadow-md transition-all duration-300 cursor-pointer"
+                                className="btn btn-red"
                             >
                                 Reload page
                             </button>

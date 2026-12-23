@@ -119,7 +119,7 @@ export default function GoogleAuthButton({ buttonText = "Log in with Google", on
         type="button"
         onClick={handleClick}
         disabled={loading}
-        className="relative w-full h-11 border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 transition-colors flex items-center justify-center px-4 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed overflow-hidden"
+        className="relative w-full h-11 rounded-lg border-2 border-navy-900 bg-white hover:bg-slate-50 active:bg-slate-100 transition-colors flex items-center justify-center px-4 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed overflow-hidden"
       >
         {/* Invisible Google GIS Button Overlay */}
         {!loading && (
@@ -153,7 +153,7 @@ export default function GoogleAuthButton({ buttonText = "Log in with Google", on
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
               ></path>
             </svg>
-            <span className="text-sm font-normal text-slate-800">
+            <span className="text-[15px] font-bold text-navy-900">
               Authenticating...
             </span>
           </div>
@@ -179,7 +179,7 @@ export default function GoogleAuthButton({ buttonText = "Log in with Google", on
                 />
               </svg>
             </div>
-            <span className="text-sm font-normal text-slate-800">
+            <span className="text-[15px] font-bold text-navy-900">
               {buttonText}
             </span>
           </>

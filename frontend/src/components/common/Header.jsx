@@ -123,14 +123,14 @@ function ComingSoonModal({ title, onClose }) {
               onClose();
             }}
             type="button"
-            className="w-full py-3 px-4 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition shadow-md cursor-pointer"
+            className="btn btn-red btn-sm w-full"
           >
             Notify Me Upon Release
           </button>
           <button
             onClick={onClose}
             type="button"
-            className="w-full py-2.5 px-4 rounded-full border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs uppercase tracking-wider transition cursor-pointer"
+            className="btn btn-line btn-sm w-full"
           >
             Close
           </button>
@@ -402,7 +402,7 @@ function RightCartDrawer({ isOpen, onClose, cartItems = [], onRemove, onQtyChang
               <Link
                 to="/store"
                 onClick={onClose}
-                className="inline-flex items-center justify-center rounded-full bg-slate-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-red-600 shadow-sm"
+                className="btn btn-red btn-sm"
               >
                 Browse Our Store
               </Link>
@@ -855,7 +855,7 @@ function Header() {
               <Link
                 to={isAuthenticated ? "/profile" : "/login"}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-md bg-slate-900 text-[15px] font-semibold text-white transition hover:bg-slate-800"
+                className="btn btn-red btn-sm w-full"
               >
                 <CircleUser className="w-5 h-5 stroke-[1.5]" />
                 <span>{isAuthenticated ? "My Profile" : "Sign In"}</span>

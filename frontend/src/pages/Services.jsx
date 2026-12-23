@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import Footer from "../components/common/Footer";
 import { SERVICES } from "../data/services";
 
@@ -49,9 +48,8 @@ function Services() {
                                 <div className="flex flex-1 flex-col p-6">
                                     <h2 className="text-xl font-extrabold tracking-tight text-slate-900">{sv.title}</h2>
                                     <p className="mt-3 flex-1 text-[15px] leading-relaxed text-slate-600">{sv.description}</p>
-                                    <Link to={sv.link} className="group/btn mt-6 inline-flex w-max items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-white transition-colors duration-300 hover:bg-red-700">
+                                    <Link to={sv.link} className="btn btn-red btn-sm mt-6 w-max">
                                         {sv.cta}
-                                        <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
                                     </Link>
                                 </div>
                             </article>

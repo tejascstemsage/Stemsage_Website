@@ -80,7 +80,7 @@ function Courses() {
                   <div className="mt-5">
                     <Link
                       to="/courses"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-sm py-2.5 px-4 transition-all duration-300 shadow hover:shadow-md hover:scale-[1.02]"
+                      className="btn btn-red btn-sm"
                     >
                       View Details
                     </Link>

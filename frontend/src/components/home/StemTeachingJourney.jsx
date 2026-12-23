@@ -48,7 +48,7 @@ function StemTeachingJourney() {
 
                 <div className="mt-9">
                     <Link to="/#book-demo" state={{ topic: "Teacher Capacity Building" }}
-                        className="inline-block rounded-lg bg-red-600 px-8 py-4 text-base font-bold text-white transition-colors hover:bg-red-700">
+                        className="btn btn-red">
                         Plan a Teacher Training
                     </Link>
                 </div>

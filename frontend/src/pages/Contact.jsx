@@ -157,7 +157,7 @@ function ContactForm() {
         </p>
         <button
           onClick={() => { setForm(INITIAL_FORM); setErrors(ERRORS_INIT); setSubmitted(false); setApiError(""); }}
-          style={{ padding: "11px 28px", background: "#0f172a", color: "white", border: "none", borderRadius: "9999px", fontWeight: 700, fontSize: "12px", letterSpacing: "0.1em", textTransform: "uppercase", cursor: "pointer" }}
+          className="btn btn-line"
         >
           Send Another
         </button>
@@ -234,28 +234,9 @@ function ContactForm() {
       <button
         type="submit"
         disabled={loading}
-        style={{
-          padding: "13px",
-          background: loading ? "#94a3b8" : "#C8250E",
-          color: "white",
-          border: "none",
-          borderRadius: "9999px",
-          fontWeight: 700,
-          fontSize: "13px",
-          letterSpacing: "0.1em",
-          textTransform: "uppercase",
-          cursor: loading ? "not-allowed" : "pointer",
-          transition: "background 0.15s",
-          opacity: loading ? 0.8 : 1,
-        }}
-        onMouseEnter={(e) => {
-          if (!loading) e.target.style.background = "#A51E0B";
-        }}
-        onMouseLeave={(e) => {
-          if (!loading) e.target.style.background = "#C8250E";
-        }}
+        className="btn btn-red w-full"
       >
-        {loading ? "SENDING..." : "Send Message →"}
+        {loading ? "Sending..." : "Send Message"}
       </button>
     </form>
   );
@@ -341,11 +322,9 @@ function Contact() {
               href="https://mail.google.com/mail/?view=cm&fs=1&to=support@stemsage.cc&su=Enquiry%20from%20Website"
               target="_blank"
               rel="noopener noreferrer"
-              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", padding: "13px 24px", background: "#0f172a", color: "white", borderRadius: "9999px", fontWeight: 700, fontSize: "12px", letterSpacing: "0.1em", textTransform: "uppercase", textDecoration: "none", transition: "background 0.15s" }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = "#C8250E")}
-              onMouseLeave={(e) => (e.currentTarget.style.background = "#0f172a")}
+              className="btn btn-line"
             >
-              ✉️ &nbsp;Email Us Directly
+              Email Us Directly
             </a>
           </div>
 

@@ -373,14 +373,14 @@ function Forum() {
                   type="button"
                   onClick={() => setIsComposerOpen(false)}
                   disabled={isSubmitting}
-                  className="rounded-xl border border-slate-200 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-600 transition hover:bg-slate-50 cursor-pointer"
+                  className="btn btn-line btn-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="rounded-xl bg-red-600 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-red-700 shadow-md cursor-pointer flex items-center gap-2"
+                  className="btn btn-red btn-sm"
                 >
                   {isSubmitting ? "Publishing..." : "Publish post"}
                 </button>

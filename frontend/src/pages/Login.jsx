@@ -76,9 +76,9 @@ export default function Login() {
           <button
             type="button"
             onClick={handleClick}
-            className="w-full h-11 border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 transition-colors flex items-center justify-center px-4 cursor-pointer"
+            className="btn btn-line btn-sm w-full"
           >
-            <span className="text-sm font-normal text-slate-800">
+            <span className="text-[15px] font-bold">
               Log in with Email
             </span>
           </button>
