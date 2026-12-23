@@ -10,6 +10,7 @@ import StemsageImpact from "../components/home/StemsageImpact";
 import BookDemoWorkshop from "../components/home/BookDemoWorkshop";
 import StemTeachingJourney from "../components/home/StemTeachingJourney";
 import Associations from "../components/home/Associations";
+import SessionMoments from "../components/home/SessionMoments";
 import NewsHighlights from "../components/home/NewsHighlights";
 
 
@@ -53,6 +54,9 @@ function Home() {
                 SECTION 7 — ASSOCIATIONS
             ========================================================== */}
             <Associations />
+
+            {/* MOMENTS — real session photos */}
+            <SessionMoments />
 
             {/* TESTIMONIALS — hidden until we have real quotes about STEMSAGE, given with
                 permission. To bring it back: import TestimonialsSection from
