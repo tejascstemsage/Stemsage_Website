@@ -6,6 +6,7 @@ import INTERIORS from "../../data/campusInteriors.json";
    anywhere. Two levels share one coordinate system. Outside is the town
    (world-back / campus / world-front); zoom in and it dissolves into the inside
    level, one connected floor where every service has a room.
+   Phones and tablets get the town as a plain picture: no zoom, no indoor level.
    The camera lives in refs and is applied per frame, outside React. */
 const VIEW = { x: 80, y: 85, w: 1080, h: 685 };
 const WORLD = { x: -460, y: -200, w: 2160, h: 1260 };
@@ -16,6 +17,7 @@ const K = INTERIORS.k;
 const ZONES = INTERIORS.zones;
 const INSIDE_AT = 2.55; // px per campus unit where the view goes indoors
 const INSIDE_FULL = 3.0;
+const SIMPLE = "(max-width: 999px), (pointer: coarse)";
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ramp = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
 
@@ -101,7 +103,13 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
     const [moved, setMoved] = useState(false); // the visitor has started exploring
     const [zoomed, setZoomed] = useState(false);
     const [visible, setVisible] = useState(true);
-    const [touch] = useState(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches);
+    const [simple, setSimple] = useState(() => window.matchMedia(SIMPLE).matches);
+    useEffect(() => {
+        const q = window.matchMedia(SIMPLE);
+        const f = () => setSimple(q.matches);
+        q.addEventListener("change", f);
+        return () => q.removeEventListener("change", f);
+    }, []);
 
     /* every floating name, with the campus point it belongs to */
     const names = useMemo(() => {
@@ -162,7 +170,6 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
             node.style.transform = `translate(${x + a * s}px, ${y + b * s}px) translate(-50%, -50%)`;
             node.style.opacity = 1 - ramp(inside, 0, 0.5);
             node.style.visibility = inside > 0.5 ? "hidden" : "visible";
-            node.dataset.open = s / min > 1.22 ? "1" : "0";
         });
         const roomIn = inside * ramp(s, 2.6, 3);
         names.forEach((n) => {
@@ -183,7 +190,6 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
             e.mapBox.style.width = `${(w / s) * mw}px`;
             e.mapBox.style.height = `${(h / s) * mw}px`;
         }
-        frame.current.style.touchAction = s / min > 1.06 ? "none" : "pan-y";
     };
     useEffect(() => {
         const collect = (attr) => Object.fromEntries([...frame.current.querySelectorAll(`[data-${attr}]`)].map((n) => [n.dataset[attr], n]));
@@ -237,6 +243,7 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
         setMoved(true);
     }, [go]);
     const flyToStage = (id) => {
+        if (simple) { document.getElementById(`stage-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
         const b = zoneBox(id);
         const { w, h, max } = view.current;
         flyTo(b.x + b.w / 2, b.y + b.h / 2, clamp(Math.min((w * 0.86) / b.w, (h * 0.66) / b.h), INSIDE_FULL + 0.25, max));
@@ -253,7 +260,7 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
             const wide = w >= 1000;
             const s = Math.max(wide ? Math.min(1.06, w / 1180, (h - 235) / 640) : Math.min(0.76, Math.max(w / 860, 0.45)), w / WORLD.w);
             const atHome = Math.abs(goal.current.s - view.current.min) < 0.001;
-            view.current = { w, h, min: s, max: wide ? 13 : 7, home: { s, x: w / 2 - CORE[0] * s, y: (wide ? 245 + (h - 245) / 2 : h * 0.6) - CORE[1] * s } };
+            view.current = { w, h, min: s, max: wide ? 13 : 7, home: { s, x: w / 2 - CORE[0] * s, y: 245 + (h - 245) / 2 - CORE[1] * s } };
             goal.current = atHome || !view.current.ready ? limit(view.current.home) : limit(goal.current);
             view.current.ready = true;
             cam.current = { ...goal.current };
@@ -263,6 +270,7 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
         return () => { ro.disconnect(); cancelAnimationFrame(raf.current); raf.current = 0; clearTimeout(settle.current); };
     }, []);
     useEffect(() => { drawRef.current(); }, [indoors]);
+    useEffect(() => { if (simple && view.current.ready) go(view.current.home, 1, true); }, [simple, go]);
     useEffect(() => {
         const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
         io.observe(frame.current);
@@ -274,6 +282,7 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
        opening view always continues down the page, and a drag that reaches the
        edge of the campus on a phone goes on to scroll the page. */
     useEffect(() => {
+        if (simple) return undefined;
         const node = frame.current;
         const pts = new Map();
         let aimed = false; let lastXY = null; let lastPass = 0; let lastZoom = 0;
@@ -348,14 +357,15 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
             ["pointerleave", onLeave], ["touchstart", onTouch, { passive: false }], ["touchmove", onTouch, { passive: false }], ["click", swallow, true]];
         on.forEach(([t, f, o]) => node.addEventListener(t, f, o));
         return () => on.forEach(([t, f, o]) => node.removeEventListener(t, f, o));
-    }, [go, zoomAt]);
+    }, [go, zoomAt, simple]);
 
     const onDouble = (e) => {
-        if (e.target.closest("[data-ui]")) return;
+        if (simple || e.target.closest("[data-ui]")) return;
         const r = frame.current.getBoundingClientRect();
         zoomAt(2, e.clientX - r.left, e.clientY - r.top, 0.12);
     };
     const onKey = (e) => {
+        if (simple) return;
         const step = 110; const g = goal.current;
         const pan = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
         if (pan && zoomed) { e.preventDefault(); go({ s: g.s, x: g.x + pan[0], y: g.y + pan[1] }); }
@@ -370,10 +380,10 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
     };
 
     return (
-        <section className={`relative overflow-hidden bg-[#C9DDB8] ${visible ? "" : "eco-paused"}`}>
-            <div ref={frame} role="group" tabIndex={0} aria-label="Campus map. Use plus and minus to zoom, arrow keys to move, Escape for the full view."
-                onDoubleClick={onDouble} onKeyDown={onKey} onPointerEnter={() => setIndoors(true)}
-                className="relative h-[clamp(620px,calc(100svh-64px),780px)] cursor-grab select-none overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900 lg:h-[clamp(680px,calc(100svh-64px),1060px)]">
+        <div className={`relative overflow-clip bg-[#C9DDB8] ${visible ? "" : "eco-paused"}`}>
+            <div ref={frame} role="group" tabIndex={simple ? -1 : 0} aria-label={simple ? "Illustrated STEMSAGE campus" : "Campus map. Use plus and minus to zoom, arrow keys to move, Escape for the full view."}
+                onDoubleClick={onDouble} onKeyDown={onKey} onPointerEnter={() => !simple && setIndoors(true)}
+                className={`relative h-[600px] select-none sm:h-[760px] ${simple ? "" : "cursor-grab"} overflow-clip outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-900 lg:h-[clamp(680px,calc(100svh-64px),1060px)]`}>
 
                 {/* outside */}
                 <div data-part="out" className="eco-scene eco-layer absolute left-0 top-0 origin-top-left">
@@ -421,9 +431,8 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
                 {stages.map((s, i) => (
                     <button key={s.id} type="button" data-label={`pin-${s.id}`} data-pin={s.id} aria-label={`Go to ${s.title}`} onClick={() => flyToStage(s.id)}
                         className="eco-pin absolute left-0 top-0 flex items-center rounded-full bg-red-600 text-white shadow-lg ring-2 ring-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900">
-                        <span className="eco-ping absolute inset-0 rounded-full bg-red-600" aria-hidden="true" />
-                        <span className="relative flex h-8 w-8 items-center justify-center text-sm font-extrabold sm:h-9 sm:w-9">{i + 1}</span>
-                        <span className="eco-pin-name relative overflow-hidden whitespace-nowrap text-sm font-extrabold">{s.title}</span>
+                        <span className="relative flex h-6 w-6 items-center justify-center text-[11px] font-extrabold sm:h-9 sm:w-9 sm:text-sm">{i + 1}</span>
+                        <span className="relative whitespace-nowrap pr-2.5 text-[11px] font-extrabold sm:pr-4 sm:text-sm">{s.title}</span>
                     </button>
                 ))}
 
@@ -432,9 +441,10 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
                     <p className="mx-auto mt-5 max-w-3xl text-base text-slate-700 sm:text-lg">{subtitle}</p>
                 </div>
 
+                {!simple && (<>
                 <p className={`pointer-events-none absolute inset-x-0 bottom-10 text-center transition-opacity duration-500 lg:bottom-12 ${moved ? "opacity-0" : ""}`}>
                     <span className="inline-block rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-lg">
-                        {touch ? "Pinch to zoom in, drag to look around" : "Scroll to zoom in, drag to look around"}
+                        Scroll to zoom in, drag to look around
                     </span>
                 </p>
 
@@ -453,19 +463,9 @@ function CampusExplorer({ stages, hub, title, subtitle }) {
                     <img src="/images/eco/campus.svg" alt="" draggable="false" className="absolute" style={{ maxWidth: "none", left: `${((VIEW.x - WORLD.x) / WORLD.w) * 100}%`, top: `${((VIEW.y - WORLD.y) / WORLD.h) * 100}%`, width: "50%" }} />
                     <div data-part="mapBox" className="absolute left-0 top-0 rounded-sm border-2 border-red-600 bg-white/25" />
                 </div>
+                </>)}
             </div>
-
-            {/* the same content as plain text */}
-            <div className="sr-only">
-                {stages.map((s) => (
-                    <div key={s.id}>
-                        <h3>{s.title}</h3>
-                        <ul>{s.items.map((t) => <li key={t}>{t}</li>)}</ul>
-                        {s.groups?.map((g) => <div key={g.title}><h4>{g.title}</h4><ul>{g.items.map((t) => <li key={t}>{t}</li>)}</ul></div>)}
-                    </div>
-                ))}
-            </div>
-        </section>
+        </div>
     );
 }
 

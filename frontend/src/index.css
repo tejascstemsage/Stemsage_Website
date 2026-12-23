@@ -123,16 +123,11 @@ img {
   background-size: 40px 40px;
 }
 /* Home: interactive campus */
-.eco-ping { animation: eco-ping 2.2s ease-out infinite; }
-@keyframes eco-ping { from { opacity: 0.55; transform: scale(1); } 70%, to { opacity: 0; transform: scale(1.9); } }
 /* map-like campus */
 .eco-moving .eco-layer { will-change: transform; }
 .eco-moving .eco-layer * { animation-play-state: paused; }
 .eco-pin { transition: opacity 0.2s; }
-.eco-pin-name { max-width: 0; transition: max-width 0.35s, padding 0.35s; }
-.eco-pin:hover .eco-pin-name, .eco-pin:focus-visible .eco-pin-name, .eco-pin[data-open="1"] .eco-pin-name { max-width: 220px; padding-right: 1rem; }
 .eco-pin:hover, .eco-pin:focus-visible { z-index: 5; }
-.eco-pin[data-open="1"] .eco-ping { display: none; }
 .eco-spin { animation: eco-spin 9s linear infinite; }
 .eco-spin2 { animation: eco-spin 7s linear infinite reverse; }
 .eco-print { animation: eco-print 3.2s ease-in-out infinite alternate; }
@@ -155,6 +150,5 @@ img {
 @media (prefers-reduced-motion: reduce) {
   .eco-go-u, .eco-go-v, .eco-go-boat { display: none; }
   .eco-cloud-a, .eco-cloud-b { animation: none; }
-  .eco-ping, .eco-spin, .eco-spin2, .eco-print { animation: none; }
-  .eco-ping { display: none; }
+  .eco-spin, .eco-spin2, .eco-print { animation: none; }
 }
