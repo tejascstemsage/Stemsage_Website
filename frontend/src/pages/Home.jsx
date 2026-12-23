@@ -9,7 +9,7 @@ import OurProducts from "../components/home/OurProducts";
 import StemsageImpact from "../components/home/StemsageImpact";
 import BookDemoWorkshop from "../components/home/BookDemoWorkshop";
 import StemTeachingJourney from "../components/home/StemTeachingJourney";
-import AssociationSocials from "../components/home/AssociationSocials";
+import Associations from "../components/home/Associations";
 import TestimonialsSection from "../components/home/TestimonialsSection";
 import NewsHighlights from "../components/home/NewsHighlights";
 
@@ -51,9 +51,9 @@ function Home() {
             <NewsHighlights />
 
             {/* =========================================================
-                SECTION 7 — ASSOCIATION / SOCIALS
+                SECTION 7 — ASSOCIATIONS
             ========================================================== */}
-            <AssociationSocials />
+            <Associations />
 
             {/* =========================================================
                 SECTION 7 — TESTIMONIAL
