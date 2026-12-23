@@ -10,7 +10,7 @@ function Store() {
         <main className="overflow-x-hidden bg-white">
             <PageTop before="Our" red="Products" text="Kits a student can use at home, complete labs for schools, and programs that run through the year." />
             <section className="band-y bg-white">
-                <div className="band-x grid gap-x-8 gap-y-14 lg:grid-cols-2">
+                <div className="band-x grid gap-6 lg:gap-8 lg:grid-cols-2">
                     {[...items, ...extra].map((p) => <ProductCard key={p.slug} product={p} />)}
                 </div>
             </section>
