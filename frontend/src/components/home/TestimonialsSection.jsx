@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import SectionTitle from "../common/SectionTitle";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { ChevronLeft, ChevronRight, Play, Quote } from "lucide-react";
@@ -53,27 +54,9 @@ const fallbackTestimonials = [
         avatar: "/images/hero-3.png",
     },
     {
-        id: "t-5",
-        type: "text",
-        quote:
-            "STEMbotix seamlessly integrates robotics with STEAM, revolutionising education. Their innovative curriculum cultivates problem-solving and creativity, exploring intersections of disciplines.",
-        name: "Mr. Davoud Jafari",
-        role: "Founder, ROBOTICS IRAN",
-        avatar: "/images/hero-2.png",
-    },
-    {
         id: "t-6",
         type: "video",
         videoSrc: null,
-        name: "Shreshtha Singh",
-        role: "Student, DAPS Swaminirajan Vidyamandir",
-        avatar: "/images/hero-3.png",
-    },
-    {
-        id: "t-7",
-        type: "text",
-        quote:
-            "STEMbotix excels in quality educational materials & effective teaching methods simplifying complex STEM concepts. Strong commitment to advancing STEM education, nurturing problem-solving & creativity. Enthusiastically recommend for rewarding STEM journey.",
         name: "Shreshtha Singh",
         role: "Student, DAPS Swaminirajan Vidyamandir",
         avatar: "/images/hero-3.png",
@@ -97,6 +80,9 @@ const fallbackTestimonials = [
         avatar: "/images/hero-3.png",
     },
 ];
+
+/* Never show a quote written about another company. */
+const isOurs = (t) => !/stembotix/i.test(t.quote ?? "");
 
 /* Map API testimonial to component shape */
 function mapApiTestimonial(apiTestimonial, index) {
@@ -262,7 +248,7 @@ function TestimonialsSection() {
                 const apiTestimonials = await getTestimonials();
                 if (!cancelled) {
                     if (apiTestimonials && apiTestimonials.length > 0) {
-                        const mapped = apiTestimonials.map(mapApiTestimonial);
+                        const mapped = apiTestimonials.filter(isOurs).map(mapApiTestimonial);
                         setTestimonials(mapped);
                     } else {
                         // API succeeded but returned empty - hide section (empty state)
@@ -332,31 +318,8 @@ function TestimonialsSection() {
         >
             <div className="mx-auto max-w-7xl px-5 sm:px-8">
 
-                {/* ── Header row ── */}
-                <div className="relative mb-12">
-                    <SectionTitle before="Our" red="Testimonials" text="What our clients say about us and the partners we work with." />
-
-                    {/* Navigation arrows — top-right */}
-                    <div className="mt-7 flex items-center justify-center gap-3 lg:absolute lg:bottom-0 lg:right-0 lg:mt-0">
-                        <button
-                            type="button"
-                            id="testimonials-prev-btn"
-                            onClick={() => slide("left")}
-                            aria-label="Previous testimonials"
-                            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1c2d5a] text-white shadow-md hover:bg-[#15234a] transition-all duration-200 hover:scale-105 active:scale-95"
-                        >
-                            <ChevronLeft className="h-5 w-5" />
-                        </button>
-                        <button
-                            type="button"
-                            id="testimonials-next-btn"
-                            onClick={() => slide("right")}
-                            aria-label="Next testimonials"
-                            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1c2d5a] text-white shadow-md hover:bg-[#15234a] transition-all duration-200 hover:scale-105 active:scale-95"
-                        >
-                            <ChevronRight className="h-5 w-5" />
-                        </button>
-                    </div>
+                <div className="mb-10 sm:mb-14">
+                    <SectionTitle before="What People" red="Say" text="Students, educators and leaders on hands-on STEM learning." />
                 </div>
 
                 {/* ── Cards row ── */}
@@ -404,8 +367,10 @@ function TestimonialsSection() {
                     )}
                 </div>
 
-                {/* ── Pagination dots ── */}
-                <div className="mt-8 flex items-center justify-center gap-2">
+                {/* ── Button, dots, arrows ── */}
+                <div className="mt-9 flex flex-wrap items-center justify-between gap-x-6 gap-y-7">
+                    <Link to="/#book-demo" className="rounded-lg bg-red-600 px-8 py-4 text-base font-bold text-white transition-colors hover:bg-red-700">Book a Demo</Link>
+                    <div className="order-first flex w-full items-center justify-center gap-2 md:order-none md:w-auto">
                     {Array.from({ length: dotCount }).map((_, idx) => (
                         <button
                             key={idx}
@@ -429,6 +394,11 @@ function TestimonialsSection() {
                             ].join(" ")}
                         />
                     ))}
+                    </div>
+                    <div className="flex gap-3">
+                        <button type="button" id="testimonials-prev-btn" onClick={() => slide("left")} aria-label="Previous testimonials" className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-900/20 text-slate-900 transition-colors hover:border-red-600 hover:bg-red-600 hover:text-white"><ChevronLeft className="h-5 w-5" /></button>
+                        <button type="button" id="testimonials-next-btn" onClick={() => slide("right")} aria-label="Next testimonials" className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-900/20 text-slate-900 transition-colors hover:border-red-600 hover:bg-red-600 hover:text-white"><ChevronRight className="h-5 w-5" /></button>
+                    </div>
                 </div>
             </div>
         </section>
