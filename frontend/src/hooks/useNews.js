@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FALLBACK_NEWS } from "../data/news";
+import { SAMPLE_TITLES, STORIES } from "../data/news";
 import { getNews } from "../services/newsService";
 
 /* Old entries point at /courses or at /workshops, which never held the story.
@@ -15,14 +15,16 @@ const toItem = (n, i) => ({
     link: n.link && !PLACEHOLDER_LINKS.includes(n.link) ? n.link : null,
 });
 
+/* The stories in data/news.js show at once. Anything new added in the database
+   goes in front of them when it arrives. */
 export function useNews(limit) {
-    const [state, setState] = useState({ items: [], loading: true });
+    const [added, setAdded] = useState([]);
     useEffect(() => {
         let live = true;
-        getNews(limit)
-            .catch(() => FALLBACK_NEWS)
-            .then((rows) => { if (live) setState({ items: rows.slice(0, limit).map(toItem), loading: false }); });
+        getNews()
+            .then((rows) => { if (live) setAdded(rows.filter((n) => n.title && !SAMPLE_TITLES.includes(n.title.trim())).map(toItem)); })
+            .catch(() => {});
         return () => { live = false; };
-    }, [limit]);
-    return state;
+    }, []);
+    return [...added, ...STORIES].slice(0, limit);
 }
