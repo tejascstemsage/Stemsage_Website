@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
+import { FaFacebookF, FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import { EMAIL, OFFICES, PHONE, SOCIALS } from "../../data/company";
 
 const COLUMNS = [
     { title: "Explore", links: [["Services", "/services"], ["Products", "/store"], ["Courses", "/courses"], ["Book a Demo", "/#book-demo"]] },
     { title: "Company", links: [["About", "/about"], ["News & Highlights", "/news"], ["Gallery", "/gallery"], ["Blog", "/forum"], ["Contact", "/contact"]] },
 ];
+const ICONS = { Instagram: FaInstagram, YouTube: FaYoutube, WhatsApp: FaWhatsapp, Facebook: FaFacebookF, LinkedIn: FaLinkedinIn };
 const HEAD = "text-base font-bold text-white!";
 const LINK = "underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:text-white focus-visible:underline";
 
@@ -23,6 +25,19 @@ function Footer() {
                             <a href={PHONE.href} className="block w-max text-3xl font-extrabold tracking-tight text-white underline-offset-8 hover:underline sm:text-4xl">{PHONE.label}</a>
                             <a href={EMAIL.href} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-block text-lg font-semibold ${LINK}`}>{EMAIL.label}</a>
                         </p>
+                        <ul className="mt-7 flex gap-3">
+                            {SOCIALS.map(({ name, href }) => {
+                                const Icon = ICONS[name];
+                                return (
+                                    <li key={name}>
+                                        <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`STEMSAGE on ${name}`}
+                                            className="flex h-12 w-12 items-center justify-center rounded-lg border-2 border-white/35 text-white transition-colors hover:border-red-600 hover:bg-red-600 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white">
+                                            <Icon size={21} aria-hidden="true" />
+                                        </a>
+                                    </li>
+                                );
+                            })}
+                        </ul>
                     </div>
                     <div className="grid grid-cols-2 gap-8">
                         {COLUMNS.map((c) => (
@@ -43,14 +58,7 @@ function Footer() {
                     ))}
                 </ul>
 
-                <div className="mt-10 flex flex-col gap-4 border-t border-white/20 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
-                    <p>© {new Date().getFullYear()} STEMSAGE Techworld LLP</p>
-                    {SOCIALS.length > 0 && (
-                        <ul className="flex flex-wrap gap-x-7 gap-y-2 font-semibold">
-                            {SOCIALS.map((s) => <li key={s.name}><a href={s.href} target="_blank" rel="noopener noreferrer" className={LINK}>{s.name}</a></li>)}
-                        </ul>
-                    )}
-                </div>
+                <p className="mt-10 border-t border-white/20 pt-6 text-sm">© {new Date().getFullYear()} STEMSAGE Techworld LLP</p>
             </div>
         </footer>
     );

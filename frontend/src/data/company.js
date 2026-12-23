@@ -9,6 +9,9 @@ export const OFFICES = [
     { city: "Pune", address: "Survey No. 129/3/5/5, Munjoba Nagar, Kalakhadak, Wakad, Pune" },
     { city: "Nashik", address: "Sector A, Anandvali, Nashik 422013" },
 ];
-/* Add the real page addresses here and they appear in the footer,
-   e.g. { name: "Instagram", href: "https://www.instagram.com/<your page>" } */
-export const SOCIALS = [];
+/* Shown as icons in the footer. Only add a page that is really ours.
+   Names the footer has an icon for: Instagram, YouTube, WhatsApp, Facebook, LinkedIn. */
+export const SOCIALS = [
+    { name: "Instagram", href: "https://www.instagram.com/stemsage/" },
+    { name: "YouTube", href: "https://www.youtube.com/@STEMSAGE_LLP" },
+];
