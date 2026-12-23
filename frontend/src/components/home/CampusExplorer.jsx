@@ -1,0 +1,180 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+
+/* Interactive campus. Hover a building to see its name, click it to fly in and
+   reveal its services. campus.svg marks its parts with data-stage / data-group. */
+const VIEW = { x: 80, y: 85, w: 1080, h: 685 };
+const PINS = { early: [425, 238], school: [830, 346], higher: [905, 262], teachers: [400, 376] };
+const FOCUS = {
+    early: { x: 405, y: 345, z: 1.8 },
+    school: { x: 765, y: 520, z: 1.75 },
+    higher: { x: 850, y: 320, z: 1.75 },
+    teachers: { x: 420, y: 490, z: 2.15 },
+    STEM: { x: 745, y: 500, z: 2.5 },
+    Engineering: { x: 850, y: 470, z: 2.4 },
+};
+const WING_PINS = { STEM: [728, 448], Engineering: [905, 385] };
+const PANEL = 400;
+const at = ([x, y]) => ({ left: `${((x - VIEW.x) / VIEW.w) * 100}%`, top: `${((y - VIEW.y) / VIEW.h) * 100}%` });
+
+function ServiceList({ items }) {
+    return (
+        <ul className="border-t border-slate-200">
+            {items.map((t, i) => (
+                <li key={t} className="eco-reveal border-b border-slate-200 py-2 text-[15px] font-semibold leading-snug text-slate-800" style={{ animationDelay: `${0.15 + i * 0.06}s` }}>{t}</li>
+            ))}
+        </ul>
+    );
+}
+
+function CampusExplorer({ stages, hub }) {
+    const frame = useRef(null);
+    const pinRefs = useRef({});
+    const titleRef = useRef(null);
+    const [svg, setSvg] = useState("");
+    const [size, setSize] = useState({ w: 0, h: 0 });
+    const [active, setActive] = useState(null);
+    const [group, setGroup] = useState(null);
+    const [hover, setHover] = useState(null);
+
+    useEffect(() => {
+        let live = true;
+        fetch("/images/eco/campus.svg")
+            .then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.status))))
+            .then((t) => live && setSvg(t))
+            .catch(() => {});
+        return () => { live = false; };
+    }, []);
+
+    useLayoutEffect(() => {
+        const el = frame.current;
+        const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, []);
+
+    const index = stages.findIndex((s) => s.id === active);
+    const stage = stages[index];
+    const wing = stage?.groups?.find((g) => g.title === group);
+
+    const open = (id, g = null) => { setActive(id); setGroup(g); setHover(null); };
+    const close = () => {
+        const last = active;
+        open(null);
+        requestAnimationFrame(() => pinRefs.current[last]?.focus({ preventScroll: true }));
+    };
+    const step = (d) => open(stages[(index + d + stages.length) % stages.length].id);
+
+    useEffect(() => { if (active) titleRef.current?.focus({ preventScroll: true }); }, [active]);
+
+    const onSceneClick = (e) => {
+        const id = e.target.closest?.("[data-stage]")?.dataset.stage;
+        const g = e.target.closest?.("[data-group]")?.dataset.group;
+        if (!id) { if (active) close(); return; }
+        if (id === active) { if (g) setGroup(g); return; }
+        open(id);
+    };
+    const onSceneOver = (e) => {
+        if (e.pointerType !== "mouse") return;
+        const id = e.target.closest?.("[data-stage]")?.dataset.stage ?? null;
+        setHover(id === active ? null : id);
+    };
+
+    // camera
+    const wide = window.innerWidth >= 1000;
+    const base = Math.min(size.w / VIEW.w, size.h / VIEW.h);
+    const f = FOCUS[group ?? active];
+    const z = f ? f.z : 1;
+    const cx = f ? (wide ? (size.w - PANEL) / 2 : size.w / 2) : size.w / 2;
+    const px = f ? f.x - VIEW.x : VIEW.w / 2;
+    const py = f ? f.y - VIEW.y : VIEW.h / 2;
+    const camera = `translate(${cx - px * base * z}px, ${size.h / 2 - py * base * z}px) scale(${z})`;
+
+    return (
+        <div className="mt-10" onKeyDown={(e) => { if (e.key === "Escape" && active) close(); }}>
+            <div className="relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-gradient-to-b from-[#E3EDF8] to-[#F7F9FC]">
+                <div ref={frame} className="relative h-[300px] overflow-hidden sm:h-[480px] lg:h-[680px]">
+                    <div
+                        className="eco-scene eco-camera absolute left-0 top-0 origin-top-left"
+                        data-active={active ?? undefined} data-hover={hover ?? undefined}
+                        style={{ width: VIEW.w * base, height: VIEW.h * base, transform: camera, visibility: size.w ? "visible" : "hidden" }}
+                    >
+                        <div className="absolute inset-0 [&>svg]:h-full [&>svg]:w-full [&>svg]:overflow-visible" aria-hidden="true"
+                            onClick={onSceneClick} onPointerOver={onSceneOver} onPointerLeave={() => setHover(null)}
+                            dangerouslySetInnerHTML={{ __html: svg }} />
+
+                        <div className={`absolute transition-opacity duration-500 ${active ? "pointer-events-none opacity-0" : ""}`} style={at([620, 430])}>
+                            <div className="pointer-events-none -translate-x-1/2 -translate-y-1/2">
+                                <div style={{ transform: `scale(${Math.min(1, base * 1.05)})` }}>{hub}</div>
+                            </div>
+                        </div>
+
+                        {stages.map((s, i) => {
+                            const on = hover === s.id;
+                            return (
+                                <button key={s.id} type="button" ref={(n) => { pinRefs.current[s.id] = n; }}
+                                    aria-label={`Explore ${s.title}`} tabIndex={active ? -1 : 0}
+                                    onClick={() => open(s.id)} onFocus={() => setHover(s.id)} onBlur={() => setHover(null)}
+                                    onPointerEnter={(e) => e.pointerType === "mouse" && setHover(s.id)} onPointerLeave={() => setHover(null)}
+                                    className={`absolute z-10 flex -translate-x-1/2 -translate-y-1/2 items-center rounded-full bg-red-600 text-white shadow-lg ring-2 ring-white transition-opacity duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900 ${on ? "z-20" : ""} ${active ? "pointer-events-none opacity-0" : ""}`}
+                                    style={at(PINS[s.id])}>
+                                    {!on && <span className="eco-ping absolute inset-0 rounded-full bg-red-600" aria-hidden="true" />}
+                                    <span className="relative flex h-7 w-7 items-center justify-center text-xs font-extrabold sm:h-9 sm:w-9 sm:text-sm">{i + 1}</span>
+                                    <span className={`relative overflow-hidden whitespace-nowrap text-sm font-extrabold transition-[max-width,padding] duration-300 ${on ? "max-w-[220px] pr-4" : "max-w-0"}`}>{s.title}</span>
+                                </button>
+                            );
+                        })}
+
+                        {stage?.groups?.map((g) => (
+                            <button key={g.title} type="button" onClick={() => setGroup(g.title)} aria-pressed={group === g.title}
+                                className={`eco-reveal absolute z-10 whitespace-nowrap rounded-full px-4 py-2 text-xs font-extrabold shadow-lg ring-2 ring-white sm:text-sm ${group === g.title ? "bg-red-600 text-white" : "bg-slate-900 text-white hover:bg-red-600"}`}
+                                style={{ ...at(WING_PINS[g.title]), translate: "-50% -50%", scale: String(1 / z), animationDelay: "0.5s" }}>
+                                {g.title}
+                            </button>
+                        ))}
+                    </div>
+
+                    <p className={`pointer-events-none absolute inset-x-0 bottom-3 text-center text-xs lg:inset-x-8 lg:bottom-7 lg:text-left font-semibold text-slate-600 transition-opacity duration-300 sm:text-sm ${active ? "opacity-0" : ""}`}>
+                        Select a building to see what we offer there
+                    </p>
+                </div>
+
+                {stage && (
+                    <aside key={stage.id} aria-label={stage.title}
+                        className="eco-panel flex flex-col border-t border-slate-200 bg-white p-6 min-[1000px]:absolute min-[1000px]:right-5 min-[1000px]:top-5 min-[1000px]:max-h-[640px] min-[1000px]:w-[360px] min-[1000px]:rounded-2xl min-[1000px]:border-0 min-[1000px]:shadow-2xl">
+                        <div className="flex items-start gap-3">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-600 text-sm font-extrabold text-white">{index + 1}</span>
+                            <h3 ref={titleRef} tabIndex={-1} className="flex-1 pt-0.5 text-2xl font-extrabold leading-tight tracking-tight text-slate-900 outline-none">{stage.title}</h3>
+                            <button type="button" onClick={close} aria-label="Back to full campus" className="-mr-2 -mt-1 flex h-10 w-10 items-center justify-center text-slate-500 hover:text-slate-900"><X className="h-5 w-5" /></button>
+                        </div>
+
+                        <div className="mt-5 min-h-0 flex-1 overflow-y-auto">
+                            {stage.groups && (
+                                <div className="mb-4 grid grid-cols-3 border-b border-slate-200" role="group" aria-label="School programmes">
+                                    {[null, ...stage.groups.map((g) => g.title)].map((g) => (
+                                        <button key={g ?? "all"} type="button" onClick={() => setGroup(g)} aria-pressed={group === g}
+                                            className={`-mb-px border-b-2 pb-2.5 pt-1 text-sm font-bold ${group === g ? "border-red-600 text-red-600" : "border-transparent text-slate-500 hover:text-slate-900"}`}>
+                                            {g ?? "All schools"}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                            <ServiceList key={group ?? "all"} items={wing ? wing.items : stage.items} />
+                        </div>
+
+                        <div className="mt-5 flex items-center justify-between gap-3">
+                            <Link to="/contact" className="rounded-lg bg-red-600 px-5 py-3 text-sm font-bold text-white hover:bg-red-700">Enquire now</Link>
+                            <div className="flex">
+                                <button type="button" onClick={() => step(-1)} aria-label="Previous building" className="flex h-11 w-11 items-center justify-center text-slate-700 hover:text-red-600"><ChevronLeft className="h-6 w-6" /></button>
+                                <button type="button" onClick={() => step(1)} aria-label="Next building" className="flex h-11 w-11 items-center justify-center text-slate-700 hover:text-red-600"><ChevronRight className="h-6 w-6" /></button>
+                            </div>
+                        </div>
+                    </aside>
+                )}
+            </div>
+        </div>
+    );
+}
+
+export default CampusExplorer;
