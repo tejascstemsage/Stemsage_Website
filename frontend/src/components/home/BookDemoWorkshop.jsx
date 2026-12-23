@@ -74,7 +74,7 @@ function BookDemoWorkshop() {
     };
 
     return (
-        <section id="book-demo" ref={section} className="scroll-mt-16 overflow-hidden bg-navy-900">
+        <section id="book-demo" ref={section} className="scroll-mt-[71px] overflow-hidden bg-navy-900">
             <div className="band-x grid gap-x-16 lg:grid-cols-2">
                 <div className="flex flex-col pt-14 sm:pt-18 lg:pt-20">
                     <SectionTitle onDark align="left" before="Book a" red="Demo" after="Now"

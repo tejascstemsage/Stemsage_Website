@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import Footer from "../components/common/Footer";
 import SectionTitle from "../components/common/SectionTitle";
 import { EMAIL, OFFICES, PHONE } from "../data/company";
@@ -34,10 +35,11 @@ function Field({ id, label, error, children }) {
     );
 }
 
-function ContactForm() {
+/* course: set when the visitor picked a course in the menu */
+function ContactForm({ course }) {
     const form = useRef(null);
     const done = useRef(null);
-    const [values, setValues] = useState(EMPTY);
+    const [values, setValues] = useState(() => (course ? { ...EMPTY, subject: "Courses & Learning", message: `I would like to know more about this course: ${course}.` } : EMPTY));
     const [errors, setErrors] = useState({});
     const [status, setStatus] = useState("idle"); // idle | sending | sent | failed
     useEffect(() => { if (status === "sent") done.current?.focus(); }, [status]);
@@ -101,6 +103,7 @@ function ContactForm() {
 }
 
 function Contact() {
+    const course = useLocation().state?.course;
     return (
         <main className="overflow-x-hidden bg-white">
             <section className="band-y bg-mist">
@@ -120,7 +123,7 @@ function Contact() {
                             ))}
                         </ul>
                     </div>
-                    <div className="self-start rounded-2xl bg-white p-6 sm:p-10"><ContactForm /></div>
+                    <div className="self-start rounded-2xl bg-white p-6 sm:p-10"><ContactForm key={course ?? "form"} course={course} /></div>
                 </div>
             </section>
 

@@ -6,7 +6,7 @@ function ProductCard({ product }) {
     const src = "image" in product ? product.image : productImage(product.slug);
     const small = "image" in product ? undefined : `${productImage(product.slug, true)} 900w, ${src} 1881w`;
     return (
-        <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <article id={product.slug} className="flex h-full scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
             <div className="aspect-[9/4] bg-[#FDECEB]">
                 {src && <img src={src} srcSet={small} sizes="(min-width: 1024px) 600px, 100vw" alt={product.title} loading="lazy" className="h-full w-full object-cover" />}
             </div>
