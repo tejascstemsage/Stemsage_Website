@@ -1,221 +1,211 @@
-import { useEffect, useRef, useState } from "react";
-import {
-    Atom, BadgeCheck, Blocks, Bookmark, BookOpen, Boxes, Briefcase, Bot, CalendarRange, Cog, Combine,
-    Factory, FlaskConical, GraduationCap, Hammer, Laptop, Lightbulb, MonitorPlay, Package, Presentation,
-    Printer, Puzzle, Rocket, School, Shapes, Sparkles, Tent, Users, Wrench,
-} from "lucide-react";
-
-/* Small icon for each topic (falls back to Sparkles). */
-const ITEM_ICONS = {
-    "Montessori STEM Curriculum": Shapes, "Teacher Capacity Building Programs": Users, "Mont Lab Infra": Puzzle,
-    "Educational Kits": Package, "Workshops": Hammer, "Bootcamps": Tent, "Self Learning Curriculums": MonitorPlay,
-    "Science Lab": FlaskConical, "STEM Lab": Atom, "Composite Skill Labs": Combine, "Innovation Labs": Lightbulb,
-    "Yearlong Curriculums": CalendarRange, "STEM Kits": Boxes, "MY STEM BOX": Package, "STEM Books": BookOpen, "STEM LMS": Laptop,
-    "Maker Space": Wrench, "Space Lab": Rocket, "Robotics & AI Lab": Bot, "3D Printing Lab": Printer,
-    "Yearlong Curriculum": CalendarRange, "Engineering Books": Bookmark, "Engineering LMS": Laptop,
-    "Industrial Trainings": Factory, "Internship & Placement Support in STEM": Briefcase,
-    "Teachers Capacity Building Program": BadgeCheck,
-};
+import { useSearchParams } from "react-router-dom";
 
 /* ============================================================
    END-TO-END TECHNOLOGY AND FUTURE LEARNING ECOSYSTEM
-   A mind map: STEMSAGE hub -> Early Education, Primary & Secondary
-   (STEM + Engineering + common programs), Higher Institutes, Teachers.
-   Edit the lists below; positions are in a 1240 x 700 canvas.
+   Brand colours only (navy + red), no icons.
+   Two desktop layouts for review:  ?eco=a  orbit rings
+                                    ?eco=b  branch cards (default)
+   Mobile always uses the stacked list.
    ============================================================ */
-const BRANCHES = {
-    early: {
-        title: "Early Education",
-        icon: Blocks,
-        color: "#E4472B",
-        items: ["Montessori STEM Curriculum", "Teacher Capacity Building Programs", "Mont Lab Infra"],
-    },
-    school: {
-        title: "Primary & Secondary",
-        icon: School,
-        color: "#0F1B3D",
-        items: ["Educational Kits", "Workshops", "Bootcamps", "Self Learning Curriculums"],
-    },
-    stem: {
-        title: "STEM",
-        icon: FlaskConical,
-        color: "#16A34A",
-        items: ["Science Lab", "STEM Lab", "Composite Skill Labs", "Innovation Labs", "Yearlong Curriculums", "STEM Kits", "MY STEM BOX", "STEM Books", "STEM LMS"],
-    },
-    eng: {
-        title: "Engineering",
-        icon: Cog,
-        color: "#7C3AED",
-        items: ["Maker Space", "Space Lab", "Robotics & AI Lab", "3D Printing Lab", "Yearlong Curriculum", "Engineering Books", "Engineering LMS"],
-    },
-    higher: {
-        title: "Higher Institutes",
-        icon: GraduationCap,
-        color: "#2563EB",
-        items: ["Industrial Trainings", "Internship & Placement Support in STEM"],
-    },
-    teachers: {
-        title: "Teachers",
-        icon: Presentation,
-        color: "#D97706",
-        items: ["Teachers Capacity Building Program"],
-    },
+const EARLY = { title: "Early Education", items: ["Montessori STEM Curriculum", "Teacher Capacity Building Programs", "Mont Lab Infra"] };
+const SCHOOL = {
+    title: "Primary & Secondary",
+    items: ["Educational Kits", "Workshops", "Bootcamps", "Self Learning Curriculums"],
+    groups: [
+        { title: "STEM", items: ["Science Lab", "STEM Lab", "Composite Skill Labs", "Innovation Labs", "Yearlong Curriculums", "STEM Kits", "MY STEM BOX", "STEM Books", "STEM LMS"] },
+        { title: "Engineering", items: ["Maker Space", "Space Lab", "Robotics & AI Lab", "3D Printing Lab", "Yearlong Curriculum", "Engineering Books", "Engineering LMS"] },
+    ],
 };
+const HIGHER = { title: "Higher Institutes", items: ["Industrial Trainings", "Internship & Placement Support in STEM"] };
+const TEACHERS = { title: "Teachers", items: ["Teachers Capacity Building Program"] };
 
-/* ---------- Desktop canvas layout (1240 x 780): STEMSAGE in the centre ---------- */
-const W = 1240;
-const H = 760;
-const HUB = { x: 620, y: 330 };
-/* Pills hug their inner edge: left-side pills end at x, right-side pills start at x. */
-const PILLS = {
-    early: { x: 400, y: 70 },
-    teachers: { x: 400, y: 330 },
-    stem: { x: 400, y: 590 },
-    higher: { x: 840, y: 70, right: true },
-    school: { x: 840, y: 330, right: true },
-    eng: { x: 840, y: 590, right: true },
-};
-const CHIPS = {
-    early: { x: 30, y: 112, w: 370 },
-    teachers: { x: 30, y: 372, w: 370 },
-    stem: { x: 0, y: 632, w: 400 },
-    higher: { x: 840, y: 112, w: 370, right: true },
-    school: { x: 840, y: 372, w: 370, right: true },
-    eng: { x: 840, y: 632, w: 400, right: true },
-};
-const SUBTITLE = { stem: "Primary & Secondary", eng: "Primary & Secondary" };
-const PATHS = [
-    { id: "early", d: "M 545 255 C 500 160, 480 70, 400 70" },
-    { id: "teachers", d: "M 515 330 L 400 330" },
-    { id: "stem", d: "M 545 405 C 500 500, 480 590, 400 590" },
-    { id: "higher", d: "M 695 255 C 740 160, 760 70, 840 70" },
-    { id: "school", d: "M 725 330 L 840 330" },
-    { id: "eng", d: "M 695 405 C 740 500, 760 590, 840 590" },
-];
-const pct = (v, total) => `${(v / total) * 100}%`;
+const Chip = ({ children }) => (
+    <li className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[13px] font-medium text-slate-700">{children}</li>
+);
+const Chips = ({ items, className = "" }) => (
+    <ul className={`flex flex-wrap gap-1.5 ${className}`}>{items.map((t) => <Chip key={t}>{t}</Chip>)}</ul>
+);
+const GroupLabel = ({ children, right = false }) => (
+    <p className={`mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500 ${right ? "justify-end" : ""}`}>
+        <span className="h-1.5 w-1.5 bg-red-600" aria-hidden="true" />
+        {children}
+    </p>
+);
 
-function Pill({ id, active, onHover }) {
-    const b = BRANCHES[id];
-    const Icon = b.icon;
-    const p = PILLS[id];
+function Hub({ size = "lg" }) {
+    const big = size === "lg";
     return (
-        <div
-            className={`absolute -translate-y-1/2 ${p.right ? "" : "-translate-x-full"}`}
-            style={{ left: pct(p.x, W), top: pct(p.y, H) }}
-            onMouseEnter={() => onHover(id)}
-            onMouseLeave={() => onHover(null)}
-        >
-            <div
-                className={`flex items-center gap-2.5 rounded-2xl bg-white py-2 pl-2 pr-4 shadow-lg ring-1 ring-black/5 transition-all duration-300 ${active ? "-translate-y-1 shadow-xl" : ""}`}
-            >
-                <span
-                    className="flex h-10 w-10 items-center justify-center rounded-xl text-white"
-                    style={{ background: `linear-gradient(135deg, ${b.color}, ${b.color}cc)` }}
-                >
-                    <Icon className="h-5 w-5" />
-                </span>
-                <span className="whitespace-nowrap">
-                    {SUBTITLE[id] && (
-                        <span className="block text-[10px] font-bold uppercase leading-none tracking-[0.12em] text-slate-400">{SUBTITLE[id]}</span>
-                    )}
-                    <span className="block text-[15px] font-extrabold tracking-tight text-slate-900">{b.title}</span>
-                </span>
+        <div className={`relative flex aspect-square flex-col items-center justify-center rounded-full bg-white text-center shadow-xl ring-[5px] ring-red-600 ${big ? "w-[170px]" : "w-[150px]"}`}>
+            <img src="/Stemsage_Logo.png" alt="STEMSAGE" className={big ? "h-14 w-14 object-contain" : "h-12 w-12 object-contain"} />
+            <span className="mt-1 text-base font-extrabold tracking-tight text-slate-900">STEMSAGE</span>
+            <span className={`font-bold uppercase text-red-600 ${big ? "text-[9px] tracking-[0.14em]" : "text-[7.5px] tracking-[0.1em]"}`}>Learning Ecosystem</span>
+        </div>
+    );
+}
+
+/* ---------------- B · BRANCH CARDS ---------------- */
+function StageCard({ no, stage }) {
+    return (
+        <article className="relative h-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span className="absolute left-0 top-6 h-8 w-[3px] bg-red-600" aria-hidden="true" />
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-red-600">0{no}</p>
+            <h3 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900">{stage.title}</h3>
+            <Chips items={stage.items} className="mt-4" />
+            {stage.groups && (
+                <div className="mt-6 grid gap-6 border-t border-slate-100 pt-5 sm:grid-cols-2">
+                    {stage.groups.map((g) => (
+                        <div key={g.title}>
+                            <GroupLabel>{g.title}</GroupLabel>
+                            <Chips items={g.items} />
+                        </div>
+                    ))}
+                </div>
+            )}
+        </article>
+    );
+}
+
+function BranchCards() {
+    return (
+        <div className="mx-auto mt-14 hidden max-w-7xl lg:block">
+            <div className="grid grid-cols-[1fr_220px_1.35fr]">
+                <div className="grid grid-rows-2 gap-6">
+                    <StageCard no={1} stage={EARLY} />
+                    <StageCard no={3} stage={HIGHER} />
+                </div>
+                <div className="relative">
+                    <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                        {["M 0 25 C 30 25, 40 50, 50 50", "M 0 75 C 30 75, 40 50, 50 50", "M 100 50 L 50 50", "M 50 50 L 50 100"].map((d) => (
+                            <path key={d} d={d} fill="none" stroke="#0F1B3D" strokeOpacity="0.35" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+                        ))}
+                    </svg>
+                    {[["0%", "25%"], ["0%", "75%"], ["100%", "50%"]].map(([x, y]) => (
+                        <span key={x + y} className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 bg-red-600" style={{ left: x, top: y }} aria-hidden="true" />
+                    ))}
+                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"><Hub size="sm" /></div>
+                </div>
+                <StageCard no={2} stage={SCHOOL} />
+            </div>
+            <div className="grid grid-cols-[1fr_220px_1.35fr]"><span /><span className="mx-auto h-8 w-px bg-slate-900/35" /><span /></div>
+            <div className="flex items-center justify-between gap-6 rounded-2xl bg-slate-900 px-8 py-5">
+                <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-red-400">04 · Across every stage</p>
+                    <h3 className="mt-1 text-xl font-extrabold tracking-tight" style={{ color: "#fff" }}>{TEACHERS.title}</h3>
+                </div>
+                <p className="rounded-full border border-white/20 px-4 py-1.5 text-sm font-medium text-white/90">{TEACHERS.items[0]}</p>
             </div>
         </div>
     );
 }
 
-function Chips({ id, active, onHover }) {
-    const b = BRANCHES[id];
-    const c = CHIPS[id];
+/* ---------------- A · ORBIT RINGS ---------------- */
+const W = 1240, H = 720, CX = 600, CY = 360, R1 = 128, R2 = 218;
+const pct = (v, t) => `${(v / t) * 100}%`;
+const rad = (d) => (d * Math.PI) / 180;
+const onRing = (deg) => ({ x: CX + R2 * Math.cos(rad(deg)), y: CY + R2 * Math.sin(rad(deg)) });
+const N_EARLY = onRing(-140), N_HIGHER = onRing(140), N_SCHOOL = onRing(0);
+
+function RingPill({ p, no, label }) {
     return (
-        <ul
-            className={`absolute flex flex-wrap gap-1.5 ${c.right ? "justify-end" : ""}`}
-            style={{ left: pct(c.x, W), top: pct(c.y, H), width: pct(c.w, W) }}
-            onMouseEnter={() => onHover(id)}
-            onMouseLeave={() => onHover(null)}
-        >
-            {b.items.map((item) => {
-                const I = ITEM_ICONS[item] || Sparkles;
-                return (
-                    <li
-                        key={item}
-                        className="flex items-center gap-1.5 rounded-full border bg-white py-1 pl-1 pr-2.5 text-[12.5px] font-semibold text-slate-700 shadow-sm transition-colors duration-300"
-                        style={{ borderColor: active ? b.color : "#E2E8F0", color: active ? b.color : undefined }}
-                    >
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full" style={{ background: `${b.color}18`, color: b.color }}>
-                            <I className="h-3 w-3" />
-                        </span>
-                        {item}
-                    </li>
-                );
-            })}
-        </ul>
+        <span className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-slate-900 px-4 py-2 text-sm font-extrabold tracking-tight text-white shadow-lg"
+            style={{ left: pct(p.x, W), top: pct(p.y, H) }}>
+            <span className="mr-2 text-red-400">0{no}</span>{label}
+        </span>
+    );
+}
+function Cluster({ x, y, w, label, items, right = false }) {
+    return (
+        <div className="absolute -translate-y-1/2" style={{ left: pct(x, W), top: pct(y, H), width: pct(w, W) }}>
+            <GroupLabel right={right}>{label}</GroupLabel>
+            <Chips items={items} className={right ? "justify-end" : ""} />
+        </div>
     );
 }
 
-function MobileBranch({ id, children }) {
-    const b = BRANCHES[id];
-    const Icon = b.icon;
+function OrbitRings() {
+    const ringText = "TEACHERS CAPACITY BUILDING  •  SUPPORTS EVERY STAGE  •  FOR EVERY EDUCATOR  •  ";
     return (
-        <li className="relative pl-12">
-            <span
-                className="absolute left-0 top-0 flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-md"
-                style={{ background: b.color }}
-            >
-                <Icon className="h-[18px] w-[18px]" />
-            </span>
-            <p className="pt-1.5 text-base font-extrabold text-slate-900">{b.title}</p>
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-                {b.items.map((item) => {
-                    const I = ITEM_ICONS[item] || Sparkles;
-                    return (
-                        <li key={item} className="flex items-center gap-1 rounded-full border border-slate-200 bg-white py-1 pl-1.5 pr-2.5 text-xs font-semibold text-slate-700">
-                            <I className="h-3 w-3" style={{ color: b.color }} />
-                            {item}
-                        </li>
-                    );
-                })}
-            </ul>
-            {children}
+        <div className="relative mx-auto mt-10 hidden w-full max-w-[1240px] lg:block" style={{ aspectRatio: `${W} / ${H}` }}>
+            <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+                <defs>
+                    <path id="eco-inner" d={`M ${CX - R1} ${CY} a ${R1} ${R1} 0 1 1 ${R1 * 2} 0 a ${R1} ${R1} 0 1 1 ${-R1 * 2} 0`} />
+                </defs>
+                <circle cx={CX} cy={CY} r={R2 + 60} fill="none" stroke="#0F1B3D" strokeOpacity="0.1" strokeDasharray="4 8" className="eco-spin-slow" style={{ transformOrigin: `${CX}px ${CY}px` }} />
+                <circle cx={CX} cy={CY} r={R2} fill="none" stroke="#0F1B3D" strokeOpacity="0.2" strokeWidth="1.5" />
+                <circle cx={CX} cy={CY} r={R1} fill="#C8250E" fillOpacity="0.05" stroke="#C8250E" strokeOpacity="0.3" strokeDasharray="2 6" />
+                <g className="eco-spin" style={{ transformOrigin: `${CX}px ${CY}px` }}>
+                    <text fontSize="11.5" fontWeight="800" fill="#C8250E">
+                        <textPath href="#eco-inner" textLength={Math.floor(2 * Math.PI * R1) - 4} lengthAdjust="spacing">{ringText}</textPath>
+                    </text>
+                </g>
+                <g fill="none" stroke="#0F1B3D" strokeOpacity="0.3" strokeWidth="1.5" strokeDasharray="5 5">
+                    <path d={`M ${N_EARLY.x - 100} ${N_EARLY.y} L 345 ${N_EARLY.y}`} />
+                    <path d={`M ${N_HIGHER.x - 100} ${N_HIGHER.y} L 345 ${N_HIGHER.y}`} />
+                    <path d={`M ${N_SCHOOL.x + 110} ${N_SCHOOL.y} L 940 ${N_SCHOOL.y}`} />
+                    <path d={`M ${N_SCHOOL.x + 40} ${N_SCHOOL.y - 20} C 880 280, 880 150, 940 140`} />
+                    <path d={`M ${N_SCHOOL.x + 40} ${N_SCHOOL.y + 20} C 880 440, 880 570, 940 590`} />
+                </g>
+                {[N_EARLY, N_HIGHER, N_SCHOOL].map((p) => <circle key={p.x + p.y} cx={p.x} cy={p.y} r="5" fill="#C8250E" />)}
+            </svg>
+
+            <div className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: pct(CX, W), top: pct(CY, H) }}><Hub /></div>
+            <RingPill p={N_EARLY} no={1} label={EARLY.title} />
+            <RingPill p={N_SCHOOL} no={2} label={SCHOOL.title} />
+            <RingPill p={N_HIGHER} no={3} label={HIGHER.title} />
+
+            <Cluster x={0} y={N_EARLY.y} w={335} label="Early Education" items={EARLY.items} right />
+            <Cluster x={0} y={N_HIGHER.y} w={335} label="Higher Institutes" items={HIGHER.items} right />
+            <Cluster x={950} y={140} w={290} label="STEM" items={SCHOOL.groups[0].items} />
+            <Cluster x={950} y={N_SCHOOL.y} w={290} label="All schools" items={SCHOOL.items} />
+            <Cluster x={950} y={590} w={290} label="Engineering" items={SCHOOL.groups[1].items} />
+
+            <style>{`
+                @keyframes ecoSpin { to { transform: rotate(360deg); } }
+                .eco-spin { animation: ecoSpin 40s linear infinite; }
+                .eco-spin-slow { animation: ecoSpin 90s linear infinite reverse; }
+                @media (prefers-reduced-motion: reduce) { .eco-spin, .eco-spin-slow { animation: none; } }
+            `}</style>
+        </div>
+    );
+}
+
+/* ---------------- MOBILE (both variants) ---------------- */
+function Block({ no, stage }) {
+    return (
+        <li className="relative pl-6">
+            <span className="absolute -left-[5px] top-1.5 h-2.5 w-2.5 bg-red-600" aria-hidden="true" />
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-red-600">0{no}</p>
+            <h3 className="text-lg font-extrabold tracking-tight text-slate-900">{stage.title}</h3>
+            <Chips items={stage.items} className="mt-3" />
+            {stage.groups?.map((g) => (
+                <div key={g.title} className="mt-4">
+                    <GroupLabel>{g.title}</GroupLabel>
+                    <Chips items={g.items} />
+                </div>
+            ))}
         </li>
+    );
+}
+function MobileList() {
+    return (
+        <div className="mx-auto mt-10 max-w-2xl lg:hidden">
+            <div className="mb-8 flex justify-center"><Hub size="sm" /></div>
+            <ol className="space-y-8 border-l border-slate-300">
+                <Block no={1} stage={EARLY} />
+                <Block no={2} stage={SCHOOL} />
+                <Block no={3} stage={HIGHER} />
+                <Block no={4} stage={TEACHERS} />
+            </ol>
+        </div>
     );
 }
 
 function LearningEcosystem() {
-    const [hover, setHover] = useState(null);
-    const [visible, setVisible] = useState(false);
-    const ref = useRef(null);
-
-    useEffect(() => {
-        const el = ref.current;
-        if (!el || typeof IntersectionObserver === "undefined") {
-            setVisible(true);
-            return;
-        }
-        const io = new IntersectionObserver(
-            ([e]) => {
-                if (e.isIntersecting) {
-                    setVisible(true);
-                    io.disconnect();
-                }
-            },
-            { threshold: 0.2 }
-        );
-        io.observe(el);
-        return () => io.disconnect();
-    }, []);
-
-    const isOn = (id) => hover === id || ((hover === "stem" || hover === "eng") && id === "school");
-    const pathColor = (p) => {
-        const owner = p.parent || p.id;
-        return isOn(owner) ? BRANCHES[owner].color : "#94A3B8";
-    };
-
+    const [params] = useSearchParams();
+    const variant = params.get("eco") === "a" ? "a" : "b";
     return (
-        <section className="relative overflow-hidden border-b border-slate-100 bg-slate-50/60 px-5 py-16 sm:px-8 sm:py-24" ref={ref}>
+        <section className="relative overflow-hidden border-b border-slate-100 bg-slate-50/60 px-5 py-16 sm:px-8 sm:py-24">
             <div className="mx-auto max-w-7xl">
-                {/* Heading */}
                 <div className="mx-auto max-w-3xl text-center">
                     <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">
                         End-To-End Technology and <span className="text-red-600">Future Learning Ecosystem</span>
@@ -225,77 +215,8 @@ function LearningEcosystem() {
                         From the first classroom to the first job, STEMSAGE supports every stage of learning.
                     </p>
                 </div>
-
-                {/* ---------- DESKTOP MIND MAP ---------- */}
-                <div
-                    className={`relative mx-auto mt-8 hidden w-full max-w-[1240px] transition-opacity duration-1000 lg:block ${visible ? "opacity-100" : "opacity-0"}`}
-                    style={{ aspectRatio: `${W} / ${H}` }}
-                >
-                    <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-                        {PATHS.map((p) => (
-                            <path
-                                key={p.id}
-                                d={p.d}
-                                fill="none"
-                                stroke={pathColor(p)}
-                                strokeWidth="2"
-                                strokeDasharray="6 6"
-                                strokeLinecap="round"
-                                className="eco-flow"
-                                style={{ transition: "stroke 300ms" }}
-                            />
-                        ))}
-                    </svg>
-
-                    {/* Hub */}
-                    <div
-                        className="absolute -translate-x-1/2 -translate-y-1/2"
-                        style={{ left: pct(HUB.x, W), top: pct(HUB.y, H), width: pct(250, W) }}
-                    >
-                        <div className="relative aspect-square">
-                            <span className="eco-pulse absolute inset-0 rounded-full bg-red-500/15" />
-                            <div className="absolute inset-[8%] flex flex-col items-center justify-center rounded-full bg-white text-center shadow-2xl ring-[6px] ring-red-600">
-                                <img src="/Stemsage_Logo.png" alt="STEMSAGE" className="h-16 w-16 object-contain" />
-                                <span className="mt-1.5 text-lg font-extrabold tracking-tight text-slate-900">STEMSAGE</span>
-                                <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-red-600">Learning Ecosystem</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {Object.keys(BRANCHES).map((id) => (
-                        <Pill key={id} id={id} active={isOn(id)} onHover={setHover} />
-                    ))}
-                    {Object.keys(BRANCHES).map((id) => (
-                        <Chips key={`c-${id}`} id={id} active={isOn(id)} onHover={setHover} />
-                    ))}
-
-                    <style>{`
-                        @keyframes ecoFlow { to { stroke-dashoffset: -24; } }
-                        .eco-flow { animation: ecoFlow 1.2s linear infinite; }
-                        @keyframes ecoPulse { 0%,100% { transform: scale(1); opacity: .9 } 50% { transform: scale(1.12); opacity: .35 } }
-                        .eco-pulse { animation: ecoPulse 3s ease-in-out infinite; }
-                        @media (prefers-reduced-motion: reduce) { .eco-flow, .eco-pulse { animation: none; } }
-                    `}</style>
-                </div>
-
-                {/* ---------- MOBILE / TABLET LIST ---------- */}
-                <div className="mx-auto mt-10 max-w-2xl lg:hidden">
-                    <div className="mb-6 flex items-center gap-3">
-                        <img src="/Stemsage_Logo.png" alt="" className="h-10 w-10 rounded-full bg-white object-contain p-1 shadow ring-2 ring-red-600" />
-                        <span className="text-lg font-extrabold text-slate-900">STEMSAGE Ecosystem</span>
-                    </div>
-                    <ol className="space-y-7 border-l-2 border-dashed border-slate-300 pl-5">
-                        <MobileBranch id="early" />
-                        <MobileBranch id="school">
-                            <ul className="mt-5 space-y-5 border-l-2 border-dashed border-slate-200 pl-4">
-                                <MobileBranch id="stem" />
-                                <MobileBranch id="eng" />
-                            </ul>
-                        </MobileBranch>
-                        <MobileBranch id="higher" />
-                        <MobileBranch id="teachers" />
-                    </ol>
-                </div>
+                {variant === "a" ? <OrbitRings /> : <BranchCards />}
+                <MobileList />
             </div>
         </section>
     );
