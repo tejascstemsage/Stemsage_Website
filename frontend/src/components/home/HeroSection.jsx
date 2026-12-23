@@ -35,6 +35,13 @@ function HeroSection() {
     const [current, setCurrent] = useState(forced >= 0 ? forced : 0);
     const [paused, setPaused] = useState(false);
     const reducedMotion = useReducedMotion();
+    const [touchX, setTouchX] = useState(null);
+    const onTouchEnd = (e) => {
+        if (touchX === null || locked) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 50) setCurrent((c) => (c + (dx < 0 ? 1 : -1) + SLIDES.length) % SLIDES.length);
+        setTouchX(null);
+    };
     const locked = forced >= 0; // ?hero=N shows one slide only (for review)
 
     useEffect(() => {
@@ -68,7 +75,7 @@ function HeroSection() {
                 All 4 are stacked in the same grid cell, so the hero always
                 takes the height of the tallest slide (no jumping). Only the
                 active one is visible and interactive. */}
-            <div className="grid">
+            <div className="grid" onTouchStart={(e) => setTouchX(e.touches[0].clientX)} onTouchEnd={onTouchEnd}>
                 {SLIDES.map((sl, i) => {
                     const Slide = sl.Component;
                     const on = current === i;
@@ -95,7 +102,7 @@ function HeroSection() {
                         type="button"
                         onClick={() => setCurrent((c) => (c - 1 + SLIDES.length) % SLIDES.length)}
                         aria-label="Previous slide"
-                        className="absolute left-1 top-[calc(50%-22px)] z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-800 shadow-lg backdrop-blur transition-all duration-300 hover:border-red-600 hover:bg-red-600 hover:text-white sm:left-3 sm:h-11 sm:w-11 xl:left-6 xl:h-12 xl:w-12"
+                        className="absolute left-1 top-[calc(50%-22px)] z-20 hidden sm:flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-800 shadow-lg backdrop-blur transition-all duration-300 hover:border-red-600 hover:bg-red-600 hover:text-white sm:left-3 sm:h-11 sm:w-11 xl:left-6 xl:h-12 xl:w-12"
                     >
                         <ChevronLeft className="h-5 w-5" />
                     </button>
@@ -103,11 +110,28 @@ function HeroSection() {
                         type="button"
                         onClick={() => setCurrent((c) => (c + 1) % SLIDES.length)}
                         aria-label="Next slide"
-                        className="absolute right-1 top-[calc(50%-22px)] z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-800 shadow-lg backdrop-blur transition-all duration-300 hover:border-red-600 hover:bg-red-600 hover:text-white sm:right-3 sm:h-11 sm:w-11 xl:right-6 xl:h-12 xl:w-12"
+                        className="absolute right-1 top-[calc(50%-22px)] z-20 hidden sm:flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-800 shadow-lg backdrop-blur transition-all duration-300 hover:border-red-600 hover:bg-red-600 hover:text-white sm:right-3 sm:h-11 sm:w-11 xl:right-6 xl:h-12 xl:w-12"
                     >
                         <ChevronRight className="h-5 w-5" />
                     </button>
                 </>
+            )}
+
+            {/* ---------- PAGINATION DOTS (mobile only) ---------- */}
+            {!locked && (
+                <div className="relative flex justify-center gap-2 pb-6 sm:hidden" role="tablist" aria-label="Choose slide">
+                    {SLIDES.map((sl, i) => (
+                        <button
+                            key={sl.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={current === i}
+                            aria-label={`Hero slide ${i + 1}`}
+                            onClick={() => setCurrent(i)}
+                            className={`h-2.5 rounded-full transition-all duration-300 ${current === i ? "w-7 bg-red-600" : "w-2.5 bg-slate-300"}`}
+                        />
+                    ))}
+                </div>
             )}
 
             {/* ---------- TECHNOLOGY STRIP (separator) — navy with red dots ---------- */}
