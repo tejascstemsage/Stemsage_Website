@@ -45,43 +45,56 @@ function Hub({ size = "lg" }) {
 }
 
 /* ---------------- CAMPUS MAP (illustrated) ---------------- */
-const W = 1240, H = 860;
-const pct = (v, t) => `${(v / t) * 100}%`;
+// campus.svg is drawn on this canvas; plates and hub are placed in its coordinates.
+const VIEW = { x: 80, y: 85, w: 1080, h: 685 };
+const at = (x, y) => ({ left: `${((x - VIEW.x) / VIEW.w) * 100}%`, top: `${((y - VIEW.y) / VIEW.h) * 100}%` });
 
 function Plate({ x, y, no, label }) {
     return (
-        <span className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-slate-900 px-4 py-2 text-sm font-extrabold tracking-tight text-white shadow-lg"
-            style={{ left: pct(x, W), top: pct(y, H) }}>
+        <span className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-slate-900 px-4 py-2 text-sm font-extrabold tracking-tight text-white shadow-lg" style={at(x, y)}>
             <span className="mr-2 text-red-400">0{no}</span>{label}
         </span>
     );
 }
-function Cluster({ x, y, w, label, items, right = false }) {
+
+function StageColumn({ no, stage }) {
     return (
-        <div className="absolute -translate-y-1/2" style={{ left: pct(x, W), top: pct(y, H), width: pct(w, W) }}>
-            {label && <GroupLabel right={right}>{label}</GroupLabel>}
-            <Chips items={items} className={right ? "justify-end" : ""} />
+        <div className="border-t-2 border-slate-900 pt-4">
+            <h3 className="text-lg font-extrabold tracking-tight text-slate-900">
+                <span className="mr-2 text-red-600">0{no}</span>{stage.title}
+            </h3>
+            <Chips items={stage.items} className="mt-3" />
+            {stage.groups && (
+                <div className="mt-5 grid grid-cols-2 gap-6">
+                    {stage.groups.map((g) => (
+                        <div key={g.title}>
+                            <GroupLabel>{g.title}</GroupLabel>
+                            <Chips items={g.items} />
+                        </div>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }
 
 function CampusMap() {
     return (
-        <div className="relative mx-auto mt-8 hidden w-full max-w-[1240px] lg:block" style={{ aspectRatio: `${W} / ${H}` }}>
-            <img src="/images/eco/campus.svg" alt="" className="absolute inset-0 h-full w-full" />
-            <div className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: pct(620, W), top: pct(430, H) }}><Hub /></div>
-
-            <Plate x={430} y={335} no={1} label={EARLY.title} />
-            <Plate x={800} y={335} no={3} label={HIGHER.title} />
-            <Plate x={430} y={705} no={4} label={TEACHERS.title} />
-            <Plate x={820} y={712} no={2} label={SCHOOL.title} />
-
-            <Cluster x={0} y={230} w={300} items={EARLY.items} right />
-            <Cluster x={945} y={230} w={295} items={HIGHER.items} />
-            <Cluster x={0} y={600} w={300} items={TEACHERS.items} right />
-            <Cluster x={985} y={500} w={255} label="STEM" items={SCHOOL.groups[0].items} />
-            <Cluster x={985} y={740} w={255} label="Engineering" items={SCHOOL.groups[1].items} />
-            <Cluster x={660} y={790} w={320} items={SCHOOL.items} />
+        <div className="mx-auto mt-4 hidden max-w-7xl lg:block">
+            <div className="relative mx-auto w-full max-w-[1080px]" style={{ aspectRatio: `${VIEW.w} / ${VIEW.h}` }}>
+                <img src="/images/eco/campus.svg" alt="Illustrated STEMSAGE campus with a Montessori house, a school, a college and a teacher training room" className="absolute inset-0 h-full w-full" />
+                <div className="absolute -translate-x-1/2 -translate-y-1/2" style={at(620, 430)}><Hub size="sm" /></div>
+                <Plate x={335} y={228} no={1} label={EARLY.title} />
+                <Plate x={850} y={655} no={2} label={SCHOOL.title} />
+                <Plate x={965} y={205} no={3} label={HIGHER.title} />
+                <Plate x={390} y={655} no={4} label={TEACHERS.title} />
+            </div>
+            <div className="mt-10 grid grid-cols-[1fr_2.1fr_1fr_1fr] gap-x-8">
+                <StageColumn no={1} stage={EARLY} />
+                <StageColumn no={2} stage={SCHOOL} />
+                <StageColumn no={3} stage={HIGHER} />
+                <StageColumn no={4} stage={TEACHERS} />
+            </div>
         </div>
     );
 }
@@ -171,10 +184,17 @@ function Block({ no, stage }) {
         </li>
     );
 }
-function MobileList() {
+function MobileList({ campus }) {
     return (
         <div className="mx-auto mt-10 max-w-2xl lg:hidden">
-            <div className="mb-8 flex justify-center"><Hub size="sm" /></div>
+            {campus ? (
+                <div className="relative -mx-4 mb-8" style={{ aspectRatio: `${VIEW.w} / ${VIEW.h}` }}>
+                    <img src="/images/eco/campus.svg" alt="Illustrated STEMSAGE campus" className="absolute inset-0 h-full w-full" />
+                    <div className="absolute -translate-x-1/2 -translate-y-1/2 scale-[0.4] sm:scale-[0.62]" style={at(620, 430)}><Hub size="sm" /></div>
+                </div>
+            ) : (
+                <div className="mb-8 flex justify-center"><Hub size="sm" /></div>
+            )}
             <ol className="space-y-8 border-l border-slate-300">
                 <Block no={1} stage={EARLY} />
                 <Block no={2} stage={SCHOOL} />
@@ -201,7 +221,7 @@ function LearningEcosystem() {
                     </p>
                 </div>
                 {variant === "photo" ? <PhotoHub /> : <CampusMap />}
-                <MobileList />
+                <MobileList campus={variant === "campus"} />
             </div>
         </section>
     );
