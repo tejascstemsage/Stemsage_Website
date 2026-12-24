@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Header from "./components/common/Header";
+import PageTitle from "./components/common/PageTitle";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Services from "./pages/Services";
@@ -27,6 +28,7 @@ function App() {
     <AuthProvider>
       <BrowserRouter>
 
+      <PageTitle />
       <Header />
 
       <Routes>

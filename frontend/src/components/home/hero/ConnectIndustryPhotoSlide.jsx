@@ -59,8 +59,8 @@ export default function ConnectIndustryPhotoSlide() {
             {/* ---------- JOURNEY LINE + PHOTO ---------- */}
             <div className="mx-auto w-full max-w-[580px]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
                 {/* Institute ●—●—●—● Industry */}
-                <div className="flex items-center gap-3">
-                    <span className="shrink-0 rounded-full bg-slate-900 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-white sm:px-3 sm:text-[11px]">Institute</span>
+                <div className="flex items-center gap-2 sm:gap-3">
+                    <span className="shrink-0 rounded-full bg-slate-900 px-2 py-1 text-xs font-bold text-white sm:px-3 sm:text-[13px]">Institute</span>
                     <div className="relative flex min-w-0 flex-1 items-center justify-between">
                         <div className="absolute inset-x-3 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-slate-200" />
                         <div
@@ -77,14 +77,14 @@ export default function ConnectIndustryPhotoSlide() {
                                     onMouseEnter={() => setActive(i)}
                                     aria-label={s.title}
                                     aria-pressed={active === i}
-                                    className={`relative z-10 flex h-9 w-9 items-center justify-center rounded-full border-2 transition-all duration-500 sm:h-10 sm:w-10 ${active === i ? "scale-110 border-red-600 bg-red-600 text-white shadow-lg shadow-red-600/30" : done ? "border-red-600 bg-white text-red-600" : "border-slate-200 bg-white text-slate-400"}`}
+                                    className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-500 sm:h-10 sm:w-10 ${active === i ? "scale-110 border-red-600 bg-red-600 text-white shadow-lg shadow-red-600/30" : done ? "border-red-600 bg-white text-red-600" : "border-slate-200 bg-white text-slate-400"}`}
                                 >
                                     <span className="text-sm font-extrabold">{i + 1}</span>
                                 </button>
                             );
                         })}
                     </div>
-                    <span className="shrink-0 rounded-full bg-red-600 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-white sm:px-3 sm:text-[11px]">Industry</span>
+                    <span className="shrink-0 rounded-full bg-red-600 px-2 py-1 text-xs font-bold text-white sm:px-3 sm:text-[13px]">Industry</span>
                 </div>
 
                 {/* Photo stage */}

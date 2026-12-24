@@ -52,7 +52,7 @@ function Video({ item }) {
 
 const Quote = ({ item }) => (
     <li className={`${CELL} flex flex-col justify-between p-6 ${item.look} ${item.place}`}>
-        <p className="text-balance text-xl font-bold leading-snug xl:text-2xl xl:leading-snug">“{item.text}”</p>
+        <p className="text-balance -indent-[0.45em] text-xl font-bold leading-snug xl:text-2xl xl:leading-snug">“{item.text}”</p>
         <p className="mt-6 text-[15px] font-semibold opacity-85">{item.who}</p>
     </li>
 );

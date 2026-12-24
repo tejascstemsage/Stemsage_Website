@@ -167,7 +167,11 @@ function CampusExplorer({ stages, hub, heading }) {
             const node = labels.current[`pin-${st.id}`];
             if (!node) return;
             const [a, b] = PINS[st.id];
-            node.style.transform = `translate(${x + a * s}px, ${y + b * s}px) translate(-50%, -50%)`;
+            const px = x + a * s;
+            // on the full map, a label near the edge of a small phone stays fully visible
+            const half = intro > 0 ? node.offsetWidth / 2 + 8 : 0;
+            const left = px + intro * (clamp(px, half, w - half) - px);
+            node.style.transform = `translate(${left}px, ${y + b * s}px) translate(-50%, -50%)`;
             node.style.opacity = 1 - ramp(inside, 0, 0.5);
             node.style.visibility = inside > 0.5 ? "hidden" : "visible";
         });
