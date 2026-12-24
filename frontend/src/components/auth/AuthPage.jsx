@@ -79,7 +79,7 @@ function AuthPage({ mode }) {
                 {signup && <AuthField label="Your name" autoComplete="name" maxLength={100} {...field("name")} />}
                 <AuthField label="Email address" type="email" autoComplete="email" inputMode="email" maxLength={254} {...field("email")} />
                 <AuthField label="Password" type="password" autoComplete={signup ? "new-password" : "current-password"} maxLength={72} help={signup ? "At least 8 characters." : undefined}
-                    side={signup ? null : <Link to="/forgot-password" state={{ email: values.email }} className="text-[15px] font-bold text-slate-700 underline underline-offset-4 hover:text-red-600">Forgot password?</Link>} {...field("password")} />
+                    side={signup ? null : <Link to="/forgot-password" state={{ email: values.email }} className="tap text-[15px] font-bold text-slate-700 underline underline-offset-4 hover:text-red-600">Forgot password?</Link>} {...field("password")} />
                 {problem && <p role="alert" className="text-base font-medium leading-relaxed text-red-600">{problem.text} {problem.resend && <ResendLink email={values.email.trim()} />}</p>}
                 <button type="submit" disabled={busy} className="btn btn-red w-full">{busy ? c.busy : c.submit}</button>
             </form>

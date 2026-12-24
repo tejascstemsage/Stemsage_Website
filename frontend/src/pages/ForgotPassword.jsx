@@ -22,7 +22,7 @@ function ForgotPassword() {
     if (status === "sent") {
         return (
             <AuthShell before="Check Your" red="Email">
-                <div ref={done} tabIndex={-1} role="status" className="outline-none">
+                <div ref={done} tabIndex={-1} role="status" className="pop-in outline-none">
                     <p className="mt-5 text-lg leading-relaxed text-slate-600">If <span className="break-all font-bold text-slate-900">{email.trim()}</span> has a STEMSAGE account, we sent a link to set a new password. It works for 1 hour.</p>
                     <p className="mt-6 border-t border-slate-300 pt-6 text-base text-slate-700">Nothing there? Look in your spam folder. <Link to="/login" className={LINK}>Back to log in</Link></p>
                 </div>

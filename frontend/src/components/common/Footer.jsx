@@ -16,14 +16,14 @@ function Footer() {
             <div className="band-x pb-8 pt-14 lg:pt-16">
                 <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[1.15fr_1fr]">
                     <div>
-                        <Link to="/" className="inline-flex items-center gap-3" aria-label="STEMSAGE home">
+                        <Link to="/" className="tap inline-flex items-center gap-3" aria-label="STEMSAGE home">
                             <img src="/images/logo.png" alt="" className="h-12 w-12 object-contain" />
                             <span className="text-3xl font-extrabold tracking-tight text-white">STEMSAGE</span>
                         </Link>
                         <p className="mt-5 max-w-md text-base leading-relaxed">Hands-on STEM, robotics and AI learning for schools, colleges and teachers.</p>
                         <p className="mt-8">
                             <a href={PHONE.href} className="block w-max text-3xl font-extrabold tracking-tight text-white underline-offset-8 hover:underline sm:text-4xl">{PHONE.label}</a>
-                            <a href={EMAIL.href} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-block text-lg font-semibold ${LINK}`}>{EMAIL.label}</a>
+                            <a href={EMAIL.href} target="_blank" rel="noopener noreferrer" className={`tap mt-3 inline-block text-lg font-semibold ${LINK}`}>{EMAIL.label}</a>
                         </p>
                         <ul className="mt-7 flex gap-3">
                             {SOCIALS.map(({ name, href }) => {
@@ -43,7 +43,7 @@ function Footer() {
                         {COLUMNS.map((c) => (
                             <nav key={c.title} aria-label={c.title}>
                                 <h2 className={HEAD}>{c.title}</h2>
-                                <ul className="mt-4 space-y-3 text-base">{c.links.map(([label, to]) => <li key={label}><Link to={to} className={LINK}>{label}</Link></li>)}</ul>
+                                <ul className="mt-4 space-y-4 text-base sm:space-y-3">{c.links.map(([label, to]) => <li key={label}><Link to={to} className={`tap ${LINK}`}>{label}</Link></li>)}</ul>
                             </nav>
                         ))}
                     </div>

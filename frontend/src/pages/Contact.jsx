@@ -72,7 +72,7 @@ function ContactForm({ course, product }) {
 
     if (status === "sent") {
         return (
-            <div ref={done} tabIndex={-1} role="status" className="py-10 outline-none">
+            <div ref={done} tabIndex={-1} role="status" className="pop-in py-10 outline-none">
                 <h2 className="text-3xl font-extrabold tracking-tight">Your message is sent.</h2>
                 <p className="mt-4 text-lg leading-relaxed text-slate-600">Thank you, {values.name.trim()}. We will reply to <span className="break-all font-semibold text-slate-900">{values.email.trim()}</span>.</p>
                 <button type="button" onClick={() => { setValues(EMPTY); setStatus("idle"); }} className="btn btn-line mt-8">Send Another Message</button>
@@ -116,7 +116,7 @@ function Contact() {
                         <SectionTitle as="h1" align="left" before="Let's Start a" red="Conversation" text="Have a question, want to join a programme, or looking to work together? We'd love to hear from you." />
                         <p className="mt-9">
                             <a href={PHONE.href} className="block w-max text-3xl font-extrabold tracking-tight text-slate-900 hover:text-red-600 sm:text-4xl">{PHONE.label}</a>
-                            <a href={EMAIL.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block border-b-2 border-red-600 pb-0.5 text-lg font-bold text-slate-900 hover:text-red-600">{EMAIL.label}</a>
+                            <a href={EMAIL.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block tap border-b-2 border-red-600 pb-0.5 text-lg font-bold text-slate-900 hover:text-red-600">{EMAIL.label}</a>
                         </p>
                         <ul className="mt-10 divide-y divide-slate-300 border-y border-slate-300">
                             {OFFICES.map((o) => (

@@ -18,7 +18,7 @@ function NewsHighlights() {
                     <div className="flex flex-col gap-10 lg:gap-0 lg:divide-y lg:divide-slate-300 lg:border-y lg:border-slate-300">
                         {rest.map((n) => <div key={n.id} className="lg:py-8"><NewsCard item={n} size="row" /></div>)}
                     </div>
-                    <Link to="/news" className="mt-10 self-start border-b-2 border-red-600 pb-1 text-base font-bold text-slate-900 hover:text-red-600">See all news</Link>
+                    <Link to="/news" className="mt-10 self-start tap border-b-2 border-red-600 pb-1 text-base font-bold text-slate-900 hover:text-red-600">See all news</Link>
                     </div>
                 </div>
 

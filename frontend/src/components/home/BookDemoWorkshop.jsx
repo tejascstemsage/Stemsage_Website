@@ -87,10 +87,10 @@ function BookDemoWorkshop() {
 
                 <div className="-mx-5 bg-white p-5 py-10 sm:-mx-8 sm:p-10 lg:mx-0 lg:my-20 lg:flex lg:min-h-[560px] lg:flex-col lg:justify-center lg:rounded-2xl">
                     {status === "sent" ? (
-                        <div ref={done} tabIndex={-1} className="py-10 outline-none" role="status">
+                        <div ref={done} tabIndex={-1} className="pop-in py-10 outline-none" role="status">
                             <h3 className="text-3xl font-extrabold tracking-tight text-slate-900">Your demo request is in.</h3>
                             <p className="mt-4 text-lg leading-relaxed text-slate-600">Thank you, {values.name.trim()}. We will contact you on {digits(values.phone)} to fix a time.</p>
-                            <button type="button" onClick={() => { setValues(EMPTY); setTopics([]); setStatus("idle"); }} className="mt-8 border-b-2 border-red-600 pb-1 font-bold text-slate-900 hover:text-red-600">Book another demo</button>
+                            <button type="button" onClick={() => { setValues(EMPTY); setTopics([]); setStatus("idle"); }} className="mt-8 tap border-b-2 border-red-600 pb-1 font-bold text-slate-900 hover:text-red-600">Book another demo</button>
                         </div>
                     ) : (
                         <form ref={form} onSubmit={submit} noValidate>

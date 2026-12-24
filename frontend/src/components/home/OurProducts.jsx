@@ -70,7 +70,7 @@ function OurProducts() {
                 </div>
 
                 <div className="mt-6 flex items-center justify-between gap-4 lg:mt-2">
-                    <Link to="/store" className="border-b-2 border-red-600 pb-1 text-base font-bold text-slate-900 hover:text-red-600">See all products</Link>
+                    <Link to="/store" className="tap border-b-2 border-red-600 pb-1 text-base font-bold text-slate-900 hover:text-red-600">See all products</Link>
                     <div className="flex gap-3">
                         <button type="button" onClick={() => show(at - 1)} aria-label="Previous product" className={arrow}><ChevronLeft className="h-5 w-5" /></button>
                         <button type="button" onClick={() => show(at + 1)} aria-label="Next product" className={arrow}><ChevronRight className="h-5 w-5" /></button>

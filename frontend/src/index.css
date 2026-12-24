@@ -226,3 +226,14 @@ img {
 .menu-in { animation: menu-in 0.18s ease-out; }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .menu-in { animation: none; } }
+
+/* Small links keep their look but get a thumb-sized touch area. */
+@utility tap {
+  position: relative;
+  &::after { content: ""; position: absolute; inset: -11px -8px; }
+}
+
+/* "Message sent" replaces the form with one soft pop, so people see it worked. */
+.pop-in { animation: pop-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96); } }
+@media (prefers-reduced-motion: reduce) { .pop-in { animation: none; } }

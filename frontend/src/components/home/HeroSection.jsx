@@ -119,7 +119,7 @@ function HeroSection() {
 
             {/* ---------- PAGINATION DOTS (mobile only) ---------- */}
             {!locked && (
-                <div className="relative flex justify-center gap-2 pb-6 sm:hidden" role="tablist" aria-label="Choose slide">
+                <div className="relative flex justify-center gap-3.5 pb-6 sm:hidden" role="tablist" aria-label="Choose slide">
                     {SLIDES.map((sl, i) => (
                         <button
                             key={sl.key}
@@ -128,7 +128,7 @@ function HeroSection() {
                             aria-selected={current === i}
                             aria-label={`Hero slide ${i + 1}`}
                             onClick={() => setCurrent(i)}
-                            className={`h-2.5 rounded-full transition-all duration-300 ${current === i ? "w-7 bg-red-600" : "w-2.5 bg-slate-300"}`}
+                            className={`relative h-2.5 rounded-full transition-all after:absolute after:-inset-x-[7px] after:-inset-y-[17px] duration-300 ${current === i ? "w-7 bg-red-600" : "w-2.5 bg-slate-300"}`}
                         />
                     ))}
                 </div>

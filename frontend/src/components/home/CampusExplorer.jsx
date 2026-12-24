@@ -434,7 +434,7 @@ function CampusExplorer({ stages, hub, heading }) {
                 ))}
                 {stages.map((s, i) => (
                     <button key={s.id} type="button" data-label={`pin-${s.id}`} data-pin={s.id} aria-label={`Go to ${s.title}`} onClick={() => flyToStage(s.id)}
-                        className="eco-pin absolute left-0 top-0 flex items-center rounded-full bg-red-600 text-white shadow-lg ring-2 ring-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900">
+                        className="eco-pin after:absolute after:-inset-x-1 after:-inset-y-2 absolute left-0 top-0 flex items-center rounded-full bg-red-600 text-white shadow-lg ring-2 ring-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900">
                         <span className="relative flex h-6 w-6 items-center justify-center text-[11px] font-extrabold sm:h-9 sm:w-9 sm:text-sm">{i + 1}</span>
                         <span className="relative whitespace-nowrap pr-2.5 text-[11px] font-extrabold sm:pr-4 sm:text-sm">{s.title}</span>
                     </button>
