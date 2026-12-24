@@ -11,6 +11,7 @@ import BookDemoWorkshop from "../components/home/BookDemoWorkshop";
 import StemTeachingJourney from "../components/home/StemTeachingJourney";
 import Associations from "../components/home/Associations";
 import SessionMoments from "../components/home/SessionMoments";
+import TestimonialsSection from "../components/home/TestimonialsSection";
 import NewsHighlights from "../components/home/NewsHighlights";
 
 
@@ -31,14 +32,11 @@ function Home() {
             <StemsageImpact />        {/* white */}
             <SessionMoments />        {/* grey */}
             <Associations />          {/* white */}
+            <TestimonialsSection />   {/* grey, #testimonials */}
 
             {/* Next step */}
             <BookDemoWorkshop />      {/* navy, #book-demo */}
             <NewsHighlights />        {/* grey */}
-
-            {/* TESTIMONIALS — hidden until we have real quotes about STEMSAGE, given with
-                permission. To bring it back: import TestimonialsSection from
-                "../components/home/TestimonialsSection" and place it here. */}
 
             <Footer />
         </main>
