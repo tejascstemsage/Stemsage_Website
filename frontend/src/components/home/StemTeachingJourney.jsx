@@ -13,7 +13,7 @@ const STEPS = [
         text: "Build every project yourself first, using the training kits and step-by-step manuals.",
     },
     {
-        title: "Teach With Support", photo: "teach", alt: "STEMSAGE mentors leading a class while the school teacher looks on", position: "50% 50%", height: "lg:h-[450px]",
+        title: "Teach With Support", photo: "teach", alt: "STEMSAGE mentors leading a class while the school teacher looks on", position: "50% 0%", height: "lg:h-[450px]",
         text: "Take structured lesson plans and teacher guides to class, with a mentor to help you.",
     },
 ];
