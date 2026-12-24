@@ -9,11 +9,11 @@ const STEPS = [
         text: "Hands-on sessions that build your confidence with hardware and robotics tools.",
     },
     {
-        title: "Practise With Kits", photo: "practise", alt: "Two teachers assembling a telescope kit", position: "52% 40%", height: "lg:h-[340px]",
+        title: "Practise With Kits", photo: "practise", alt: "A STEMSAGE trainer helping two teachers assemble a science kit", position: "62% 40%", height: "lg:h-[340px]",
         text: "Build every project yourself first, using the training kits and step-by-step manuals.",
     },
     {
-        title: "Teach With Support", photo: "teach", alt: "A teacher demonstrating a model to her colleagues", position: "72% 50%", height: "lg:h-[450px]",
+        title: "Teach With Support", photo: "teach", alt: "STEMSAGE mentors leading a class while the school teacher looks on", position: "50% 50%", height: "lg:h-[450px]",
         text: "Take structured lesson plans and teacher guides to class, with a mentor to help you.",
     },
 ];
