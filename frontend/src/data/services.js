@@ -21,7 +21,7 @@ export const SERVICES = [
         summary: "We set up the whole lab: furniture, tools and components, the curriculum, and training for your teachers.",
         includes: ["STEM Lab", "Robotics and Maker Space", "3D Printing Lab", "AI and Innovation Lab", "Aviation and Space Lab", "AR and VR Lab"],
         image: "/images/services/lab-setup.webp",
-        position: "60% 45%",
+        position: "70% 50%",
         link: "/services#lab",
         cta: "Explore Lab Solutions",
     },
