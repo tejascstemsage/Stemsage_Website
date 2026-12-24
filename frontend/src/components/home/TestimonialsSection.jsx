@@ -2,57 +2,77 @@ import { useRef, useState } from "react";
 import { Play } from "lucide-react";
 import SectionTitle from "../common/SectionTitle";
 
-/* Real people from a STEMSAGE workshop, with subtitles in the video. Add a clip only with
-   the written permission of the person, and of a parent for a child. No names of children. */
-const VOICES = [
-    { id: "student-2", quote: "We still remember all of it. You can ask us even now.", who: "Student" },
-    { id: "parent-student", quote: "He explained every part in the kit properly, and I understood it all.", who: "Parent and student" },
-    { id: "student-1", quote: "This 10-day workshop went really well.", who: "Student" },
+/* A wall of real voices and photos from one class: three videos, three quotes and four
+   photos. Quotes are the people's own words from the videos, in English. Add a person only
+   with written permission (a parent's for a child), and never with a child's name. */
+const CELL = "relative overflow-hidden rounded-2xl w-[78%] h-[340px] shrink-0 snap-center sm:w-auto sm:h-auto sm:min-h-[300px]";
+const WALL = [
+    { type: "video", id: "student-2", who: "Student", place: "lg:col-start-1 lg:row-start-1" },
+    { type: "quote", text: "The children got to learn so much, and Sir guided them very well.", who: "Parent", look: "bg-white text-slate-900 border-2 border-slate-300", place: "lg:col-start-2 lg:row-start-1" },
+    { type: "photo", id: "led-circuit", text: "Their LED circuit lights up.", place: "sm:col-span-2 lg:col-start-1 lg:row-start-2" },
+    { type: "photo", id: "smart-dustbin", text: "Testing a smart dustbin for dry and wet waste.", place: "sm:row-span-2 lg:col-start-3 lg:row-start-1", focus: "object-[30%_100%]" },
+    { type: "video", id: "parent-student", who: "Parent and student", place: "lg:col-start-4 lg:row-start-1" },
+    { type: "quote", text: "Arduino, breadboard, LDR, IR receiver, transmitter… we learnt all of it.", who: "Student", look: "bg-navy-900 text-white", place: "lg:col-start-4 lg:row-start-2" },
+    { type: "quote", text: "He made it fun, and that is how we learnt.", who: "Student", look: "bg-red-600 text-white", place: "lg:col-start-1 lg:row-start-3" },
+    { type: "video", id: "student-1", who: "Student", place: "lg:col-start-3 lg:row-start-3" },
+    { type: "photo", id: "rock-paper-scissors", text: "Showing their Rock, Paper, Scissors game.", place: "lg:col-start-2 lg:row-start-3" },
+    { type: "photo", id: "smart-window", text: "Getting the Smart Window ready.", place: "lg:col-start-4 lg:row-start-3" },
 ];
 
-function Voice({ voice, open, onOpen }) {
+function Video({ item }) {
     const video = useRef(null);
+    const [open, setOpen] = useState(false);
     return (
-        <li className="w-[86%] shrink-0 snap-center overflow-hidden rounded-2xl border-2 border-slate-300 bg-white sm:w-[calc(50%-10px)] sm:snap-start lg:w-auto lg:shrink">
-            <div className="relative aspect-square bg-navy-900">
-                <video
-                    ref={video}
-                    src={`/videos/${voice.id}.mp4`}
-                    poster={`/videos/${voice.id}.webp`}
-                    preload="none"
-                    playsInline
-                    controls={open}
-                    onPlay={(e) => {
-                        // only one voice at a time
-                        document.querySelectorAll("#testimonials video").forEach((v) => v !== e.currentTarget && v.pause());
-                        onOpen();
-                    }}
-                    className="h-full w-full object-cover"
-                />
-                {!open && (
-                    <button type="button" onClick={() => video.current.play()} aria-label={`Play video: ${voice.who}, "${voice.quote}"`} className="group absolute inset-0 flex items-end p-4">
-                        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-red-600 text-white shadow-lg transition-colors group-hover:bg-red-700">
-                            <Play className="ml-1 h-6 w-6 fill-current" aria-hidden="true" />
-                        </span>
-                    </button>
-                )}
-            </div>
-            <div className="p-5 sm:p-6">
-                <p className="text-balance text-lg font-bold leading-snug text-slate-900">“{voice.quote}”</p>
-                <p className="mt-2 text-[15px] text-slate-600">{voice.who}, 10-day robotics workshop</p>
-            </div>
+        <li className={`${CELL} bg-navy-900 ${item.place}`}>
+            <video
+                ref={video}
+                src={`/videos/${item.id}.mp4`}
+                poster={`/videos/${item.id}.webp`}
+                preload="none"
+                playsInline
+                controls={open}
+                onPlay={(e) => {
+                    // only one voice at a time
+                    document.querySelectorAll("#testimonials video").forEach((v) => v !== e.currentTarget && v.pause());
+                    setOpen(true);
+                }}
+                className={`absolute inset-0 h-full w-full ${open ? "object-contain" : "object-cover"}`}
+            />
+            {!open && (
+                <button type="button" onClick={() => video.current.play()} aria-label={`Play video: ${item.who}`} className="group absolute inset-0 flex items-end gap-3 bg-gradient-to-t from-black/70 via-black/0 to-black/0 p-5 text-left">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-600 text-white transition-colors group-hover:bg-red-700">
+                        <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+                    </span>
+                    <span className="pb-3 text-base font-bold text-white">{item.who}</span>
+                </button>
+            )}
         </li>
     );
 }
 
+const Quote = ({ item }) => (
+    <li className={`${CELL} flex flex-col justify-between p-6 ${item.look} ${item.place}`}>
+        <p className="text-balance text-xl font-bold leading-snug xl:text-2xl xl:leading-snug">“{item.text}”</p>
+        <p className="mt-6 text-[15px] font-semibold opacity-85">{item.who}</p>
+    </li>
+);
+
+const Photo = ({ item }) => (
+    <li className={`${CELL} bg-slate-200 ${item.place}`}>
+        <img src={`/images/voices/${item.id}.webp`} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover ${item.focus ?? ""}`} />
+        <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-black/0 p-5 pt-16 text-balance text-base font-bold leading-snug text-white">{item.text}</p>
+    </li>
+);
+
+const CARDS = { video: Video, quote: Quote, photo: Photo };
+
 function TestimonialsSection() {
-    const [open, setOpen] = useState({});
     return (
         <section id="testimonials" className="band-y overflow-hidden bg-mist">
             <div className="band-x">
-                <SectionTitle before="In Their" red="Own Words" text="Students and a parent, in Hindi and Marathi with English subtitles." />
-                <ul tabIndex={0} aria-label="Video testimonials" className="band-gap -mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:grid lg:grid-cols-3 [&::-webkit-scrollbar]:hidden">
-                    {VOICES.map((v) => <Voice key={v.id} voice={v} open={Boolean(open[v.id])} onOpen={() => setOpen((o) => ({ ...o, [v.id]: true }))} />)}
+                <SectionTitle before="In Their" red="Own Words" text="Two students, and a mother with her son, from our Arduino Master Class." />
+                <ul aria-label="Videos, quotes and photos from the class" className="band-gap -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
+                    {WALL.map((item) => { const Card = CARDS[item.type]; return <Card key={item.id || item.text} item={item} />; })}
                 </ul>
             </div>
         </section>
