@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { googleAuthenticate } from "../../services/authService";
+import { getGoogleClientId, googleAuthenticate } from "../../services/authService";
 
-export default function GoogleAuthButton({ buttonText = "Log in with Google", onError }) {
+/* The ID comes from the server. children (the "or" line) show only with the button, so
+   nobody sees a Google button that cannot work. */
+export default function GoogleAuthButton({ buttonText = "Log in with Google", onError, children }) {
   const navigate = useNavigate();
   const from = useLocation().state?.from;
   const { login } = useAuth();
   const [loading, setLoading] = useState(false);
+  const [clientId, setClientId] = useState(undefined); // undefined: asking the server, null: not set up
   const googleOverlayRef = useRef(null);
   const isMountedRef = useRef(true);
 
@@ -56,11 +59,13 @@ export default function GoogleAuthButton({ buttonText = "Log in with Google", on
   });
 
   useEffect(() => {
-    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-    if (!clientId) {
-      console.warn("VITE_GOOGLE_CLIENT_ID is not configured in environment.");
-      return;
-    }
+    let live = true;
+    getGoogleClientId().catch(() => null).then((id) => { if (live) setClientId(id); });
+    return () => { live = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!clientId) return;
 
     const initGoogle = () => {
       if (window.google?.accounts?.id) {
@@ -103,14 +108,10 @@ export default function GoogleAuthButton({ buttonText = "Log in with Google", on
         existingScript.addEventListener("load", initGoogle);
       }
     }
-  }, []);
+  }, [clientId]);
 
   const handleClick = () => {
     if (loading) return;
-    if (!import.meta.env.VITE_GOOGLE_CLIENT_ID) {
-      if (onError) onError("Google login is not available right now. Please contact us.");
-      return;
-    }
     if (window.google?.accounts?.id) {
       window.google.accounts.id.prompt();
     } else {
@@ -118,12 +119,15 @@ export default function GoogleAuthButton({ buttonText = "Log in with Google", on
     }
   };
 
+  if (clientId === null) return null;
+
   return (
+    <>
     <div className="relative w-full">
       <button
         type="button"
         onClick={handleClick}
-        disabled={loading}
+        disabled={loading || !clientId}
         className="relative w-full h-[52px] rounded-lg border-2 border-navy-900 bg-white hover:bg-mist transition-colors flex items-center justify-center px-4 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed overflow-hidden"
       >
         {/* Invisible Google GIS Button Overlay */}
@@ -191,5 +195,7 @@ export default function GoogleAuthButton({ buttonText = "Log in with Google", on
         )}
       </button>
     </div>
+    {children}
+    </>
   );
 }

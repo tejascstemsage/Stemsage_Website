@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
-const { verifyGoogleToken } = require('../services/googleAuth.service');
+const { verifyGoogleToken, googleClientId } = require('../services/googleAuth.service');
 const { generateToken } = require('../utils/jwt');
 const { protect } = require('../middleware/auth.middleware');
 
@@ -82,6 +82,15 @@ router.post('/admin/login', async (req, res) => {
       message: 'Server error during admin login'
     });
   }
+});
+
+/**
+ * @route   GET /api/auth/google
+ * @desc    The public Google Client ID for the login button (null: not set up)
+ * @access  Public
+ */
+router.get('/google', (req, res) => {
+  res.status(200).json({ success: true, data: { clientId: googleClientId() } });
 });
 
 /**

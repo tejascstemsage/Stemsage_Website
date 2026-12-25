@@ -73,8 +73,11 @@ function AuthPage({ mode }) {
     return (
         <AuthShell before={c.before} red={c.red} text={c.text}>
             {state?.notice && <p role="status" className="mt-6 rounded-lg bg-mist px-4 py-3.5 text-base font-bold text-slate-900">{state.notice}</p>}
-            <div className="mt-7"><GoogleAuthButton buttonText={c.google} onError={(t) => setProblem(t ? { text: t } : null)} /></div>
-            <p className="my-5 flex items-center gap-4 text-[15px] text-slate-600 before:h-px before:flex-1 before:bg-slate-300 after:h-px after:flex-1 after:bg-slate-300">or use your email</p>
+            <div className="mt-7">
+                <GoogleAuthButton buttonText={c.google} onError={(t) => setProblem(t ? { text: t } : null)}>
+                <p className="my-5 flex items-center gap-4 text-[15px] text-slate-600 before:h-px before:flex-1 before:bg-slate-300 after:h-px after:flex-1 after:bg-slate-300">or use your email</p>
+                </GoogleAuthButton>
+            </div>
             <form ref={form} onSubmit={submit} noValidate className="space-y-5">
                 {signup && <AuthField label="Your name" autoComplete="name" maxLength={100} {...field("name")} />}
                 <AuthField label="Email address" type="email" autoComplete="email" inputMode="email" maxLength={254} {...field("email")} />

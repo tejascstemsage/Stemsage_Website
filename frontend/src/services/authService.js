@@ -66,3 +66,9 @@ export const verifyEmail = (token) => post('verify-email', { token });
 export const resendVerification = (email) => post('resend-verification', { email });
 export const forgotPassword = (email) => post('forgot-password', { email });
 export const resetPassword = (token, password) => post('reset-password', { token, password });
+
+/**
+ * The public Google Client ID, or null when Google login is not set up
+ * @returns {Promise<string|null>}
+ */
+export const getGoogleClientId = async () => (await apiFetch('/auth/google')).data?.clientId ?? null;

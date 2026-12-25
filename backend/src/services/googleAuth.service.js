@@ -1,6 +1,12 @@
 const { OAuth2Client } = require('google-auth-library');
 
-const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const client = new OAuth2Client();
+
+/* The public ID of our Google login, or null when it is not set up. */
+const googleClientId = () => {
+  const id = (process.env.GOOGLE_CLIENT_ID || '').trim();
+  return /^[\w-]+\.apps\.googleusercontent\.com$/.test(id) ? id : null;
+};
 
 /**
  * Verifies a Google ID token and returns verified payload data.
@@ -12,9 +18,15 @@ const verifyGoogleToken = async (idToken) => {
     throw new Error('Google ID token is required.');
   }
 
+  // without our own ID, Google would also accept logins made for other websites
+  const clientId = googleClientId();
+  if (!clientId) {
+    throw new Error('GOOGLE_CLIENT_ID is not configured.');
+  }
+
   const ticket = await client.verifyIdToken({
     idToken,
-    audience: process.env.GOOGLE_CLIENT_ID
+    audience: clientId
   });
 
   const payload = ticket.getPayload();
@@ -33,5 +45,6 @@ const verifyGoogleToken = async (idToken) => {
 };
 
 module.exports = {
-  verifyGoogleToken
+  verifyGoogleToken,
+  googleClientId
 };

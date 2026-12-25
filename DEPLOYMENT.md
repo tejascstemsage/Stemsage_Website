@@ -74,7 +74,7 @@ Stemsage_Website/
 | `JWT_EXPIRE` | No | Token validity (e.g., `7d` = 7 days) | `7d` |
 | `FRONTEND_URL` | Yes | Your public website origin (no trailing slash) | `https://&lt;site-domain&gt;` |
 | `ADMIN_ORIGIN` | Yes | Your public admin panel origin (no trailing slash) | `https://&lt;site-domain&gt;/admin` |
-| `GOOGLE_CLIENT_ID` | Yes | Google OAuth Web Client ID | `123456789-abc123xyz@developer.googleusercontent.com` |
+| `GOOGLE_CLIENT_ID` | Yes | Google OAuth Web Client ID | `123456789-abc123xyz.apps.googleusercontent.com` |
 | `CLOUDINARY_CLOUD_NAME` | Yes | Cloudinary cloud name | `dt8jhn4xj` |
 | `CLOUDINARY_API_KEY` | Yes | Cloudinary API key | `123456789012345` |
 | `CLOUDINARY_API_SECRET` | Yes | Cloudinary API secret | `abcdefghijklmnopqrstuv` |
@@ -129,7 +129,6 @@ Stemsage_Website/
 | Variable | What it is | How to set (with placeholders) |
 | :--- | :--- | :--- |
 | `VITE_API_URL` | Root URL of backend (no `/api` suffix — the frontend adds `/api` itself) | `https://<backend-domain>` |
-| `VITE_GOOGLE_CLIENT_ID` | Google OAuth Client ID (for Google Sign‑In button) | `123456789-abc123xyz.apps.googleusercontent.com` |
 
 > **Note**: Vercel environment variables apply **only to new deployments**. To update an existing production deployment, redeploy from Git or change the variable in Vercel UI and trigger a new deploy.
 
@@ -153,7 +152,6 @@ Stemsage_Website/
    - Save
 
 4. **Copy the Client ID**
-   - Paste into Vercel `VITE_GOOGLE_CLIENT_ID` environment variable
 
 ## Step 6, Go live order (this order matters)
 
@@ -161,7 +159,6 @@ Stemsage_Website/
    - Complete Step 2 and verify `/api/health` returns 200 OK
 
 2. **Set Vercel environment variables**
-   - Add both `VITE_API_URL` and `VITE_GOOGLE_CLIENT_ID` in Vercel UI
    - These variables apply to **new** Vercel deployments only
 
 3. **Tag the release**

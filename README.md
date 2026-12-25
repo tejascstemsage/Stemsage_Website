@@ -60,7 +60,6 @@ Copy each `.env.example` to `.env` in the respective directory:
 | Variable | Description | Default |
 | :--- | :--- | :--- |
 | `VITE_API_URL` | Root URL of backend (no `/api` suffix) | `http://localhost:5000` |
-| `VITE_GOOGLE_CLIENT_ID` | Google OAuth Client ID for sign-in button | `your_google_client_id` |
 
 ### 3. Admin (`admin/.env`)
 
@@ -197,7 +196,6 @@ Before going live, verify each of the following:
 Both `frontend/` and `admin/` contain `vercel.json` with SPA route rewrites:
 - Deploy `frontend/` as a static/Vite project with root directory set to `frontend`.
 - Deploy `admin/` as a static/Vite project with root directory set to `admin`.
-- Configure `VITE_API_URL` and `VITE_GOOGLE_CLIENT_ID` in Vercel project settings.
 
 ### Backend (Node.js Host)
 - Deploy `backend/` to any Node.js container or cloud host (Render, Railway, Fly.io, AWS, DigitalOcean).
