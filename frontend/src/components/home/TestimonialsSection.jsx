@@ -64,7 +64,7 @@ function TestimonialsSection() {
     if (!voices.length) return null;
     const quotes = voices.filter((v) => v.type === "text");
     return (
-        <section id="testimonials" className="band-y overflow-hidden bg-mist">
+        <section id="testimonials" className="band-y scroll-mt-[71px] overflow-hidden bg-mist">
             <div className="band-x">
                 <SectionTitle before="In Their" red="Own Words" text="From the students and parents in our classes." />
                 <ul aria-label="Videos, quotes and photos from our classes" className="band-gap -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:grid-flow-row-dense lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">

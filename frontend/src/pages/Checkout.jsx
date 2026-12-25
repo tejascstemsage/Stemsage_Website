@@ -60,7 +60,7 @@ function Checkout() {
     const done = useRef(null);
     const [product, setProduct] = useState(null);
     const [state, setState] = useState("loading"); // loading | ready | gone | offline | sending | placed
-    const [values, setValues] = useState({ name: user?.name ?? "", email: user?.email ?? "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "", notes: "" });
+    const [values, setValues] = useState({ name: user?.name ?? "", email: user?.email ?? "", phone: user?.phone ?? "", line1: "", line2: "", city: "", state: "", pincode: "", notes: "" });
     const [quantity, setQuantity] = useState(1);
     const [errors, setErrors] = useState({});
     const [problem, setProblem] = useState("");

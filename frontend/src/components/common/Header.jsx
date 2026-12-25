@@ -89,9 +89,9 @@ function Header() {
     // a new page starts at the top; the browser's Back button keeps its place
     useEffect(() => { if (!hash && how !== "POP") window.scrollTo({ top: 0, behavior: "instant" }); }, [pathname, hash, how, key]);
 
-    // links such as /services#lab go to that item (the home page handles #book-demo itself)
+    // links such as /services#lab go to that item (the demo section handles its own link)
     useEffect(() => {
-        if (!hash || pathname === "/") return undefined;
+        if (!hash || hash === "#book-demo") return undefined;
         const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" }), 120);
         return () => clearTimeout(t);
     }, [pathname, hash, key]);
