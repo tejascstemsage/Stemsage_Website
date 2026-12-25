@@ -1,157 +1,73 @@
 import { useState } from 'react';
-import { useController, Controller } from 'react-hook-form';
-import { Upload, X } from 'lucide-react';
+import { useController } from 'react-hook-form';
+import { Loader2, Upload } from 'lucide-react';
+import toast from 'react-hot-toast';
 import api from '../../services/api';
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const KINDS = {
+  image: { url: '/admin/upload-image', accept: 'image/jpeg,image/png,image/webp', limit: 5, word: 'photo', help: 'JPG, PNG or WebP, up to 5 MB' },
+  video: { url: '/admin/upload-video', accept: 'video/mp4,video/quicktime,video/webm', limit: 40, word: 'video', help: 'MP4, MOV or WebM, up to 40 MB' },
+};
+const urlOf = (v) => (typeof v === 'string' ? v : v?.url);
 
-function ImageUploaderInner({ name, control, error, multiple = false, maxFiles = 5, accept = ALLOWED_TYPES.join(',') }) {
-  const [previews, setPreviews] = useState([]);
-  const { field, fieldState } = useController({ name, control });
+/* Uploads photos or a video as soon as they are chosen. onBusy keeps the form from
+   being saved halfway; onPoster gets the still picture made from a video. */
+export default function ImageUploader({ name, control, error, kind = 'image', multiple = false, onBusy, onPoster }) {
+  const { field } = useController({ name, control });
+  const [busy, setBusy] = useState(false);
+  const k = KINDS[kind];
+  const items = (multiple ? field.value ?? [] : [field.value]).filter(urlOf);
 
-  const handleFiles = async (files) => {
-    const validFiles = [];
-    const newPreviews = [];
-
-    for (const file of files) {
-      if (!accept.split(',').includes(file.type)) {
-        alert(`${file.name}: Invalid file type. Allowed: JPG, PNG, WebP, GIF`);
-        continue;
-      }
-      if (file.size > MAX_FILE_SIZE) {
-        alert(`${file.name}: File size exceeds 5MB limit`);
-        continue;
-      }
-      validFiles.push(file);
-      newPreviews.push(URL.createObjectURL(file));
-    }
-
-    if (multiple) {
-      const current = field.value || [];
-      if (current.length + validFiles.length > maxFiles) {
-        alert(`Maximum ${maxFiles} files allowed`);
-        validFiles.forEach((_, i) => URL.revokeObjectURL(newPreviews[i]));
-        return;
-      }
-      // Upload each file to Cloudinary and get URLs
-      const uploadedFiles = await Promise.all(validFiles.map(async (file) => {
-        const formData = new FormData();
-        formData.append('file', file);
-        try {
-          const res = await api.post('/admin/upload-image', formData);
-          // Response shape: { success: true, data: { url: secure_url, publicId: public_id } }
-          const data = res.data;
-          if (res.status === 200 && data?.data?.url) return data.data;
-        } catch (e) {
-          // Handle error response from backend
-          if (e.response && e.response?.data?.message) {
-            console.error('Upload error:', e.response.data.message);
-          } else {
-            console.error('Upload error:', e);
-          }
-        }
-        // Fallback: return object URL if upload fails
-        return { url: URL.createObjectURL(file), publicId: null };
-      }));
-      // uploadedFiles is already an array of {url, publicId} objects
-      field.onChange(uploadedFiles);
-      setPreviews((prev) => [...prev, ...newPreviews]);
-    } else {
-      // Upload single file to Cloudinary
-      const file = validFiles[0];
-      if (!file) return;
-
-      const formData = new FormData();
-      formData.append('file', file);
+  const choose = async (e) => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    const good = files.filter((f) => {
+      const ok = k.accept.split(',').includes(f.type) && f.size <= k.limit * 1024 * 1024;
+      if (!ok) toast.error(`${f.name} cannot be used. Please choose ${k.help}.`);
+      return ok;
+    });
+    if (!good.length) return;
+    setBusy(true);
+    onBusy?.(true);
+    const done = [];
+    for (const f of good) {
       try {
-        const res = await api.post('/admin/upload-image', formData);
-        // Response shape: { success: true, data: { url: secure_url, publicId: public_id } }
-        const data = res.data;
-        if (res.status === 200 && data?.data?.url) {
-          field.onChange(data.data);
-          setPreviews([newPreviews[0]]);
-          return;
-        }
-      } catch (e) {
-        // Handle error response from backend
-        if (e.response && e.response?.data?.message) {
-          console.error('Upload error:', e.response.data.message);
-        } else {
-          console.error('Upload error:', e);
-        }
+        const body = new FormData();
+        body.append('file', f);
+        done.push((await api.post(k.url, body)).data.data);
+      } catch (err) {
+        toast.error(err.response?.data?.message || `The ${k.word} could not be uploaded. Please try again.`);
       }
-      // Fallback: return object URL if upload fails
-      field.onChange({ url: URL.createObjectURL(file), publicId: null });
-      setPreviews([newPreviews[0]]);
     }
-  };
-
-  const handleChange = (e) => {
-    const files = Array.from(e.target.files);
-    if (files.length > 0) {
-      handleFiles(files);
+    if (done.length) {
+      field.onChange(multiple ? [...items, ...done] : done[0]);
+      if (done[0].poster) onPoster?.(done[0].poster);
     }
+    setBusy(false);
+    onBusy?.(false);
   };
-
-  const removeFile = (index) => {
-    URL.revokeObjectURL(previews[index]);
-    setPreviews((prev) => prev.filter((_, i) => i !== index));
-    // Always set the field value to null when removing an image
-    if (multiple) {
-      field.onChange([]);
-    } else {
-      field.onChange(null);
-    }
-  };
-
-  // the photo already saved on the item being edited
-  const saved = !multiple && previews.length === 0 ? (typeof field.value === 'string' ? field.value : field.value?.url) : '';
+  const remove = (i) => field.onChange(items.filter((_, n) => n !== i));
 
   return (
     <div className="space-y-3">
-      {saved && <img src={saved} alt="Current photo" className="max-h-40 rounded-lg border border-slate-200" />}
-      <label className="flex flex-col items-start justify-center w-full min-h-[120px] border-2 border-dashed rounded-xl p-6 text-center transition-colors hover:border-red-400 hover:bg-red-50 cursor-pointer group relative" htmlFor={`${name}-input`}>
-        <input
-          id={`${name}-input`}
-          type="file"
-          accept={accept}
-          multiple={multiple}
-          onChange={handleChange}
-          className="absolute inset-0 opacity-0 cursor-pointer"
-        />
-        <div className="flex flex-col items-center gap-2 relative z-10">
-          <Upload className="h-8 w-8 text-slate-400 group-hover:text-red-500 transition-colors" />
-          <p className="text-sm font-medium text-slate-600 group-hover:text-red-600">
-            {multiple ? 'Click or drag to upload images' : 'Click or drag to upload image'}
-          </p>
-          <p className="text-xs text-slate-400">Max 5MB per file. {multiple ? `Max ${maxFiles} files.` : ''}</p>
-        </div>
-      </label>
-
-      {previews.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-          {previews.map((preview, index) => (
-            <div key={index} className="relative aspect-square rounded-lg overflow-hidden border border-slate-200 bg-slate-50 group">
-              <img src={preview} alt={`Preview ${index + 1}`} className="w-full h-full object-cover" />
-              <button
-                type="button"
-                onClick={() => removeFile(index)}
-                className="absolute top-1 right-1 p-1 rounded-full bg-white/90 backdrop-blur-sm text-slate-500 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity"
-                aria-label="Remove image"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      {items.length > 0 && (
+        <ul className="flex flex-wrap gap-3">
+          {items.map((v, i) => (
+            <li key={urlOf(v)}>
+              {kind === 'video'
+                ? <video src={urlOf(v)} controls preload="metadata" className="h-56 rounded-lg border border-slate-200 bg-slate-900" />
+                : <img src={urlOf(v)} alt="Current" className="h-36 max-w-full rounded-lg border border-slate-200 bg-slate-50 object-contain" />}
+              {multiple && items.length > 1 && <button type="button" onClick={() => remove(i)} className="mt-1 text-sm font-medium text-red-600 hover:underline">Remove</button>}
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-
+      <label className={`flex cursor-pointer items-center gap-3 rounded-lg border border-dashed px-4 py-3 text-sm hover:border-red-400 hover:bg-red-50 ${error ? 'border-red-300 bg-red-50' : 'border-slate-300'} ${busy ? 'pointer-events-none opacity-60' : ''}`}>
+        {busy ? <Loader2 className="h-5 w-5 animate-spin text-red-600" /> : <Upload className="h-5 w-5 text-slate-500" />}
+        <span><span className="font-medium text-slate-800">{busy ? 'Uploading…' : `${items.length && !multiple ? 'Change' : 'Choose a'} ${k.word}`}</span> <span className="text-slate-500">{k.help}</span></span>
+        <input type="file" accept={k.accept} multiple={multiple} disabled={busy} onChange={choose} className="sr-only" aria-label={`${items.length ? 'Change' : 'Choose'} ${k.word}`} />
+      </label>
       {error && <p className="text-sm text-red-500">{error.message}</p>}
     </div>
   );
-}
-
-export default function ImageUploader(props) {
-  return <Controller name={props.name} control={props.control} render={({ field, fieldState }) => <ImageUploaderInner {...props} field={field} fieldState={fieldState} />} />;
 }

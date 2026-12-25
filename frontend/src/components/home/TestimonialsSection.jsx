@@ -1,33 +1,26 @@
 import { useRef, useState } from "react";
 import { Play } from "lucide-react";
 import SectionTitle from "../common/SectionTitle";
+import { useVoices } from "../../hooks/useContent";
 
-/* A wall of real voices and photos from one class: three videos, three quotes and four
-   photos. Quotes are the people's own words from the videos, in English. Add a person only
-   with written permission (a parent's for a child), and never with a child's name. */
+/* A wall of real voices and photos: videos, quotes and photos, edited in the admin
+   panel. Items fill the wall in their order; "wide" and "tall" photos take two places.
+   Add a person only with written permission (a parent's for a child), and never with a
+   child's name. */
 const CELL = "relative overflow-hidden rounded-2xl w-[78%] h-[340px] shrink-0 snap-center sm:w-auto sm:h-auto sm:min-h-[300px]";
-const WALL = [
-    { type: "video", id: "student-2", who: "Student", place: "lg:col-start-1 lg:row-start-1" },
-    { type: "quote", text: "The children got to learn so much, and Sir guided them very well.", who: "Parent", look: "bg-white text-slate-900 border-2 border-slate-300", place: "lg:col-start-2 lg:row-start-1" },
-    { type: "photo", id: "led-circuit", text: "Their LED circuit lights up.", place: "sm:col-span-2 lg:col-start-1 lg:row-start-2" },
-    { type: "photo", id: "smart-dustbin", text: "Testing a smart dustbin for dry and wet waste.", place: "sm:row-span-2 lg:col-start-3 lg:row-start-1", focus: "object-[30%_100%]" },
-    { type: "video", id: "parent-student", who: "Parent and student", place: "lg:col-start-4 lg:row-start-1" },
-    { type: "quote", text: "Arduino, breadboard, LDR, IR receiver, transmitter… we learnt all of it.", who: "Student", look: "bg-navy-900 text-white", place: "lg:col-start-4 lg:row-start-2" },
-    { type: "quote", text: "He made it fun, and that is how we learnt.", who: "Student", look: "bg-red-600 text-white", place: "lg:col-start-1 lg:row-start-3" },
-    { type: "video", id: "student-1", who: "Student", place: "lg:col-start-3 lg:row-start-3" },
-    { type: "photo", id: "rock-paper-scissors", text: "Showing their Rock, Paper, Scissors game.", place: "lg:col-start-2 lg:row-start-3" },
-    { type: "photo", id: "smart-window", text: "Getting the Smart Window ready.", place: "lg:col-start-4 lg:row-start-3" },
-];
+const SHAPE = { wide: "sm:col-span-2", tall: "sm:row-span-2" };
+const LOOKS = ["bg-white text-slate-900 border-2 border-slate-300", "bg-navy-900 text-white", "bg-red-600 text-white"];
+const FOCUS = { "/images/voices/smart-dustbin.webp": "30% 100%" };
 
 function Video({ item }) {
     const video = useRef(null);
     const [open, setOpen] = useState(false);
     return (
-        <li className={`${CELL} bg-navy-900 ${item.place}`}>
+        <li className={`${CELL} bg-navy-900 ${SHAPE[item.shape] ?? ""}`}>
             <video
                 ref={video}
-                src={`/videos/${item.id}.mp4`}
-                poster={`/videos/${item.id}.webp`}
+                src={item.video}
+                poster={item.image ?? undefined}
                 preload="none"
                 playsInline
                 controls={open}
@@ -51,28 +44,31 @@ function Video({ item }) {
 }
 
 const Quote = ({ item }) => (
-    <li className={`${CELL} flex flex-col justify-between p-6 ${item.look} ${item.place}`}>
+    <li className={`${CELL} flex flex-col justify-between p-6 ${item.look} ${SHAPE[item.shape] ?? ""}`}>
         <p className="text-balance -indent-[0.45em] text-xl font-bold leading-snug xl:text-2xl xl:leading-snug">“{item.text}”</p>
         <p className="mt-6 text-[15px] font-semibold opacity-85">{item.who}</p>
     </li>
 );
 
 const Photo = ({ item }) => (
-    <li className={`${CELL} bg-slate-200 ${item.place}`}>
-        <img src={`/images/voices/${item.id}.webp`} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover ${item.focus ?? ""}`} />
+    <li className={`${CELL} bg-slate-200 ${SHAPE[item.shape] ?? ""}`}>
+        <img src={item.image} alt="" loading="lazy" style={{ objectPosition: FOCUS[item.image] }} className="absolute inset-0 h-full w-full object-cover" />
         <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-black/0 p-5 pt-16 text-balance text-base font-bold leading-snug text-white">{item.text}</p>
     </li>
 );
 
-const CARDS = { video: Video, quote: Quote, photo: Photo };
+const CARDS = { video: Video, text: Quote, photo: Photo };
 
 function TestimonialsSection() {
+    const voices = useVoices();
+    if (!voices.length) return null;
+    const quotes = voices.filter((v) => v.type === "text");
     return (
         <section id="testimonials" className="band-y overflow-hidden bg-mist">
             <div className="band-x">
-                <SectionTitle before="In Their" red="Own Words" text="Two students, and a mother with her son, from our Arduino Master Class." />
-                <ul aria-label="Videos, quotes and photos from the class" className="band-gap -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
-                    {WALL.map((item) => { const Card = CARDS[item.type]; return <Card key={item.id || item.text} item={item} />; })}
+                <SectionTitle before="In Their" red="Own Words" text="From the students and parents in our classes." />
+                <ul aria-label="Videos, quotes and photos from our classes" className="band-gap -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:grid-flow-row-dense lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
+                    {voices.map((item) => { const Card = CARDS[item.type]; return <Card key={item.id} item={{ ...item, look: LOOKS[quotes.indexOf(item) % LOOKS.length] }} />; })}
                 </ul>
             </div>
         </section>

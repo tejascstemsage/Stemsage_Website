@@ -1,27 +1,15 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import DemoBand from "../components/common/DemoBand";
 import Footer from "../components/common/Footer";
 import PageTop from "../components/common/PageTop";
 import ProductCard from "../components/common/ProductCard";
 import SectionTitle from "../components/common/SectionTitle";
-import { titleKey } from "../data/catalog";
-import { COURSE_GROUPS } from "../data/navigation";
-import { useCatalog } from "../hooks/useCatalog";
-import { getCourses } from "../services/courseService";
+import { formatPrice } from "../data/catalog";
+import { useCourses, useProducts } from "../hooks/useContent";
 
 function Courses() {
-    const [courses, setCourses] = useState([]);
-    const main = useCatalog().items.filter((p) => p.course);
-
-    // courses added in the admin panel
-    useEffect(() => {
-        let live = true;
-        getCourses().then((rows) => { if (live && rows) setCourses(rows); }).catch(() => {});
-        return () => { live = false; };
-    }, []);
-    const known = new Set(main.map((p) => titleKey(p.title)));
-    const more = courses.filter((c) => !known.has(titleKey(c.title)));
+    const main = useProducts().filter((p) => p.course);
+    const { full: more, groups } = useCourses();
 
     return (
         <main className="overflow-x-hidden bg-white">
@@ -44,7 +32,10 @@ function Courses() {
                                     <h3 className="text-2xl font-extrabold leading-tight tracking-tight">{c.title}</h3>
                                     {[c.level, c.duration, c.mode].some(Boolean) && <p className="mt-2 text-[15px] font-semibold text-red-600">{[c.level, c.duration, c.mode].filter(Boolean).join(", ")}</p>}
                                     <p className="mb-6 mt-3 text-base leading-relaxed text-slate-600">{c.description}</p>
-                                    <Link to="/contact" state={{ course: c.title }} className="btn btn-line btn-sm mt-auto">Enquire Now</Link>
+                                    <div className="mt-auto flex w-full flex-wrap items-center justify-between gap-3">
+                                        <Link to="/contact" state={{ course: c.title }} className="btn btn-line btn-sm">Enquire Now</Link>
+                                        {c.showPrice && c.price > 0 && <p className="text-lg font-extrabold tracking-tight">{formatPrice(c.price)}</p>}
+                                    </div>
                                 </li>
                             ))}
                         </ul>
@@ -56,7 +47,7 @@ function Courses() {
                 <div className="band-x">
                     <SectionTitle align="left" before="Short Courses" red="and Workshops" text="Choose one and tell us about your students. We will reply with the details and dates." />
                     <div className="band-gap grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                        {COURSE_GROUPS.slice(1).map((g) => (
+                        {groups.map((g) => (
                             <div key={g.title} className="rounded-2xl border-2 border-slate-300 bg-white p-6">
                                 <h3 className="text-xl font-extrabold tracking-tight">{g.title}</h3>
                                 <ul className="mt-3">

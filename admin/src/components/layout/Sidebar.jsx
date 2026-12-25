@@ -8,7 +8,6 @@ import {
   Newspaper,
   Image,
   Building2,
-  Compass,
   FileText,
   Mail,
   Users
@@ -23,7 +22,6 @@ const navItems = [
   { path: '/news', label: 'News', icon: Newspaper },
   { path: '/gallery', label: 'Gallery', icon: Image },
   { path: '/associations', label: 'Associations', icon: Building2 },
-  { path: '/innovations', label: 'Innovations', icon: Compass },
   { path: '/blogs', label: 'Blogs', icon: FileText },
   { path: '/messages', label: 'Messages', icon: Mail },
   { path: '/users', label: 'Users', icon: Users },

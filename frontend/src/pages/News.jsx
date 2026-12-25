@@ -1,7 +1,7 @@
 import Footer from "../components/common/Footer";
 import SectionTitle from "../components/common/SectionTitle";
 import NewsCard from "../components/news/NewsCard";
-import { useNews } from "../hooks/useNews";
+import { useNews } from "../hooks/useContent";
 
 function News() {
     const items = useNews();

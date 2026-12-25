@@ -2,16 +2,18 @@ import SectionTitle from "../common/SectionTitle";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { productImage } from "../../data/catalog";
-import { useCatalog } from "../../hooks/useCatalog";
+import { useProducts } from "../../hooks/useContent";
 
 /* One product at a time. The section takes the photos' own background colour, so
    each product stands on the page instead of inside a picture box. */
 function OurProducts() {
-    const { items } = useCatalog();
-    const [at, setAt] = useState(0);
+    const items = useProducts().filter((p) => p.home);
+    const [chosen, setAt] = useState(0);
+    const at = Math.min(chosen, Math.max(0, items.length - 1));
     const tabs = useRef(null);
     const touch = useRef(null);
+
+    if (!items.length) return null;
 
     const show = (i) => {
         const n = (i + items.length) % items.length;
@@ -36,7 +38,7 @@ function OurProducts() {
                     {items.map((p, i) => (
                         <button key={p.slug} type="button" role="tab" id={`tab-${p.slug}`} aria-selected={i === at} aria-controls={`panel-${p.slug}`} onClick={() => show(i)}
                             className={`-mb-px shrink-0 whitespace-nowrap border-b-[3px] pb-3.5 pt-2 text-[15px] font-bold transition-colors sm:text-base ${i === at ? "border-red-600 text-slate-900" : "border-transparent text-slate-600 hover:text-slate-900"}`}>
-                            {p.short ?? p.title}
+                            {p.short}
                         </button>
                     ))}
                 </div>
@@ -50,8 +52,8 @@ function OurProducts() {
                             <div key={p.slug} role="tabpanel" id={`panel-${p.slug}`} aria-labelledby={`tab-${p.slug}`} inert={!on}
                                 className={`col-start-1 row-start-1 grid content-start items-center gap-x-10 lg:content-center transition-opacity duration-500 lg:grid-cols-[1.55fr_1fr] ${on ? "opacity-100" : "pointer-events-none opacity-0 max-lg:hidden"}`}>
                                 <div className={`product-photo -mx-5 self-start transition-transform duration-700 ease-out sm:-mx-8 lg:mr-0 lg:self-center ${on ? "" : "translate-x-8"}`}>
-                                    <img src={productImage(p.slug)} srcSet={`${productImage(p.slug, true)} 900w, ${productImage(p.slug)} 1881w`} sizes="(min-width: 1024px) 860px, 100vw"
-                                        alt={p.title} width="1881" height="836" loading="lazy" className="block w-full" />
+                                    <img src={p.photo.src} srcSet={p.photo.set} sizes="(min-width: 1024px) 860px, 100vw"
+                                        alt={p.title} width="1881" height="836" loading="lazy" className={`block aspect-[9/4] w-full ${p.photo.ready ? "object-cover" : "object-contain p-4"}`} />
                                 </div>
                                 <div className="flex flex-col self-start pb-4 pt-4 lg:self-center lg:py-6">
                                     <h3 className="text-3xl font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-4xl">{p.title}</h3>

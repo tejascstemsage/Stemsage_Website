@@ -29,6 +29,7 @@ function createCrudRoutes(Model, options = {}) {
   // Admin routes (protected by auth + requireAdmin)
   // Mounted at /api/admin/<name> by the caller
   const adminRouter = express.Router();
+  adminRouter.use((req, res, next) => { req.modelName = modelName; next(); });
 
   // Reorder must be declared BEFORE :id to avoid collision
   adminRouter.post('/reorder', protect, requireAdmin, factory.reorder(Model));

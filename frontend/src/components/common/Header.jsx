@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
 import { ChevronDown, CircleUser, Menu, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import { productImage } from "../../data/catalog";
 import { PHONE } from "../../data/company";
-import { COURSE_GROUPS, NAV, NEWS_LINKS, PRODUCT_LINKS, SERVICE_LINKS } from "../../data/navigation";
+import { NAV, NEWS_LINKS } from "../../data/navigation";
+import { useCourses, useProducts, useServices } from "../../hooks/useContent";
 
 const LINK = "font-bold text-slate-900 underline-offset-4 hover:text-red-600 hover:underline";
 
@@ -24,14 +24,14 @@ function TextLinks({ links }) {
     );
 }
 
-function ProductLinks() {
+function ProductLinks({ links }) {
     return (
         <ul className="grid grid-cols-6 gap-5">
-            {PRODUCT_LINKS.map((p) => (
+            {links.slice(0, 6).map((p) => (
                 <li key={p.slug}>
                     <Link to={p.to} className="group block">
                         <span className="block overflow-hidden rounded-xl bg-[#FDECEB]">
-                            <img src={productImage(p.slug, true)} alt="" className="aspect-[9/4] w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                            <img src={p.photo.small} alt="" className={`aspect-[9/4] w-full transition-transform duration-300 group-hover:scale-105 ${p.photo.ready ? "object-cover" : "object-contain"}`} />
                         </span>
                         <span className="mt-3 block text-base font-bold leading-snug tracking-tight text-slate-900 underline-offset-4 group-hover:text-red-600 group-hover:underline">{p.label}</span>
                     </Link>
@@ -41,10 +41,10 @@ function ProductLinks() {
     );
 }
 
-function CourseLinks() {
+function CourseLinks({ groups }) {
     return (
-        <div className="grid grid-cols-5 gap-x-10">
-            {COURSE_GROUPS.map((g) => (
+        <div className="grid grid-cols-5 gap-x-10 gap-y-8">
+            {groups.map((g) => (
                 <div key={g.title}>
                     <p className="text-sm font-bold text-red-600">{g.title}</p>
                     <ul className="mt-3 space-y-2.5">
@@ -56,15 +56,22 @@ function CourseLinks() {
     );
 }
 
-const PANELS = {
-    services: <TextLinks links={SERVICE_LINKS} />,
-    products: <ProductLinks />,
-    courses: <CourseLinks />,
-    news: <TextLinks links={NEWS_LINKS} />,
-};
-const PHONE_LINKS = { services: SERVICE_LINKS, products: PRODUCT_LINKS, courses: COURSE_GROUPS.flatMap((g) => g.links), news: NEWS_LINKS };
+/* What each menu holds, from the same admin content as the pages. */
+function useMenus() {
+    const services = useServices().map((s) => ({ label: s.title, text: s.menuText, to: `/services#${s.id}` }));
+    const products = useProducts();
+    const { groups } = useCourses();
+    const items = products.filter((p) => p.home).map((p) => ({ label: p.short, slug: p.slug, photo: p.photo, to: `/store#${p.slug}` }));
+    const main = products.filter((p) => p.course).map((p) => ({ label: p.title, to: `/courses#${p.slug}` }));
+    const courses = [{ title: "Main Programs", links: main }, ...groups].filter((g) => g.links.length);
+    return {
+        panels: { services: <TextLinks links={services} />, products: <ProductLinks links={items} />, courses: <CourseLinks groups={courses} />, news: <TextLinks links={NEWS_LINKS} /> },
+        phone: { services, products: items, courses: courses.flatMap((g) => g.links), news: NEWS_LINKS },
+    };
+}
 
 function Header() {
+    const menus = useMenus();
     const { isAuthenticated, user } = useAuth();
     const { pathname, hash, key } = useLocation();
     const how = useNavigationType();
@@ -171,7 +178,7 @@ function Header() {
                     <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 top-[73px] hidden bg-navy-900/35 lg:block" />
                     <div onPointerEnter={(e) => hover(e, panel.panel, 0)} className="absolute inset-x-0 top-full hidden max-h-[calc(100vh-73px)] overflow-y-auto border-t border-slate-200 bg-white lg:block">
                         <div key={panel.panel} className="menu-in band-x py-9">
-                            {PANELS[panel.panel]}
+                            {menus.panels[panel.panel]}
                             {panel.all && (
                                 <p className="mt-8 border-t border-slate-200 pt-5"><Link to={panel.to} className={LINK}>{panel.all}</Link></p>
                             )}
@@ -197,7 +204,7 @@ function Header() {
                                         ) : <Link to={n.to} onClick={() => closeAll()} className={row}>{n.label}</Link>}
                                         {on && (
                                             <ul className="pb-4">
-                                                {PHONE_LINKS[n.panel].map((l) => <li key={l.label}><Link to={l.to} state={l.state} onClick={() => closeAll()} className="flex min-h-11 items-center py-1.5 text-[17px] font-medium leading-snug text-slate-700">{l.label}</Link></li>)}
+                                                {menus.phone[n.panel].map((l) => <li key={l.label}><Link to={l.to} state={l.state} onClick={() => closeAll()} className="flex min-h-11 items-center py-1.5 text-[17px] font-medium leading-snug text-slate-700">{l.label}</Link></li>)}
                                                 {n.all && <li><Link to={n.to} onClick={() => closeAll()} className="flex min-h-11 items-center text-[17px] font-bold text-red-600">{n.all}</Link></li>}
                                             </ul>
                                         )}

@@ -1,17 +1,18 @@
 const cloudinary = require('../config/cloudinary');
 
 /**
- * Uploads an image buffer to Cloudinary.
+ * Uploads an image or video buffer to Cloudinary.
  * @param {Buffer} fileBuffer - Image file buffer from multer memory storage.
  * @param {string} [folder='stemsage/profile-pictures'] - Target Cloudinary folder.
+ * @param {'image'|'video'} [type]
  * @returns {Promise<Object>} Resolves with Cloudinary upload result containing secure_url and public_id.
  */
-const uploadToCloudinary = (fileBuffer, folder = 'stemsage/profile-pictures') => {
+const uploadToCloudinary = (fileBuffer, folder = 'stemsage/profile-pictures', type = 'image') => {
   return new Promise((resolve, reject) => {
     const uploadStream = cloudinary.uploader.upload_stream(
       {
         folder,
-        resource_type: 'image'
+        resource_type: type
       },
       (error, result) => {
         if (error) {
@@ -69,12 +70,13 @@ const deleteFromCloudinary = async (imageUrl) => {
 /**
  * Deletes an asset by its Cloudinary public_id (exact, no URL parsing).
  * @param {string} publicId
+ * @param {'image'|'video'} [type]
  * @returns {Promise<boolean>}
  */
-const deleteByPublicId = async (publicId) => {
+const deleteByPublicId = async (publicId, type = 'image') => {
   if (!publicId || typeof publicId !== 'string') return false;
   try {
-    const result = await cloudinary.uploader.destroy(publicId, { resource_type: 'image' });
+    const result = await cloudinary.uploader.destroy(publicId, { resource_type: type });
     return result.result === 'ok';
   } catch (error) {
     console.error('Error deleting Cloudinary asset:', error.message);
@@ -86,9 +88,4 @@ module.exports = {
   uploadToCloudinary,
   deleteFromCloudinary,
   deleteByPublicId
-};
-
-module.exports = {
-  uploadToCloudinary,
-  deleteFromCloudinary
 };

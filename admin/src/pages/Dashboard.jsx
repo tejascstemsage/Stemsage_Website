@@ -8,7 +8,6 @@ import {
   Newspaper,
   Image,
   Building2,
-  Compass,
   FileText,
   Mail,
   Loader2,
@@ -26,7 +25,6 @@ const statCards = [
   { key: 'news', label: 'News', icon: Newspaper, color: 'bg-orange-100 text-orange-600', path: '/news' },
   { key: 'gallery', label: 'Gallery', icon: Image, color: 'bg-pink-100 text-pink-600', path: '/gallery' },
   { key: 'associations', label: 'Associations', icon: Building2, color: 'bg-cyan-100 text-cyan-600', path: '/associations' },
-  { key: 'innovations', label: 'Innovations', icon: Compass, color: 'bg-indigo-100 text-indigo-600', path: '/innovations' },
   { key: 'blogs', label: 'Blogs', icon: FileText, color: 'bg-teal-100 text-teal-600', path: '/blogs' },
 ];
 

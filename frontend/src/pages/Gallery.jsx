@@ -1,28 +1,21 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import DemoBand from "../components/common/DemoBand";
 import Footer from "../components/common/Footer";
 import PageTop from "../components/common/PageTop";
 import Album from "../components/gallery/Album";
 import PhotoViewer from "../components/gallery/PhotoViewer";
-import { ALBUMS, withUploads, yearOf } from "../data/gallery";
-import { getGalleryImages } from "../services/galleryService";
+import { yearOf } from "../data/gallery";
+import { useGallery } from "../hooks/useContent";
 
 /* How wide a row of photos is compared to its height: fewer photos in a row on phones. */
 const rowShape = () => (window.innerWidth < 640 ? 1.9 : window.innerWidth < 1024 ? 2.9 : 3.9);
 const onResize = (fn) => { window.addEventListener("resize", fn); return () => window.removeEventListener("resize", fn); };
 
 function Gallery() {
-    const [albums, setAlbums] = useState(ALBUMS);
+    const albums = useGallery();
     const [year, setYear] = useState("All");
     const [open, setOpen] = useState(null); // { album, start }
     const target = useSyncExternalStore(onResize, rowShape);
-
-    // photos added in the admin panel
-    useEffect(() => {
-        let live = true;
-        getGalleryImages().then((rows) => { if (live) setAlbums(withUploads(rows)); }).catch(() => {});
-        return () => { live = false; };
-    }, []);
 
     const years = [...new Set(albums.map(yearOf).filter(Boolean))].sort().reverse();
     const shown = albums.filter((a) => year === "All" || yearOf(a) === year);

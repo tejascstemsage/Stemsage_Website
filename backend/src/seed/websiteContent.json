@@ -1,0 +1,817 @@
+{
+  "products": [
+    {
+      "key": "my-stem-box",
+      "slug": "my-stem-box",
+      "title": "My STEM Box",
+      "shortTitle": "",
+      "price": 2999,
+      "category": "Kits",
+      "images": [
+        {
+          "url": "https://stemsage.cc/images/products/my-stem-box.webp"
+        }
+      ],
+      "features": [
+        "20+ Hands-On STEM Activities",
+        "5 Core Subjects Covered",
+        "Step-by-Step Activity Manuals",
+        "Self-Learning Video Tutorials"
+      ],
+      "tags": [
+        "STEM",
+        "Science",
+        "Physics",
+        "Chemistry",
+        "Biology",
+        "Math"
+      ],
+      "isCourse": false,
+      "showOnHome": true,
+      "order": 1
+    },
+    {
+      "key": "my-innovation-box",
+      "slug": "my-innovation-box",
+      "title": "My Innovation Box",
+      "shortTitle": "",
+      "price": 4999,
+      "category": "Kits",
+      "images": [
+        {
+          "url": "https://stemsage.cc/images/products/my-innovation-box.webp"
+        }
+      ],
+      "features": [
+        "200+ Buildable Projects",
+        "40 Essential Components",
+        "Digital Project Manuals",
+        "Self-Learning Resources"
+      ],
+      "tags": [
+        "Robotics",
+        "IoT",
+        "Electronics",
+        "Arduino",
+        "Programming"
+      ],
+      "isCourse": false,
+      "showOnHome": true,
+      "order": 2
+    },
+    {
+      "key": "smart-mont-lab",
+      "slug": "smart-mont-lab",
+      "title": "Smart Mont Lab",
+      "shortTitle": "",
+      "price": 0,
+      "category": "Labs",
+      "images": [
+        {
+          "url": "https://stemsage.cc/images/products/smart-mont-lab.webp"
+        }
+      ],
+      "features": [
+        "20+ Big Activity Sets",
+        "12 STEM Activities per Year for Each Grade",
+        "Nursery, LKG & UKG Curriculum",
+        "Child-Friendly Furniture & Learning Materials"
+      ],
+      "tags": [
+        "Montessori",
+        "Early Education",
+        "STEM",
+        "Lab Setup"
+      ],
+      "isCourse": false,
+      "showOnHome": true,
+      "order": 3
+    },
+    {
+      "key": "smart-maker-space",
+      "slug": "smart-maker-space",
+      "title": "Smart Maker Space",
+      "shortTitle": "",
+      "price": 0,
+      "category": "Labs",
+      "images": [
+        {
+          "url": "https://stemsage.cc/images/products/smart-maker-space.webp"
+        }
+      ],
+      "features": [
+        "Dedicated Innovation & Maker Space Setup",
+        "Robotics & Electronics Project Development",
+        "IoT & Smart Technology Exploration",
+        "3D Printing & Rapid Prototyping",
+        "Customizable Lab Setup for Schools & Colleges"
+      ],
+      "tags": [
+        "Schools",
+        "Innovation",
+        "Robotics and AI",
+        "Lab Setup",
+        "Engineering"
+      ],
+      "isCourse": false,
+      "showOnHome": true,
+      "order": 4
+    },
+    {
+      "key": "yearlong-robotics",
+      "slug": "yearlong-robotics",
+      "title": "Yearlong Robotics & Physical AI Curriculum",
+      "shortTitle": "Yearlong Curriculum",
+      "price": 0,
+      "category": "Programs",
+      "images": [
+        {
+          "url": "https://stemsage.cc/images/products/yearlong-robotics.webp"
+        }
+      ],
+      "features": [
+        "10 Hands-On Learning Activities",
+        "Group-Based Robotics Kits",
+        "Teacher Training & Orientation",
+        "LMS Access & Digital Learning Resources",
+        "Dedicated STEMSAGE Host Trainer",
+        "School-Customized Curriculum"
+      ],
+      "tags": [
+        "Robotics",
+        "Physical AI",
+        "STEM Education",
+        "School Curriculum",
+        "Robotics Kits",
+        "Experiential Learning"
+      ],
+      "isCourse": true,
+      "showOnHome": true,
+      "order": 5
+    },
+    {
+      "key": "arduino-master-class",
+      "slug": "arduino-master-class",
+      "title": "Arduino Master Class",
+      "shortTitle": "",
+      "price": 0,
+      "category": "Programs",
+      "images": [
+        {
+          "url": "https://stemsage.cc/images/products/arduino-master-class.webp"
+        }
+      ],
+      "features": [
+        "20+ Hands-On Projects",
+        "Electronics & Embedded Systems Fundamentals",
+        "Arduino Programming & Circuit Design",
+        "5-Phase Structured Learning Program",
+        "Approximately 20 Hours of Training",
+        "On-Campus Implementation",
+        "Certificate-Based Learning Program"
+      ],
+      "tags": [
+        "Arduino",
+        "Robotics",
+        "Electronics",
+        "Embedded Systems",
+        "Coding",
+        "Automation"
+      ],
+      "isCourse": true,
+      "showOnHome": true,
+      "order": 6
+    }
+  ],
+  "services": [
+    {
+      "key": "curriculums",
+      "title": "Curriculums and Workshops",
+      "description": "Structured, hands-on learning programs in STEM, Robotics, Physical AI, Innovation, Aviation, and emerging technologies, designed to develop practical skills throughout the academic year.",
+      "summary": "A full year of hands-on lessons, or a short workshop. We plan it for your classes and can send a trainer to run it.",
+      "includes": [
+        "Robotics",
+        "Physical AI",
+        "STEM",
+        "Innovation",
+        "Aviation and Space",
+        "3D Printing and Design"
+      ],
+      "menuText": "Hands-on programs for the whole school year",
+      "image": "https://stemsage.cc/images/services/curriculums.webp",
+      "buttonText": "Explore Programs",
+      "link": "/courses",
+      "order": 1
+    },
+    {
+      "key": "lab",
+      "title": "Smart Lab Setup",
+      "description": "End-to-end lab setup solutions for schools and colleges, from STEM and Innovation Labs to advanced Engineering Labs, equipped with modern infrastructure, tools, and technology.",
+      "summary": "We set up the whole lab: furniture, tools and components, the curriculum, and training for your teachers.",
+      "includes": [
+        "STEM Lab",
+        "Robotics and Maker Space",
+        "3D Printing Lab",
+        "AI and Innovation Lab",
+        "Aviation and Space Lab",
+        "AR and VR Lab"
+      ],
+      "menuText": "STEM, innovation and engineering labs",
+      "image": "https://stemsage.cc/images/services/lab-setup.webp",
+      "buttonText": "Explore Lab Solutions",
+      "link": "/services#lab",
+      "order": 2
+    },
+    {
+      "key": "kits",
+      "title": "Smart Educational Kits",
+      "description": "Innovative, hands-on educational kits that make STEM concepts, electronics, robotics, and emerging technologies engaging, interactive, and accessible to learners.",
+      "summary": "Ready-to-use kits that let students build, test and understand, in class or at home.",
+      "includes": [
+        "Robotics Kits",
+        "STEM Kits",
+        "Arduino Kits",
+        "Montessori Lab Kits",
+        "Activity Books",
+        "3D Printers and Tools"
+      ],
+      "menuText": "Kits for STEM, electronics and robotics",
+      "image": "https://stemsage.cc/images/services/kits.webp",
+      "buttonText": "Explore Kits",
+      "link": "/store",
+      "order": 3
+    },
+    {
+      "key": "industrial",
+      "title": "Industrial Training Programs",
+      "description": "Industry-aligned technical training in Embedded Systems, Industrial IoT, Autonomous Robotics, ROS, VLSI, Industrial Automation, Drone Technology, and Advanced Circuit Design.",
+      "summary": "Project-based technical training for engineering students and institutes, matched to what industry uses.",
+      "includes": [
+        "Embedded Systems",
+        "Industrial IoT",
+        "Autonomous Robotics",
+        "ROS",
+        "VLSI",
+        "Industrial Automation",
+        "Drone Technology",
+        "Circuit Design"
+      ],
+      "menuText": "IoT, robotics, VLSI, drones and automation",
+      "image": "https://stemsage.cc/images/services/industrial.webp",
+      "buttonText": "Explore Training Programs",
+      "link": "/services#industrial",
+      "order": 4
+    },
+    {
+      "key": "teachers",
+      "title": "Teacher Capacity Building",
+      "description": "Professional development programs in STEM, AI, Robotics, IoT, Design Thinking, and innovative teaching methodologies.",
+      "summary": "Practical training for teachers, using the same kits and lessons they will use in class.",
+      "includes": [
+        "STEM",
+        "AI",
+        "Robotics",
+        "IoT",
+        "Design Thinking",
+        "Teaching Methods"
+      ],
+      "menuText": "Training that helps teachers teach STEM",
+      "image": "https://stemsage.cc/images/services/teachers.webp",
+      "buttonText": "Explore Training",
+      "link": "/services#teachers",
+      "order": 5
+    },
+    {
+      "key": "digital",
+      "title": "Digital Learning Ecosystem",
+      "description": "Self-learning platforms, tutorial videos, educational resources, and digital curriculums that support flexible, technology-driven learning.",
+      "summary": "Lessons that carry on after class, so students and teachers can learn at their own pace.",
+      "includes": [
+        "Self-Learning Platform",
+        "Video Tutorials",
+        "Learning Resources",
+        "Digital Curriculums"
+      ],
+      "menuText": "Self-learning videos, resources and platforms",
+      "image": "https://stemsage.cc/images/services/digital.webp",
+      "buttonText": "Explore Platforms",
+      "link": "/services#digital",
+      "order": 6
+    }
+  ],
+  "courses": [
+    {
+      "key": "short-1-1",
+      "title": "Basic Electronics",
+      "category": "Electronics",
+      "isShort": true,
+      "order": 101
+    },
+    {
+      "key": "short-1-2",
+      "title": "Fundamentals of Electronics",
+      "category": "Electronics",
+      "isShort": true,
+      "order": 102
+    },
+    {
+      "key": "short-1-3",
+      "title": "Digital Electronics",
+      "category": "Electronics",
+      "isShort": true,
+      "order": 103
+    },
+    {
+      "key": "short-2-1",
+      "title": "Play with Sensors",
+      "category": "Internet of Things",
+      "isShort": true,
+      "order": 201
+    },
+    {
+      "key": "short-2-2",
+      "title": "IoT Master Class",
+      "category": "Internet of Things",
+      "isShort": true,
+      "order": 202
+    },
+    {
+      "key": "short-2-3",
+      "title": "Industrial IoT Training",
+      "category": "Internet of Things",
+      "isShort": true,
+      "order": 203
+    },
+    {
+      "key": "short-3-1",
+      "title": "DIY Robotics",
+      "category": "Robotics",
+      "isShort": true,
+      "order": 301
+    },
+    {
+      "key": "short-3-2",
+      "title": "Advanced Robotics Master Class",
+      "category": "Robotics",
+      "isShort": true,
+      "order": 302
+    },
+    {
+      "key": "short-3-3",
+      "title": "Simulation Robotics Class",
+      "category": "Robotics",
+      "isShort": true,
+      "order": 303
+    },
+    {
+      "key": "short-4-1",
+      "title": "3D Designing Master Class",
+      "category": "3D Design",
+      "isShort": true,
+      "order": 401
+    },
+    {
+      "key": "short-4-2",
+      "title": "3D Animation Course",
+      "category": "3D Design",
+      "isShort": true,
+      "order": 402
+    }
+  ],
+  "news": [
+    {
+      "key": "orientation-2026",
+      "title": "Students get to know their Atal Tinkering Lab at R. C. Patel Secondary School, Shirpur",
+      "tag": "Orientation",
+      "date": "August 2026",
+      "image": "https://stemsage.cc/images/news/orientation.webp",
+      "link": "",
+      "order": 1
+    },
+    {
+      "key": "summer-camp-2026",
+      "title": "Girls build their own circuits at the H. R. Patel School summer camp",
+      "tag": "Summer Camp",
+      "date": "April 2026",
+      "image": "https://stemsage.cc/images/news/summer-camp.webp",
+      "link": "",
+      "order": 2
+    },
+    {
+      "key": "teacher-training-2026",
+      "title": "Teachers get hands-on with science models at our training in Bhekrai Mata",
+      "tag": "Teacher Training",
+      "date": "April 2026",
+      "image": "https://stemsage.cc/images/news/teacher-training.webp",
+      "link": "",
+      "order": 3
+    },
+    {
+      "key": "computer-vision-2026",
+      "title": "Students learn computer vision with block coding at R. C. Patel Secondary School",
+      "tag": "Summer Camp",
+      "date": "April 2026",
+      "image": "https://stemsage.cc/images/news/computer-vision.webp",
+      "link": "",
+      "order": 4
+    },
+    {
+      "key": "pune-bootcamp-2023",
+      "title": "Robotics bootcamp with Madari Veda in Pune",
+      "tag": "Bootcamp",
+      "date": "May 2023",
+      "image": "https://stemsage.cc/images/news/pune-bootcamp.webp",
+      "link": "",
+      "order": 5
+    },
+    {
+      "key": "robotics-camp-2023",
+      "title": "Arduino and robotics summer camp at Mukeshbhai R. Patel Military School",
+      "tag": "Summer Camp",
+      "date": "April 2023",
+      "image": "https://stemsage.cc/images/news/robotics-camp.webp",
+      "link": "",
+      "order": 6
+    }
+  ],
+  "gallery": [
+    {
+      "key": "orientation-stage",
+      "title": "Teachers and the STEMSAGE team with the students",
+      "event": "Atal Tinkering Lab Orientation",
+      "place": "R. C. Patel Secondary School, Shirpur",
+      "date": "August 2026",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/orientation-stage.webp",
+      "order": 101
+    },
+    {
+      "key": "orientation-talk",
+      "title": "A trainer explains what a GPS module does",
+      "event": "Atal Tinkering Lab Orientation",
+      "place": "R. C. Patel Secondary School, Shirpur",
+      "date": "August 2026",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/orientation-talk.webp",
+      "order": 102
+    },
+    {
+      "key": "orientation-lab",
+      "title": "The opening of the session in the lab",
+      "event": "Atal Tinkering Lab Orientation",
+      "place": "R. C. Patel Secondary School, Shirpur",
+      "date": "August 2026",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/orientation-lab.webp",
+      "order": 103
+    },
+    {
+      "key": "khambale-wiring",
+      "title": "Students connect a servo motor to an Arduino board",
+      "event": "Robotics and AI Summer Camp",
+      "place": "R. C. Patel Secondary School, Khambale",
+      "date": "April 2026",
+      "note": "The camp was in the Punya Nagari newspaper on 22 April 2026.",
+      "image": "https://stemsage.cc/images/gallery/khambale-wiring.webp",
+      "order": 201
+    },
+    {
+      "key": "khambale-voting",
+      "title": "A student shows the voting machine she made",
+      "event": "Robotics and AI Summer Camp",
+      "place": "R. C. Patel Secondary School, Khambale",
+      "date": "April 2026",
+      "note": "The camp was in the Punya Nagari newspaper on 22 April 2026.",
+      "image": "https://stemsage.cc/images/gallery/khambale-voting.webp",
+      "order": 202
+    },
+    {
+      "key": "khambale-girls",
+      "title": "Checking the wires together",
+      "event": "Robotics and AI Summer Camp",
+      "place": "R. C. Patel Secondary School, Khambale",
+      "date": "April 2026",
+      "note": "The camp was in the Punya Nagari newspaper on 22 April 2026.",
+      "image": "https://stemsage.cc/images/gallery/khambale-girls.webp",
+      "order": 203
+    },
+    {
+      "key": "khambale-class",
+      "title": "Learning to write code in the computer lab",
+      "event": "Robotics and AI Summer Camp",
+      "place": "R. C. Patel Secondary School, Khambale",
+      "date": "April 2026",
+      "note": "The camp was in the Punya Nagari newspaper on 22 April 2026.",
+      "image": "https://stemsage.cc/images/gallery/khambale-class.webp",
+      "order": 204
+    },
+    {
+      "key": "khambale-sensor",
+      "title": "A sensor circuit starts to work",
+      "event": "Robotics and AI Summer Camp",
+      "place": "R. C. Patel Secondary School, Khambale",
+      "date": "April 2026",
+      "note": "The camp was in the Punya Nagari newspaper on 22 April 2026.",
+      "image": "https://stemsage.cc/images/gallery/khambale-sensor.webp",
+      "order": 205
+    },
+    {
+      "key": "arduino-showcase",
+      "title": "Students with the projects they made",
+      "event": "Arduino Master Class",
+      "place": "M. R. Patel English Medium School",
+      "date": "April and May 2026",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/arduino-showcase.webp",
+      "order": 301
+    },
+    {
+      "key": "arduino-circuit",
+      "title": "Building the first circuits",
+      "event": "Arduino Master Class",
+      "place": "M. R. Patel English Medium School",
+      "date": "April and May 2026",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/arduino-circuit.webp",
+      "order": 302
+    },
+    {
+      "key": "arduino-lab",
+      "title": "Students at the front of the class with the trainer",
+      "event": "Arduino Master Class",
+      "place": "M. R. Patel English Medium School",
+      "date": "April and May 2026",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/arduino-lab.webp",
+      "order": 303
+    },
+    {
+      "key": "arduino-model",
+      "title": "Putting a working model together",
+      "event": "Arduino Master Class",
+      "place": "M. R. Patel English Medium School",
+      "date": "April and May 2026",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/arduino-model.webp",
+      "order": 304
+    },
+    {
+      "key": "arduino-team",
+      "title": "The STEMSAGE team at the project day",
+      "event": "Arduino Master Class",
+      "place": "M. R. Patel English Medium School",
+      "date": "April and May 2026",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/arduino-team.webp",
+      "order": 305
+    },
+    {
+      "key": "hrp-lesson",
+      "title": "A lesson in block coding",
+      "event": "Coding and Circuits Summer Camp",
+      "place": "H. R. Patel Girls School, Shirpur",
+      "date": "April 2026",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/hrp-lesson.webp",
+      "order": 401
+    },
+    {
+      "key": "hrp-blocks",
+      "title": "Placing the first block of a program",
+      "event": "Coding and Circuits Summer Camp",
+      "place": "H. R. Patel Girls School, Shirpur",
+      "date": "April 2026",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/hrp-blocks.webp",
+      "order": 402
+    },
+    {
+      "key": "hrp-listening",
+      "title": "Students follow the lesson in their tinkering lab",
+      "event": "Coding and Circuits Summer Camp",
+      "place": "H. R. Patel Girls School, Shirpur",
+      "date": "April 2026",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/hrp-listening.webp",
+      "order": 403
+    },
+    {
+      "key": "mrp-circuit",
+      "title": "Four students, one circuit",
+      "event": "Arduino and Robotics Summer Camp",
+      "place": "Mukeshbhai R. Patel Military School, Shirpur",
+      "date": "April 2023",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/mrp-circuit.webp",
+      "order": 501
+    },
+    {
+      "key": "mrp-remote",
+      "title": "Driving a robot with a wired remote",
+      "event": "Arduino and Robotics Summer Camp",
+      "place": "Mukeshbhai R. Patel Military School, Shirpur",
+      "date": "April 2023",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/mrp-remote.webp",
+      "order": 502
+    },
+    {
+      "key": "mrp-class",
+      "title": "A full class at the camp",
+      "event": "Arduino and Robotics Summer Camp",
+      "place": "Mukeshbhai R. Patel Military School, Shirpur",
+      "date": "April 2023",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/mrp-class.webp",
+      "order": 503
+    },
+    {
+      "key": "mrp-code",
+      "title": "Showing text on a small display",
+      "event": "Arduino and Robotics Summer Camp",
+      "place": "Mukeshbhai R. Patel Military School, Shirpur",
+      "date": "April 2023",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/mrp-code.webp",
+      "order": 504
+    },
+    {
+      "key": "rcp-session",
+      "title": "Our trainers with the students",
+      "event": "Introduction to Robotics",
+      "place": "R. C. Patel Secondary School, Shirpur",
+      "date": "February 2022",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/rcp-session.webp",
+      "order": 601
+    },
+    {
+      "key": "rcp-car",
+      "title": "A robot car with its motors and wires",
+      "event": "Introduction to Robotics",
+      "place": "R. C. Patel Secondary School, Shirpur",
+      "date": "February 2022",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/rcp-car.webp",
+      "order": 602
+    },
+    {
+      "key": "rcp-floor",
+      "title": "Questions and answers on the lab floor",
+      "event": "Introduction to Robotics",
+      "place": "R. C. Patel Secondary School, Shirpur",
+      "date": "February 2022",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/rcp-floor.webp",
+      "order": 603
+    },
+    {
+      "key": "atl-kit",
+      "title": "Two students build a car from a kit",
+      "event": "One Day Robotics Workshop",
+      "place": "Mukeshbhai R. Patel Military School, Shirpur",
+      "date": "December 2021",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/atl-kit.webp",
+      "order": 701
+    },
+    {
+      "key": "atl-class",
+      "title": "Learning to read the colours on a resistor",
+      "event": "One Day Robotics Workshop",
+      "place": "Mukeshbhai R. Patel Military School, Shirpur",
+      "date": "December 2021",
+      "note": "",
+      "image": "https://stemsage.cc/images/gallery/atl-class.webp",
+      "order": 702
+    }
+  ],
+  "testimonials": [
+    {
+      "shape": "normal",
+      "role": "",
+      "key": "student-2",
+      "type": "video",
+      "name": "Student",
+      "videoSrc": "https://stemsage.cc/videos/student-2.mp4",
+      "avatar": "https://stemsage.cc/videos/student-2.webp",
+      "order": 1
+    },
+    {
+      "shape": "normal",
+      "role": "",
+      "key": "quote-parent",
+      "type": "text",
+      "name": "Parent",
+      "quote": "The children got to learn so much, and Sir guided them very well.",
+      "order": 2
+    },
+    {
+      "shape": "tall",
+      "role": "",
+      "key": "smart-dustbin",
+      "type": "photo",
+      "name": "Smart dustbin",
+      "quote": "Testing a smart dustbin for dry and wet waste.",
+      "avatar": "https://stemsage.cc/images/voices/smart-dustbin.webp",
+      "order": 3
+    },
+    {
+      "shape": "normal",
+      "role": "",
+      "key": "parent-student",
+      "type": "video",
+      "name": "Parent and student",
+      "videoSrc": "https://stemsage.cc/videos/parent-student.mp4",
+      "avatar": "https://stemsage.cc/videos/parent-student.webp",
+      "order": 4
+    },
+    {
+      "shape": "wide",
+      "role": "",
+      "key": "led-circuit",
+      "type": "photo",
+      "name": "LED circuit",
+      "quote": "Their LED circuit lights up.",
+      "avatar": "https://stemsage.cc/images/voices/led-circuit.webp",
+      "order": 5
+    },
+    {
+      "shape": "normal",
+      "role": "",
+      "key": "quote-parts",
+      "type": "text",
+      "name": "Student",
+      "quote": "Arduino, breadboard, LDR, IR receiver, transmitter… we learnt all of it.",
+      "order": 6
+    },
+    {
+      "shape": "normal",
+      "role": "",
+      "key": "quote-fun",
+      "type": "text",
+      "name": "Student",
+      "quote": "He made it fun, and that is how we learnt.",
+      "order": 7
+    },
+    {
+      "shape": "normal",
+      "role": "",
+      "key": "rock-paper-scissors",
+      "type": "photo",
+      "name": "Game",
+      "quote": "Showing their Rock, Paper, Scissors game.",
+      "avatar": "https://stemsage.cc/images/voices/rock-paper-scissors.webp",
+      "order": 8
+    },
+    {
+      "shape": "normal",
+      "role": "",
+      "key": "student-1",
+      "type": "video",
+      "name": "Student",
+      "videoSrc": "https://stemsage.cc/videos/student-1.mp4",
+      "avatar": "https://stemsage.cc/videos/student-1.webp",
+      "order": 9
+    },
+    {
+      "shape": "normal",
+      "role": "",
+      "key": "smart-window",
+      "type": "photo",
+      "name": "Smart Window",
+      "quote": "Getting the Smart Window ready.",
+      "avatar": "https://stemsage.cc/images/voices/smart-window.webp",
+      "order": 10
+    }
+  ],
+  "associations": {
+    "NMIMS": "SVKM's NMIMS",
+    "SES Education": "Shirpur Education Society",
+    "CP": "Mukeshbhai R. Patel Military School",
+    "Droni Culture": "DroniCulture Systems LLP"
+  },
+  "hide": {
+    "news": [
+      "UCOST launches 6-day AI & Robotics mentor training in Uttarakhand",
+      "From a Class 9 science fair model to Gujarat State's Best Startup Project…",
+      "How AI Education is Reaching Remote Schools Where Vehicles Cannot!",
+      "500 students explore Drone Technology at STEMSAGE National Bootcamp",
+      "STEMSAGE sets up state-of-the-art Robotics Lab at DPS Jaipur",
+      "STEMSAGE students win Gold at National Science Olympiad 2025"
+    ],
+    "gallery": [
+      "STEM Workshop Presentation",
+      "Hands-on Circuit Wiring",
+      "Robotics & Microcontroller Debugging",
+      "Design Thinking & Physical Computing",
+      "Computer Lab Workstation Session",
+      "Innovation Lab Setup",
+      "Group Hardware Prototyping",
+      "Electrical Measurements & Testing",
+      "Wireless Telemetry & Sensor Dashboard",
+      "Robotics Actuation & Kinematics",
+      "Workshop Tooling & Soldering Station"
+    ]
+  }
+}

@@ -1,6 +1,9 @@
+import { photo as photoSizes } from "../utils/photo";
+
 /* Photos from real STEMSAGE sessions, newest first. Names and months come from
    the event folders in the STEMSAGE Drive. ratio = width / height. The files are
-   in public/images/gallery, with a smaller "-900" copy of each. */
+   in public/images/gallery, with a smaller "-900" copy of each.
+   Edited in the admin panel; this copy shows only until that has loaded once. */
 const photo = (name, ratio, caption) => ({ src: `/images/gallery/${name}.webp`, small: `/images/gallery/${name}-900.webp`, ratio, caption });
 
 export const ALBUMS = [
@@ -67,30 +70,31 @@ export const ALBUMS = [
     },
 ];
 
-/* The first photos in the database are only about 200 pixels wide, so they look blurry. */
-const TOO_SMALL = new Set([
-    "STEM Workshop Presentation", "Hands-on Circuit Wiring", "Robotics & Microcontroller Debugging", "Design Thinking & Physical Computing", "Computer Lab Workstation Session",
-    "Innovation Lab Setup", "Group Hardware Prototyping", "Electrical Measurements & Testing", "Wireless Telemetry & Sensor Dashboard", "Robotics Actuation & Kinematics", "Workshop Tooling & Soldering Station",
-]);
-
 const key = (t) => (t ?? "").trim().toLowerCase();
 export const yearOf = (album) => /\b(20\d\d)\b/.exec(album.date ?? "")?.[1] ?? "";
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const when = (album) => {
+    const month = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/.exec(key(album.date))?.[1];
+    return Number(yearOf(album)) * 12 + MONTHS.indexOf(month);
+};
+const RATIOS = Object.fromEntries(ALBUMS.flatMap((a) => a.photos.map((p) => [p.src, p.ratio])));
 
-/* Photos added in the admin panel join the event with the same name and date, or
-   make a new event. They come first, because they are the newest. */
-export function withUploads(rows) {
-    const albums = ALBUMS.map((a) => ({ ...a, photos: [...a.photos] }));
-    const added = [];
+/* Photos from the admin panel, put together by event and date, newest event first.
+   A new photo joins the end of its event. */
+export function toAlbums(rows) {
+    const albums = [];
     for (const row of rows) {
-        if (!row.image || (!row.event && TOO_SMALL.has(row.title))) continue;
-        const item = { src: row.image, small: row.image, ratio: 0, caption: row.title };
+        if (!row.image) continue;
+        const { src, small } = photoSizes(row.image);
+        const item = { src, small, ratio: RATIOS[src] ?? 0, caption: row.title };
         const title = row.event?.trim() || "More Photos";
-        const same = (a) => key(a.title) === key(title) && (!row.date || key(a.date) === key(row.date));
-        const album = added.find(same) ?? albums.find(same);
-        if (album) album.photos.push(item);
-        else added.push({ title, place: row.place, date: row.date, photos: [item] });
+        let album = albums.find((a) => key(a.title) === key(title) && key(a.date) === key(row.date));
+        if (!album) albums.push(album = { title, date: row.date, photos: [] });
+        album.place ||= row.place;
+        album.text ||= row.note;
+        album.photos.push(item);
     }
-    return [...added, ...albums];
+    return albums.sort((a, b) => when(b) - when(a));
 }
 
 /* Splits photos into rows of about the same height, keeping their order. */

@@ -1,4 +1,4 @@
-import { Search, ChevronLeft, ChevronRight, ToggleLeft, ToggleRight, Trash2, Edit2, Eye } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Trash2, Edit2, Eye } from 'lucide-react';
 import { useState, useMemo } from 'react';
 
 export default function DataTable({
@@ -9,11 +9,12 @@ export default function DataTable({
   onView,
   onDelete,
   onToggleActive,
-  onPublishToggle,
+  onMove,
+  photo,
   searchFields = [],
   title = 'Items',
   emptyMessage = 'No items found.',
-  pageSize: initialPageSize = 10,
+  pageSize: initialPageSize = 50,
 }) {
   const [search, setSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -75,6 +76,7 @@ export default function DataTable({
         <table className="w-full text-sm">
           <thead className="bg-slate-50 border-b border-slate-100">
             <tr>
+              {photo && <th className="w-24 px-4 py-3"><span className="sr-only">Photo</span></th>}
               {columns.map((col) => (
                 <th
                   key={col.key}
@@ -84,6 +86,7 @@ export default function DataTable({
                   {col.label}
                 </th>
               ))}
+              {onToggleActive && <th className="px-4 py-3 text-left font-semibold text-slate-600 uppercase tracking-wider text-xs">Website</th>}
               <th className="px-4 py-3 text-right font-semibold text-slate-600 uppercase tracking-wider text-xs w-24">
                 Actions
               </th>
@@ -92,20 +95,32 @@ export default function DataTable({
           <tbody className="divide-y divide-slate-100">
             {paginatedData.length === 0 ? (
               <tr>
-                <td colSpan={columns.length + 1} className="px-4 py-12 text-center text-slate-500">
+                <td colSpan={columns.length + 3} className="px-4 py-12 text-center text-slate-500">
                   {emptyMessage}
                 </td>
               </tr>
             ) : (
-              paginatedData.map((row) => (
+              paginatedData.map((row, i) => (
                 <tr key={row[keyField]} className="hover:bg-slate-50 transition-colors">
+                  {photo && <td className="px-4 py-3">{photo(row) && <img src={photo(row)} alt="" loading="lazy" className={`h-12 w-20 rounded-md border border-slate-200 bg-slate-50 object-cover ${row.isActive ? '' : 'opacity-50'}`} />}</td>}
                   {columns.map((col) => (
                     <td key={col.key} className="px-4 py-3 text-slate-700">
                       {col.render ? col.render(row) : row[col.key]}
                     </td>
                   ))}
+                  {onToggleActive && (
+                    <td className="px-4 py-3">
+                      <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${row.isActive ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700'}`}>{row.isActive ? 'On the website' : 'Hidden'}</span>
+                    </td>
+                  )}
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-2">
+                      {onMove && !search.trim() && row.isActive && [[-1, 'up', ChevronUp], [1, 'down', ChevronDown]].map(([step, word, Icon]) => (
+                        <button key={word} onClick={() => onMove(row, step)} disabled={!data[(currentPage - 1) * pageSize + i + step]?.isActive} aria-label={`Move ${word}`}
+                          className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-25 disabled:hover:bg-transparent">
+                          <Icon className="h-4 w-4" />
+                        </button>
+                      ))}
                       {onView && (
                         <button
                           onClick={() => onView(row)}
@@ -124,17 +139,9 @@ export default function DataTable({
                           <Edit2 className="h-4 w-4" />
                         </button>
                       )}
-                      {(onToggleActive || onPublishToggle) && (typeof row.isActive === 'boolean' || typeof row.published === 'boolean') && (
-                        <button
-                          onClick={() => (onPublishToggle ? onPublishToggle(row) : onToggleActive(row))}
-                          className={`p-1.5 rounded-lg transition-colors ${
-                            (row.isActive ?? row.published)
-                              ? 'text-green-600 hover:bg-green-50'
-                              : 'text-slate-400 hover:bg-slate-100'
-                          }`}
-                          aria-label={(row.isActive ?? row.published) ? 'Deactivate' : 'Activate'}
-                        >
-                          {(row.isActive ?? row.published) ? <ToggleLeft className="h-4 w-4" /> : <ToggleRight className="h-4 w-4" />}
+                      {onToggleActive && (
+                        <button onClick={() => onToggleActive(row)} className="px-2.5 py-1 text-sm font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100">
+                          {row.isActive ? 'Hide' : 'Show'}
                         </button>
                       )}
                       {onDelete && (

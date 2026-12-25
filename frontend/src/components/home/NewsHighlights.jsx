@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import SectionTitle from "../common/SectionTitle";
 import NewsCard from "../news/NewsCard";
-import { useNews } from "../../hooks/useNews";
+import { useNews } from "../../hooks/useContent";
 
 /* The newest story leads; the next two sit beside it. */
 function NewsHighlights() {
     const [lead, ...rest] = useNews(3);
+    if (!lead) return null;
 
     return (
         <section id="news-highlights" className="band-y bg-mist">

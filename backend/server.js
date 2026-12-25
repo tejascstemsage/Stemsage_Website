@@ -18,12 +18,15 @@ if (missingEnv.length > 0) {
 
 const app = require('./app');
 const connectDB = require('./src/config/db');
+const { syncWebsiteContent } = require('./src/seed/syncWebsiteContent');
 
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
   try {
     await connectDB();
+    // a problem here must not stop the website: it then keeps showing its own copy
+    await syncWebsiteContent().catch((error) => console.error('Website content sync failed:', error.message));
     app.listen(PORT, () => {
       console.log(`STEMSAGE backend running on port ${PORT}`);
     });

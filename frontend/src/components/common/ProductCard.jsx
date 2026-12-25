@@ -1,14 +1,12 @@
 import { Link } from "react-router-dom";
-import { productImage } from "../../data/catalog";
 
 /* Product tile for the Products and Courses pages. */
 function ProductCard({ product }) {
-    const src = "image" in product ? product.image : productImage(product.slug);
-    const small = "image" in product ? undefined : `${productImage(product.slug, true)} 900w, ${src} 1881w`;
+    const { src, set, ready } = product.photo;
     return (
         <article id={product.slug} className="flex h-full scroll-mt-24 flex-col overflow-hidden rounded-2xl border-2 border-slate-300 bg-white">
-            <div className="aspect-[9/4] border-b-2 border-slate-300 bg-[#FDECEB]">
-                {src && <img src={src} srcSet={small} sizes="(min-width: 1024px) 600px, 100vw" alt={product.title} loading="lazy" className="h-full w-full object-cover" />}
+            <div className="relative aspect-[9/4] border-b-2 border-slate-300 bg-[#FDECEB]">
+                {src && <img src={src} srcSet={set} sizes="(min-width: 1024px) 600px, 100vw" alt={product.title} loading="lazy" className={`absolute inset-0 h-full w-full ${ready ? "object-cover" : "object-contain p-3"}`} />}
             </div>
             <div className="flex flex-1 flex-col p-5 sm:p-8">
                 <h3 className="text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl">{product.title}</h3>

@@ -1,4 +1,5 @@
 const { deleteFromCloudinary, deleteByPublicId } = require('../services/cloudinary.service');
+const { isContentReady } = require('../seed/syncWebsiteContent');
 
 // Allowed query filters per model for PUBLIC list routes.
 // Only whitelisted keys are applied; no operator injection.
@@ -86,7 +87,7 @@ function buildQueryFilter(modelName, query) {
   return { filter, limit };
 }
 
-const IMAGE_FIELDS = ['image', 'avatar', 'src', 'gif']; // single-image fields across models
+const IMAGE_FIELDS = ['image', 'avatar', 'src', 'gif', 'videoSrc']; // single-file fields across models
 const isOwnPublicId = (id) => typeof id === 'string' && id.startsWith('stemsage/');
 
 // Turn { url, publicId } objects from the admin into the model's string field + <field>PublicId
@@ -97,7 +98,8 @@ function normalizeImageData(body) {
     const v = data[field];
     if (v && typeof v === 'object' && !Array.isArray(v)) {
       data[field] = v.url;
-      if (isOwnPublicId(v.publicId)) data[`${field}PublicId`] = v.publicId;
+      // a new file never keeps the ID of the old one
+      data[`${field}PublicId`] = isOwnPublicId(v.publicId) ? v.publicId : '';
     }
   }
 
@@ -124,7 +126,7 @@ function collectAssets(doc) {
   for (const field of IMAGE_FIELDS) {
     if (typeof obj[field] === 'string' && obj[field]) {
       const pid = obj[`${field}PublicId`];
-      assets.push({ url: obj[field], publicId: isOwnPublicId(pid) ? pid : undefined });
+      assets.push({ url: obj[field], publicId: isOwnPublicId(pid) ? pid : undefined, type: field === 'videoSrc' ? 'video' : 'image' });
     }
   }
   if (Array.isArray(obj.images)) {
@@ -139,7 +141,7 @@ function collectAssets(doc) {
 // A Cloudinary failure must never break the request.
 async function removeAssets(assets) {
   await Promise.allSettled(
-    assets.map((a) => (a.publicId ? deleteByPublicId(a.publicId) : deleteFromCloudinary(a.url)))
+    assets.map(async (a) => (a.publicId ? deleteByPublicId(a.publicId, a.type) : deleteFromCloudinary(a.url)))
   );
 }
 
@@ -148,10 +150,10 @@ const factory = {
   getAll: (Model) => async (req, res) => {
     try {
       const { filter, limit } = buildQueryFilter(req.modelName, req.query);
-      let q = Model.find(filter).sort({ order: 1 });
+      let q = Model.find(filter).sort({ order: 1, createdAt: -1 });
       if (limit) q = q.limit(limit);
       const data = await q;
-      res.status(200).json({ success: true, data });
+      res.status(200).json({ success: true, managed: isContentReady(), data });
     } catch (error) {
       res.status(500).json({ success: false, message: error.message });
     }
@@ -169,7 +171,7 @@ const factory = {
 
   adminGetAll: (Model) => async (req, res) => {
     try {
-      const data = await Model.find().sort({ order: 1 });
+      const data = await Model.find().sort({ order: 1, createdAt: -1 });
       res.status(200).json({ success: true, data });
     } catch (error) {
       res.status(500).json({ success: false, message: error.message });
@@ -178,10 +180,18 @@ const factory = {
 
   create: (Model) => async (req, res) => {
     try {
-      const data = await Model.create(normalizeImageData(req.body));
+      const body = normalizeImageData(req.body);
+      if (body.order === undefined) {
+        // the newest story comes first; anything else joins at the end
+        const first = req.modelName === 'news';
+        const edge = await Model.findOne().sort({ order: first ? 1 : -1 });
+        body.order = (edge?.order ?? 0) + (first ? -1 : 1);
+      }
+      const data = await Model.create(body);
       res.status(201).json({ success: true, data });
     } catch (error) {
-      res.status(400).json({ success: false, message: error.message });
+      const message = error.code === 11000 ? 'An item with this name already exists. Please use another name.' : error.message;
+      res.status(400).json({ success: false, message });
     }
   },
 
@@ -192,9 +202,13 @@ const factory = {
 
       const oldAssets = collectAssets(old);
 
+      const body = normalizeImageData(req.body);
+      // same file as before: keep the ID that is already stored
+      IMAGE_FIELDS.forEach((field) => { if (body[field] && body[field] === old[field]) delete body[`${field}PublicId`]; });
+
       const data = await Model.findByIdAndUpdate(
         req.params.id,
-        normalizeImageData(req.body),
+        body,
         { new: true, runValidators: true }
       );
 

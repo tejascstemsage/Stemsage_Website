@@ -23,6 +23,20 @@ const upload = multer({
   fileFilter
 });
 
+const video = multer({
+  storage,
+  limits: { fileSize: 40 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => (/^video\/(mp4|quicktime|webm)$/.test(file.mimetype) ? cb(null, true) : cb(new Error('Please choose an MP4, MOV or WebM video.')))
+});
+
+/** One video under the field name 'file'. */
+const uploadSingleVideo = (req, res, next) => {
+  video.single('file')(req, res, (err) => {
+    if (!err) return next();
+    return res.status(400).json({ success: false, message: err.code === 'LIMIT_FILE_SIZE' ? 'This video is over 40 MB. Please choose a shorter one.' : err.message });
+  });
+};
+
 /**
  * Middleware wrapper for single profile picture upload with error handling for Multer limits/fileFilter.
  */
@@ -85,5 +99,6 @@ const uploadSingleImage = (req, res, next) => {
 
 module.exports = {
   uploadSingleProfilePicture,
-  uploadSingleImage
+  uploadSingleImage,
+  uploadSingleVideo
 };

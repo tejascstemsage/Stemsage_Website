@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import SectionTitle from "../common/SectionTitle";
-import { SERVICES } from "../../data/services";
+import { useServices } from "../../hooks/useContent";
 import { submitContact } from "../../services/contactService";
 
 /* Book a demo without leaving the page. Requests go through the same contact
@@ -29,6 +29,7 @@ function BookDemoWorkshop() {
     const section = useRef(null);
     const form = useRef(null);
     const done = useRef(null);
+    const services = useServices();
     const [topics, setTopics] = useState([]);
     const [values, setValues] = useState(EMPTY);
     const [errors, setErrors] = useState({});
@@ -97,7 +98,7 @@ function BookDemoWorkshop() {
                             <fieldset>
                                 <legend className="text-lg font-extrabold tracking-tight text-slate-900">What would you like to see?</legend>
                                 <div className="mt-4 flex flex-wrap gap-2.5">
-                                    {SERVICES.map((s) => {
+                                    {services.map((s) => {
                                         const on = topics.includes(s.title);
                                         return (
                                             <button key={s.title} type="button" aria-pressed={on} onClick={() => toggle(s.title)}

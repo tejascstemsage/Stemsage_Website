@@ -20,7 +20,6 @@ const Testimonial = require('./src/models/Testimonial');
 const NewsItem = require('./src/models/NewsItem');
 const GalleryImage = require('./src/models/GalleryImage');
 const AssociationLogo = require('./src/models/AssociationLogo');
-const InnovationDoor = require('./src/models/InnovationDoor');
 const { createCrudRoutes } = require('./src/utils/routes/crudRoutes');
 const uploadImageRouter = require('./src/routes/upload-image.routes');
 
@@ -94,7 +93,6 @@ const models = [
   { name: 'news', model: NewsItem },
   { name: 'gallery', model: GalleryImage },
   { name: 'associations', model: AssociationLogo },
-  { name: 'innovations', model: InnovationDoor }
 ];
 
 models.forEach(({ name, model, opts }) => {
@@ -114,6 +112,7 @@ app.use('/api/admin/contact', contactAdminRoutes);
 
 // Image upload route for admin forms
 app.use('/api/admin/upload-image', uploadImageRouter);
+app.use('/api/admin/upload-video', uploadImageRouter.videoRouter);
 
 // Order routes
 app.use('/api/orders', orderRoutes);

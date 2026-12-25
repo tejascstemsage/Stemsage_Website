@@ -61,7 +61,7 @@ export default function ContentPage() {
   };
 
   const handleDelete = async (item) => {
-    if (!window.confirm(`Delete "${item.title || item.name || item.subject || 'this item'}"? This cannot be undone.`)) {
+    if (!window.confirm(`Delete "${item.title || item.name || item.subject || 'this item'}"? This cannot be undone. To take it off the website for now, use Hide.`)) {
       return;
     }
     try {
@@ -78,7 +78,7 @@ export default function ContentPage() {
     try {
       const newActive = !item.isActive;
       await api.put(`/admin/${config.endpoint}/${item._id || item.id}`, { isActive: newActive });
-      toast.success(`${config.singular} ${newActive ? 'activated' : 'deactivated'}`);
+      toast.success(newActive ? 'Now on the website' : 'Hidden from the website');
       fetchData();
     } catch (err) {
       console.error('Toggle error:', err);
@@ -94,18 +94,18 @@ export default function ContentPage() {
 
     try {
       setSubmitting(true);
-      const payload = config.transform(formData);
+      const payload = config.transform(formData, Boolean(editingItem));
 
       if (editingItem) {
         await api.put(`/admin/${config.endpoint}/${editingItem._id || editingItem.id}`, payload, {
           headers: { 'Content-Type': 'application/json' },
         });
-        toast.success(`${config.singular} updated`);
+        toast.success('Saved. The website is updated.');
       } else {
         await api.post(`/admin/${config.endpoint}`, payload, {
           headers: { 'Content-Type': 'application/json' },
         });
-        toast.success(`${config.singular} created`);
+        toast.success('Added to the website');
       }
 
       setModalOpen(false);
@@ -181,27 +181,33 @@ export default function ContentPage() {
     );
   }
 
-  // Blogs special handling (publish toggle)
-  const handlePublishToggle = async (item) => {
+  // the order here is the order on the website; hidden items stay at the end
+  const rows = [...data.filter((d) => d.isActive), ...data.filter((d) => !d.isActive)];
+  const handleMove = async (item, step) => {
+    const from = rows.indexOf(item);
+    const next = [...rows];
+    next.splice(from, 1);
+    next.splice(from + step, 0, item);
+    setData(next);
     try {
-      const newPublished = !item.published;
-      await api.patch(`/admin/${config.endpoint}/${item._id}/publish`, { published: newPublished });
-      toast.success(`Blog ${newPublished ? 'published' : 'unpublished'}`);
+      await api.post(`/admin/${config.endpoint}/reorder`, { items: next.map((d, i) => ({ id: d._id, order: i + 1 })) });
+    } catch {
+      toast.error('The order could not be saved');
       fetchData();
-    } catch (err) {
-      console.error('Publish toggle error:', err);
-      toast.error('Failed to update publish status');
     }
   };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <h1 className="text-2xl font-bold text-slate-900">{config.title}</h1>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">{config.title}</h1>
+          <p className="mt-1 text-sm text-slate-600">{config.where}</p>
+        </div>
         {!config.isReadOnly && (
           <button
             onClick={handleCreate}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
+            className="inline-flex shrink-0 items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
           >
             <Plus className="h-4 w-4" />
             Add {config.singular}
@@ -210,14 +216,15 @@ export default function ContentPage() {
       </div>
 
       <DataTable
-        data={data}
+        key={type}
+        data={rows}
         columns={config.columns}
+        photo={config.photo}
         keyField="_id"
-        onView={handleEdit}
         onEdit={handleEdit}
         onDelete={handleDelete}
-        onToggleActive={type === 'blogs' ? undefined : handleToggleActive}
-        onPublishToggle={type === 'blogs' ? handlePublishToggle : undefined}
+        onToggleActive={handleToggleActive}
+        onMove={handleMove}
         searchFields={config.searchFields}
         title={config.title}
         emptyMessage={`No ${config.title.toLowerCase()} found.`}
@@ -230,10 +237,11 @@ export default function ContentPage() {
         onSubmit={handleSubmit}
         title={editingItem ? `Edit ${config.singular}` : `Add ${config.singular}`}
         schema={config.schema}
-        defaultValues={editingItem ? editingItem : config.defaultValues}
+        defaultValues={editingItem ? (config.toForm?.(editingItem) ?? editingItem) : config.defaultValues}
+        note={config.note}
         fields={config.fields}
         isSubmitting={submitting}
-        submitLabel={editingItem ? 'Update' : 'Create'}
+        submitLabel={editingItem ? 'Save' : 'Add'}
       />
     </div>
   );

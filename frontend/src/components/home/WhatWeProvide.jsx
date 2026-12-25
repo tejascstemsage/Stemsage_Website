@@ -1,7 +1,7 @@
 import SectionTitle from "../common/SectionTitle";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { SERVICES } from "../../data/services";
+import { useServices } from "../../hooks/useContent";
 
 /* ============================================================
    WHAT WE PROVIDE — big feature tile (bento) + 6 photo tiles
@@ -9,86 +9,26 @@ import { SERVICES } from "../../data/services";
    Photos: /public/images/services/
    ============================================================ */
 
-
-/* ---------- Card used by the Services page (kept from the previous design) ---------- */
-function CardImage({ src, alt }) {
-    const [hasError, setHasError] = useState(false);
-
-    if (hasError || !src) {
-        return (
-            <div className="flex flex-col items-center justify-center h-full w-full bg-slate-100 text-slate-400 gap-2 opacity-40">
-                <div className="h-10 w-10 rounded-lg bg-slate-300 flex items-center justify-center">
-                    <svg className="h-5 w-5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                </div>
-                <span className="text-[10px] font-medium text-slate-400">Service Image</span>
-            </div>
-        );
-    }
-
-    return (
-        <img
-            src={src}
-            alt={alt}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            onError={() => setHasError(true)}
-        />
-    );
-}
-
-export function ServiceCard({ item }) {
-    return (
-        <div className="group flex flex-col rounded-xl bg-white border border-slate-200 overflow-hidden shadow-sm transition-all duration-300 hover:shadow-lg hover:border-red-200 hover:-translate-y-0.5">
-            {/* Top Image Area - aspect-[16/10] to match News cards */}
-            <div className="w-full aspect-[16/10] overflow-hidden bg-slate-100 shrink-0 relative">
-                <CardImage src={item.image} alt={item.title} />
-            </div>
-
-            {/* Divider */}
-            <div className="h-px bg-slate-100" />
-
-            {/* Bottom Text Area */}
-            <div className="flex-1 flex flex-col px-5 pt-4 pb-5">
-                <div>
-                    <h3 className="text-base font-extrabold text-slate-900 leading-tight line-clamp-2">
-                        {item.title}
-                    </h3>
-                    <p className="mt-2 text-sm font-medium text-slate-600 leading-snug line-clamp-4">
-                        {item.description}
-                    </p>
-                </div>
-
-                {/* Button */}
-                <div className="mt-auto pt-4">
-                    <Link
-                        to={item.link}
-                        className="btn btn-red btn-sm"
-                    >
-                        {item.buttonText}
-                    </Link>
-                </div>
-            </div>
-        </div>
-    );
-}
-
 const STEP_MS = 5000;
 
 function WhatWeProvide() {
-    const [active, setActive] = useState(0);
+    const services = useServices().slice(0, 6); // the layout holds six tiles
+    const count = services.length;
+    const [chosen, setActive] = useState(0);
+    const active = Math.min(chosen, Math.max(0, count - 1));
     const [paused, setPaused] = useState(false);
     const [reduced] = useState(
         () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
     );
 
     useEffect(() => {
-        if (paused || reduced) return;
-        const t = setTimeout(() => setActive((a) => (a + 1) % SERVICES.length), STEP_MS);
+        if (paused || reduced || count < 2) return;
+        const t = setTimeout(() => setActive((active + 1) % count), STEP_MS);
         return () => clearTimeout(t);
-    }, [active, paused, reduced]);
+    }, [active, count, paused, reduced]);
 
-    const s = SERVICES[active];
+    const s = services[active];
+    if (!s) return null;
 
     return (
         <section className="band-y relative overflow-hidden bg-mist">
@@ -104,7 +44,7 @@ function WhatWeProvide() {
                 >
                     {/* ---------- BIG FEATURE TILE ---------- */}
                     <article className="relative min-h-[420px] overflow-hidden rounded-[1.75rem] bg-slate-900 shadow-2xl shadow-slate-900/15 sm:min-h-[460px]">
-                        {SERVICES.map((sv, i) => (
+                        {services.map((sv, i) => (
                             <img
                                 key={sv.id}
                                 src={sv.image}
@@ -126,14 +66,14 @@ function WhatWeProvide() {
                                 to={s.link}
                                 className="btn btn-red mt-6"
                             >
-                                {s.cta}
+                                {s.label}
                             </Link>
                         </div>
                     </article>
 
                     {/* ---------- 6 PHOTO TILES (selector) ---------- */}
                     <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-2">
-                        {SERVICES.map((sv, i) => {
+                        {services.map((sv, i) => {
                             const on = active === i;
                             return (
                                 <li key={sv.id}>
@@ -145,7 +85,7 @@ function WhatWeProvide() {
                                         className={`group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl text-left outline-none ring-red-600 ring-offset-2 ring-offset-mist transition-all duration-300 focus-visible:ring-2 lg:aspect-auto lg:h-full lg:min-h-[148px] ${on ? "ring-2 shadow-xl" : "shadow-md hover:shadow-lg"}`}
                                     >
                                         <img
-                                            src={sv.image}
+                                            src={sv.picture.small}
                                             alt=""
                                             loading="lazy"
                                             className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 ${on ? "scale-105" : "scale-100 saturate-[0.6]"}`}
