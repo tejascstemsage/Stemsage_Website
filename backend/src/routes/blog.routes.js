@@ -5,13 +5,50 @@ const Blog = require('../models/Blog');
 const { protect, requireAdmin } = require('../middleware/auth.middleware');
 const { deleteFromCloudinary } = require('../services/cloudinary.service');
 
-// Helper to create a URL-friendly slug
+const LIMITS = { title: 120, content: 20000, minContent: 100, waiting: 5 };
+
+// Helper to create a URL-friendly slug (titles in Hindi or Marathi have no Latin letters)
 const slugify = (text) => {
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/[\s\W-]+/g, '-');
+  const slug = String(text).toLowerCase().trim().replace(/[\s\W-]+/g, '-').replace(/^-+|-+$/g, '');
+  return slug || `post-${Date.now()}`;
+};
+
+// First lines for the list, cut between words
+const summary = (text) => {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  return flat.length <= 200 ? flat : `${flat.slice(0, 200).replace(/\s+\S*$/, '')}...`;
+};
+
+const text = (value) => (typeof value === 'string' ? value.trim() : '');
+
+const createPost = async (req, published) => {
+  const title = text(req.body.title);
+  const content = text(req.body.content);
+  let slug = slugify(text(req.body.slug) || title);
+  if (await Blog.exists({ slug })) slug = `${slug}-${Date.now()}`;
+
+  const blog = await Blog.create({
+    title,
+    slug,
+    excerpt: text(req.body.excerpt) || summary(content),
+    content,
+    coverImage: req.user.role === 'admin' ? text(req.body.coverImage) : '',
+    author: req.user._id,
+    category: text(req.body.category) || 'General',
+    tags: Array.isArray(req.body.tags) ? req.body.tags.filter((t) => typeof t === 'string') : [],
+    published,
+    publishedAt: published ? new Date() : null
+  });
+  return Blog.findById(blog._id).populate('author', 'name profilePicture');
+};
+
+const problemWith = ({ title, content }, minContent = 1) => {
+  if (!text(title)) return 'Title is required.';
+  if (text(title).length > LIMITS.title) return `Keep the title under ${LIMITS.title} characters.`;
+  if (!text(content)) return 'Content is required.';
+  if (text(content).length < minContent) return 'Write a little more, at least a few sentences.';
+  if (text(content).length > LIMITS.content) return 'This post is too long. Please make it shorter.';
+  return null;
 };
 
 /**
@@ -46,6 +83,21 @@ router.get('/', async (req, res) => {
       success: false,
       message: 'Server error fetching blog posts.'
     });
+  }
+});
+
+/**
+ * @route   GET /api/blogs/mine
+ * @desc    The writer's own posts, with their status
+ * @access  Authenticated
+ */
+router.get('/mine', protect, async (req, res) => {
+  try {
+    const blogs = await Blog.find({ author: req.user._id }).select('title slug published publishedAt createdAt').sort({ createdAt: -1 });
+    return res.status(200).json({ success: true, count: blogs.length, data: blogs });
+  } catch (error) {
+    console.error('Fetch own blogs error:', error.message);
+    return res.status(500).json({ success: false, message: 'Server error fetching your posts.' });
   }
 });
 
@@ -85,58 +137,25 @@ router.get('/:slug', async (req, res) => {
 
 /**
  * @route   POST /api/blogs
- * @desc    Create a new blog post
+ * @desc    Send in a blog post. It stays hidden until an admin approves it,
+ *          whatever the request says about "published".
  * @access  Authenticated
  */
 router.post('/', protect, async (req, res) => {
   try {
-    const { title, slug, excerpt, content, coverImage, category, tags, published } = req.body;
+    const problem = problemWith(req.body, LIMITS.minContent);
+    if (problem) return res.status(400).json({ success: false, message: problem });
 
-    if (!title || !title.trim()) {
-      return res.status(400).json({
-        success: false,
-        message: 'Title is required.'
-      });
+    const waiting = await Blog.countDocuments({ author: req.user._id, published: false, publishedAt: null });
+    if (waiting >= LIMITS.waiting) {
+      return res.status(429).json({ success: false, message: 'You already have 5 posts waiting for review. Please send more after we have read them.' });
     }
 
-    if (!content || !content.trim()) {
-      return res.status(400).json({
-        success: false,
-        message: 'Content is required.'
-      });
-    }
-
-    let finalSlug = slug ? slugify(slug) : slugify(title);
-
-    // Ensure slug uniqueness
-    const existingBlog = await Blog.findOne({ slug: finalSlug });
-    if (existingBlog) {
-      finalSlug = `${finalSlug}-${Date.now()}`;
-    }
-
-    const isPublished = published !== undefined ? Boolean(published) : true;
-
-    const blog = await Blog.create({
-      title: title.trim(),
-      slug: finalSlug,
-      excerpt: excerpt ? excerpt.trim() : content.trim().substring(0, 160),
-      content: content.trim(),
-      coverImage: coverImage ? coverImage.trim() : '',
-      author: req.user._id,
-      category: category ? category.trim() : 'General',
-      tags: Array.isArray(tags) ? tags : [],
-      published: isPublished,
-      publishedAt: isPublished ? new Date() : null
-    });
-
-    const populatedBlog = await Blog.findById(blog._id).populate('author', 'name profilePicture');
-
+    const blog = await createPost(req, false);
     return res.status(201).json({
       success: true,
-      message: 'Blog created successfully.',
-      data: {
-        blog: populatedBlog
-      }
+      message: 'Thank you. We will read your post before it goes on the blog.',
+      data: { blog }
     });
   } catch (error) {
     console.error('Create blog error:', error.message);
@@ -171,6 +190,23 @@ adminRouter.get('/', protect, requireAdmin, async (req, res) => {
       success: false,
       message: 'Server error fetching blogs.'
     });
+  }
+});
+
+/**
+ * @route   POST /api/admin/blogs
+ * @desc    Write a post as STEMSAGE. Published at once unless published is false.
+ * @access  Admin
+ */
+adminRouter.post('/', protect, requireAdmin, async (req, res) => {
+  try {
+    const problem = problemWith(req.body);
+    if (problem) return res.status(400).json({ success: false, message: problem });
+    const blog = await createPost(req, req.body.published !== false);
+    return res.status(201).json({ success: true, message: 'Blog post saved.', data: blog });
+  } catch (error) {
+    console.error('Admin create blog error:', error.message);
+    return res.status(500).json({ success: false, message: 'Server error creating blog post.' });
   }
 });
 

@@ -253,3 +253,41 @@ test('admin panel: list, send links, block and unblock', async () => {
   mailDown = true;
   assert.equal((await call(at(user._id, '/send-reset'), {}, { token })).status, 502);
 });
+
+test('a blog post waits for an admin before it is public', async () => {
+  const email = await signUp(); const token = (await call('/auth/login', { email, password: PASS })).body.data.token;
+  const other = await signUp(); const otherToken = (await call('/auth/login', { email: other, password: PASS })).body.data.token;
+  const admin = await User.create({ name: 'Admin', email: fresh(), role: 'admin', isEmailVerified: true, isActive: true });
+  const adminToken = require('../src/utils/jwt').generateToken({ userId: admin._id });
+  const content = 'We built a small robot car in class and it followed a black line. '.repeat(4);
+
+  assert.equal((await call('/blogs', { title: 'x', content })).status, 401);
+  assert.equal((await call('/blogs', { title: 'Short', content: 'Hi' }, { token })).status, 400);
+  assert.equal((await call('/blogs', { title: { a: 1 }, content }, { token })).status, 400);
+  // asking for "published" does not skip the review, and writers cannot set a cover
+  const r = await call('/blogs', { title: 'Our Robot Car', content, category: 'Robotics', published: true, coverImage: 'https://x.test/a.png' }, { token });
+  assert.equal(r.status, 201); assert.equal(r.body.data.blog.published, false); assert.equal(r.body.data.blog.coverImage, '');
+  const { _id, slug } = r.body.data.blog;
+  const list = async () => (await call('/blogs', null, { method: 'GET' })).body.data.some((b) => b.slug === slug);
+  assert.equal(await list(), false); assert.equal((await call(`/blogs/${slug}`, null, { method: 'GET' })).status, 404);
+
+  // the writer sees it as waiting; nobody else does
+  assert.deepEqual((await call('/blogs/mine', null, { method: 'GET', token })).body.data.map((b) => [b.slug, b.published]), [[slug, false]]);
+  assert.equal((await call('/blogs/mine', null, { method: 'GET', token: otherToken })).body.count, 0);
+  assert.equal((await call('/blogs/mine', null, { method: 'GET' })).status, 401);
+
+  // only an admin can approve
+  assert.equal((await call(`/admin/blogs/${_id}/publish`, { published: true }, { method: 'PATCH', token })).status, 403);
+  assert.equal((await call(`/admin/blogs/${_id}/publish`, { published: true }, { method: 'PATCH', token: adminToken })).status, 200);
+  assert.equal(await list(), true); assert.equal((await call(`/blogs/${slug}`, null, { method: 'GET' })).status, 200);
+  await call(`/admin/blogs/${_id}/publish`, { published: false }, { method: 'PATCH', token: adminToken });
+  assert.equal(await list(), false);
+
+  // at most five waiting posts each; a Marathi title still gets an address
+  for (let i = 0; i < 5; i++) assert.equal((await call('/blogs', { title: '\u0930\u094b\u092c\u094b\u091f', content }, { token })).status, 201);
+  assert.equal((await call('/blogs', { title: 'Sixth', content }, { token })).status, 429);
+
+  assert.equal((await call('/admin/blogs', { title: 'No', content }, { token })).status, 403);
+  const own = await call('/admin/blogs', { title: 'From STEMSAGE', content }, { token: adminToken });
+  assert.equal(own.status, 201); assert.equal(own.body.data.published, true);
+});

@@ -25,7 +25,7 @@ export const COURSE_GROUPS = [
 export const NEWS_LINKS = [
     { label: "News & Highlights", text: "What we have been doing lately", to: "/news" },
     { label: "Gallery", text: "Photos from our sessions", to: "/gallery" },
-    { label: "Blog", text: "Ideas and stories from the community", to: "/forum" },
+    { label: "Blog", text: "Ideas and stories from the community", to: "/blog" },
 ];
 
 export const NAV = [
@@ -33,6 +33,6 @@ export const NAV = [
     { label: "Products", to: "/store", panel: "products", all: "See all products" },
     { label: "Courses", to: "/courses", panel: "courses", all: "See all courses" },
     { label: "About", to: "/about" },
-    { label: "News", to: "/news", panel: "news", also: ["/gallery", "/forum"] },
+    { label: "News", to: "/news", panel: "news", also: ["/gallery", "/blog"] },
     { label: "Contact", to: "/contact" },
 ];

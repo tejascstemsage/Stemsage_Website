@@ -116,7 +116,7 @@ function Header() {
     };
     const press = (value) => { clearTimeout(timer.current); setMenu({ key, panel: value, phone: phoneMenu }); };
 
-    const isHere = (n) => pathname === n.to || n.also?.includes(pathname);
+    const isHere = (n) => pathname === n.to || n.also?.some((p) => pathname === p || pathname.startsWith(`${p}/`));
     const panel = NAV.find((n) => n.panel && n.panel === open);
     const account = isAuthenticated ? { to: "/profile", label: "My Profile" } : { to: "/login", label: "Sign In" };
 

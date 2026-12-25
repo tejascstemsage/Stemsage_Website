@@ -1,4 +1,4 @@
-import { getApiBase } from './apiClient';
+import { apiFetch, getApiBase } from './apiClient';
 
 const API_URL = getApiBase();
 
@@ -55,8 +55,8 @@ export const getBlogBySlug = async (slug) => {
 };
 
 /**
- * Create a new blog post (Public / Anyone)
- * @param {string|null} token - Optional STEMSAGE JWT
+ * Send in a blog post. It is public only after an admin approves it
+ * @param {string} token - STEMSAGE JWT
  * @param {Object} blogData - { title, content, excerpt, category, tags, published }
  * @returns {Promise<Object>} API response data with created blog
  */
@@ -86,3 +86,9 @@ export const createBlog = async (token, blogData) => {
 
   return data;
 };
+
+/**
+ * The logged in writer's own posts, with their status
+ * @param {string} token - STEMSAGE JWT
+ */
+export const getMyBlogs = (token) => apiFetch('/blogs/mine', { headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` } });

@@ -4,7 +4,7 @@ import { EMAIL, OFFICES, PHONE, SOCIALS } from "../../data/company";
 
 const COLUMNS = [
     { title: "Explore", links: [["Services", "/services"], ["Products", "/store"], ["Courses", "/courses"], ["Book a Demo", "/#book-demo"]] },
-    { title: "Company", links: [["About", "/about"], ["News & Highlights", "/news"], ["Gallery", "/gallery"], ["Blog", "/forum"], ["Contact", "/contact"]] },
+    { title: "Company", links: [["About", "/about"], ["News & Highlights", "/news"], ["Gallery", "/gallery"], ["Blog", "/blog"], ["Contact", "/contact"]] },
 ];
 const ICONS = { Instagram: FaInstagram, YouTube: FaYoutube, WhatsApp: FaWhatsapp, Facebook: FaFacebookF, LinkedIn: FaLinkedinIn };
 const HEAD = "text-base font-bold text-white!";

@@ -5,7 +5,9 @@ import PageTitle from "./components/common/PageTitle";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Services from "./pages/Services";
-import Forum from "./pages/Forum";
+import Blog from "./pages/Blog";
+import BlogPost from "./pages/BlogPost";
+import WriteBlog from "./pages/WriteBlog";
 import Courses from "./pages/Courses";
 import Store from "./pages/Store";
 import Gallery from "./pages/Gallery";
@@ -35,7 +37,10 @@ function App() {
         <Route path="/" element={<ErrorBoundary><Home /></ErrorBoundary>} />
         <Route path="/about" element={<ErrorBoundary><About /></ErrorBoundary>} />
         <Route path="/services" element={<ErrorBoundary><Services /></ErrorBoundary>} />
-        <Route path="/forum" element={<ErrorBoundary><Forum /></ErrorBoundary>} />
+        <Route path="/blog" element={<ErrorBoundary><Blog /></ErrorBoundary>} />
+        <Route path="/blog/write" element={<ErrorBoundary><WriteBlog /></ErrorBoundary>} />
+        <Route path="/blog/:slug" element={<ErrorBoundary><BlogPost /></ErrorBoundary>} />
+        <Route path="/forum" element={<Navigate to="/blog" replace />} />
         <Route path="/courses" element={<ErrorBoundary><Courses /></ErrorBoundary>} />
         <Route path="/store" element={<ErrorBoundary><Store /></ErrorBoundary>} />
         <Route path="/checkout/:id" element={<ErrorBoundary><Checkout /></ErrorBoundary>} />

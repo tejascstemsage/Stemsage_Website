@@ -161,6 +161,7 @@ export default function ContentPage() {
           emptyMessage="No messages found."
         />
         <FormModal
+          key={editingItem?._id ?? "none"}
           isOpen={modalOpen}
           onClose={handleCloseModal}
           onSubmit={async (formData) => {
@@ -223,6 +224,7 @@ export default function ContentPage() {
       />
 
       <FormModal
+        key={`${type}-${editingItem?._id ?? "new"}-${modalOpen}`} // a fresh form each time, filled with this item
         isOpen={modalOpen}
         onClose={handleCloseModal}
         onSubmit={handleSubmit}

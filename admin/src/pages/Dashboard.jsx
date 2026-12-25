@@ -49,6 +49,7 @@ async function fetchAdminCount(endpoint) {
 export default function Dashboard() {
   const [counts, setCounts] = useState({});
   const [messages, setMessages] = useState([]);
+  const [waiting, setWaiting] = useState(0); // blog posts nobody has approved yet
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -64,6 +65,7 @@ export default function Dashboard() {
         );
 
         const messagesRes = await api.get('/admin/contact');
+        api.get('/admin/blogs').then((r) => setWaiting(r.data.data.filter((b) => !b.published && !b.publishedAt).length)).catch(() => {});
 
         const countMap = Object.fromEntries(countResults.map((r) => [r.key, r.count]));
         setCounts(countMap);
@@ -93,6 +95,13 @@ export default function Dashboard() {
         <h1 className="text-3xl font-bold text-slate-900">Dashboard</h1>
         <p className="text-slate-500 mt-1">Overview of your STEMSAGE content</p>
       </div>
+
+      {waiting > 0 && (
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 font-medium text-slate-900">
+          {waiting === 1 ? '1 blog post is' : `${waiting} blog posts are`} waiting for your approval.
+          <Link to="/blogs" className="font-semibold text-red-700 underline underline-offset-4">Read and approve</Link>
+        </p>
+      )}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-4">
         {statCards.map((card) => {
