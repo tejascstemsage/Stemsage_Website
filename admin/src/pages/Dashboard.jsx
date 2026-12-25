@@ -16,7 +16,8 @@ import {
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import { contentTypes } from '../config/contentTypes';
-import { STATUS, topicOf, when } from '../config/enquiries';
+import { STATUS, topicOf } from '../config/enquiries';
+import { when } from '../config/ui';
 
 const statCards = [
   { key: 'products', label: 'Products', icon: Package, color: 'bg-red-100 text-red-600', path: '/products' },
@@ -49,6 +50,7 @@ export default function Dashboard() {
   const [counts, setCounts] = useState({});
   const [messages, setMessages] = useState([]);
   const [waiting, setWaiting] = useState(0); // blog posts nobody has approved yet
+  const [newOrders, setNewOrders] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -65,6 +67,8 @@ export default function Dashboard() {
 
         const messagesRes = await api.get('/admin/contact');
         api.get('/admin/blogs').then((r) => setWaiting(r.data.data.filter((b) => !b.published && !b.publishedAt).length)).catch(() => {});
+
+        api.get('/admin/orders').then((r) => setNewOrders(r.data.data.filter((o) => o.status === 'new').length)).catch(() => {});
 
         const countMap = Object.fromEntries(countResults.map((r) => [r.key, r.count]));
         setCounts(countMap);
@@ -94,6 +98,13 @@ export default function Dashboard() {
         <h1 className="text-3xl font-bold text-slate-900">Dashboard</h1>
         <p className="text-slate-500 mt-1">Overview of your STEMSAGE content</p>
       </div>
+
+      {newOrders > 0 && (
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 font-medium text-slate-900">
+          {newOrders === 1 ? '1 new order is' : `${newOrders} new orders are`} waiting for you to confirm.
+          <Link to="/orders" className="font-semibold text-red-700 underline underline-offset-4">Open orders</Link>
+        </p>
+      )}
 
       {waiting > 0 && (
         <p className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 font-medium text-slate-900">

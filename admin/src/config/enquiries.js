@@ -9,8 +9,7 @@ export const STATUS = {
 // what the person wants, in a few words
 export const topicOf = (e) => (e.kind === 'demo' ? 'Demo request' : e.about || e.subject);
 
-export const when = (d, time = false) =>
-  new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', ...(time && { hour: 'numeric', minute: '2-digit' }) });
+export const tidy = (e) => ({ ...e, interests: e.interests ?? [], history: e.history ?? [] });
 
 const PHONE = '+91 99225 52891';
 const first = (e) => e.name.trim().split(/\s+/)[0];

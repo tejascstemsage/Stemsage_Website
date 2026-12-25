@@ -96,7 +96,19 @@ const orderSchema = new mongoose.Schema(
       type: String,
       enum: ['pending', 'paid', 'failed'],
       default: 'pending'
-    }
+    },
+    courier: { type: String, trim: true, maxlength: 100 },
+    trackingNumber: { type: String, trim: true, maxlength: 100 },
+    // what the team changed or wrote
+    history: [
+      {
+        type: { type: String, enum: ['update', 'note'], required: true },
+        text: { type: String, required: true, maxlength: 2500 },
+        emailed: Boolean,
+        by: String,
+        at: { type: Date, default: Date.now }
+      }
+    ]
   },
   { timestamps: true }
 );

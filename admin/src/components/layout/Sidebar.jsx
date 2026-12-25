@@ -11,6 +11,7 @@ import {
   Building2,
   FileText,
   Mail,
+  ShoppingBag,
   Users
 } from 'lucide-react';
 import api from '../../services/api';
@@ -18,6 +19,7 @@ import api from '../../services/api';
 const navItems = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/enquiries', label: 'Enquiries', icon: Mail },
+  { path: '/orders', label: 'Orders', icon: ShoppingBag },
   { path: '/products', label: 'Products', icon: Package },
   { path: '/services', label: 'Services', icon: Wrench },
   { path: '/courses', label: 'Courses', icon: BookOpen },
@@ -31,12 +33,13 @@ const navItems = [
 
 export default function Sidebar({ open, onClose }) {
   const { pathname } = useLocation();
-  const [fresh, setFresh] = useState(0); // enquiries nobody has answered yet
+  const [fresh, setFresh] = useState({}); // new ones nobody has worked on yet
   useEffect(() => {
-    const count = () => api.get('/admin/contact').then((r) => setFresh(r.data.data.filter((e) => e.status === 'NEW').length)).catch(() => {});
-    count();
-    window.addEventListener('enquiries-changed', count);
-    return () => window.removeEventListener('enquiries-changed', count);
+    const count = (path, endpoint) => api.get(`/admin/${endpoint}`).then((r) => setFresh((f) => ({ ...f, [path]: r.data.data.filter((e) => e.status.toLowerCase() === 'new').length }))).catch(() => {});
+    const both = () => { count('/enquiries', 'contact'); count('/orders', 'orders'); };
+    both();
+    window.addEventListener('inbox-changed', both);
+    return () => window.removeEventListener('inbox-changed', both);
   }, [pathname]);
 
   return (
@@ -66,7 +69,7 @@ export default function Sidebar({ open, onClose }) {
             >
               <Icon className="h-4 w-4 shrink-0" />
               {item.label}
-              {item.path === '/enquiries' && fresh > 0 && <span className="ml-auto rounded-full bg-white px-2 text-xs font-bold leading-5 text-red-700">{fresh}<span className="sr-only"> new</span></span>}
+              {fresh[item.path] > 0 && <span className="ml-auto rounded-full bg-white px-2 text-xs font-bold leading-5 text-red-700">{fresh[item.path]}<span className="sr-only"> new</span></span>}
             </NavLink>
           );
         })}

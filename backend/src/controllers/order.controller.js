@@ -1,20 +1,15 @@
 const Order = require('../models/Order');
 const Product = require('../models/Product');
-const { Resend } = require('resend');
+const { sendOrderNotice, sendOrderReceived, sendOrderUpdate } = require('../services/orderEmail.service');
 const crypto = require('crypto');
 const mongoose = require('mongoose');
-
-const resend = new Resend(process.env.RESEND_API_KEY);
-
-const EMAIL_FROM = 'STEMSAGE Store <noreply@stemsage.cc>';
-const SUPPORT_EMAIL = 'support@stemsage.cc';
 
 const generateOrderNumber = () => {
   const date = new Date();
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
-  const randomChars = crypto.randomBytes(2).toString('hex').toUpperCase();
+  const randomChars = crypto.randomBytes(3).toString('hex').toUpperCase();
   return `SS-${year}${month}${day}-${randomChars}`;
 };
 
@@ -178,7 +173,7 @@ exports.createOrder = async (req, res) => {
     }
 
     const trimmedPincode = pincode.trim();
-    const trimmedCountry = country && typeof country === 'string' ? country.trim() : 'India';
+    const trimmedCountry = country && typeof country === 'string' ? country.trim().slice(0, 100) : 'India';
 
     if (notes && typeof notes === 'string') {
       const trimmedNotes = notes.trim();
@@ -207,10 +202,10 @@ exports.createOrder = async (req, res) => {
       });
     }
 
-    if (product.price === null || product.price === undefined) {
+    if (!(product.price > 0)) {
       return res.status(400).json({
         success: false,
-        message: 'This product does not have a valid price.'
+        message: 'This product has no fixed price. Please send us an enquiry.'
       });
     }
 
@@ -241,89 +236,12 @@ exports.createOrder = async (req, res) => {
         pincode: trimmedPincode,
         country: trimmedCountry
       },
-      notes: notes ? notes.trim() : ''
+      notes: typeof notes === 'string' ? notes.trim() : ''
     });
 
-    // Send emails through Resend. Email failures must not cancel the order.
-    const contactEmails = (process.env.CONTACT_EMAILS || SUPPORT_EMAIL)
-      .split(',')
-      .map((address) => address.trim())
-      .filter(Boolean);
-
-    // Admin order notification
-    try {
-      const { data, error } = await resend.emails.send({
-        from: EMAIL_FROM,
-        to: contactEmails,
-        replyTo: trimmedEmail,
-        subject: `New Order: ${order.orderNumber}`,
-        text: `
-New Order Details:
-
-Order Number: ${order.orderNumber}
-Product: ${order.productTitle}
-Quantity: ${order.quantity}
-Unit Price: ₹${order.unitPrice}
-Total Amount: ₹${order.totalAmount}
-
-Customer:
-${order.customer.name}
-Email: ${order.customer.email}
-Phone: ${order.customer.phone}
-
-Shipping Address:
-${order.shippingAddress.line1}
-${order.shippingAddress.line2 || ''}
-${order.shippingAddress.city}, ${order.shippingAddress.state} - ${order.shippingAddress.pincode}
-${order.shippingAddress.country}
-
-${order.notes ? `Notes: ${order.notes}` : ''}
-        `.trim()
-      });
-
-      if (error) {
-        throw new Error(error.message || 'Resend admin notification failed.');
-      }
-
-      console.log('Admin order notification accepted by Resend:', data?.id);
-    } catch (emailError) {
-      console.error('Error sending admin order email:', emailError.message);
-    }
-
-    // Customer order confirmation
-    try {
-      const { data, error } = await resend.emails.send({
-        from: EMAIL_FROM,
-        to: [trimmedEmail],
-        replyTo: SUPPORT_EMAIL,
-        subject: `Order Confirmation: ${order.orderNumber}`,
-        text: `
-Dear ${order.customer.name},
-
-Thank you for your order! Here are the details:
-
-Order Number: ${order.orderNumber}
-Product: ${order.productTitle}
-Quantity: ${order.quantity}
-Total Amount: ₹${order.totalAmount}
-
-We'll process your order soon and notify you of updates.
-
-If you have any questions, please contact us.
-
-Best regards,
-STEMSAGE Team
-        `.trim()
-      });
-
-      if (error) {
-        throw new Error(error.message || 'Resend customer confirmation failed.');
-      }
-
-      console.log('Customer confirmation accepted by Resend:', data?.id);
-    } catch (emailError) {
-      console.error('Error sending customer confirmation email:', emailError.message);
-    }
+    // The order is saved and shows in the admin panel, so a mail problem must not cancel it
+    const mails = await Promise.allSettled([sendOrderNotice(order), sendOrderReceived(order)]);
+    mails.forEach((m) => m.status === 'rejected' && console.error('Error sending order email:', m.reason.message));
 
     return res.status(201).json({
       success: true,
@@ -413,69 +331,89 @@ exports.getOrderById = async (req, res) => {
   }
 };
 
+const STATUS_WORDS = { new: 'New', confirmed: 'Confirmed', paid: 'Paid', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
+const PAYMENT_WORDS = { pending: 'Not paid', paid: 'Paid', failed: 'Failed' };
+const words = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : undefined);
+
 /**
- * Update order status and/or payment status (admin only)
+ * Update an order, and email the customer when asked (admin only)
  * @route PUT /api/admin/orders/:id
- * @desc Update order status and payment status
+ * @desc status, paymentStatus, courier, trackingNumber; notify (true) and message for the email
  * @access Admin
  */
 exports.updateOrder = async (req, res) => {
   try {
-    const { status, paymentStatus } = req.body;
-
-    const validStatuses = ['new', 'confirmed', 'paid', 'shipped', 'delivered', 'cancelled'];
-    const validPaymentStatuses = ['pending', 'paid', 'failed'];
-
-    if (status !== undefined && !validStatuses.includes(status)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid status value.'
-      });
+    const { status, paymentStatus, notify } = req.body;
+    if (status !== undefined && !Object.hasOwn(STATUS_WORDS, status)) {
+      return res.status(400).json({ success: false, message: 'Invalid status value.' });
+    }
+    if (paymentStatus !== undefined && !Object.hasOwn(PAYMENT_WORDS, paymentStatus)) {
+      return res.status(400).json({ success: false, message: 'Invalid payment status value.' });
     }
 
-    if (paymentStatus !== undefined && !validPaymentStatuses.includes(paymentStatus)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid payment status value.'
-      });
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ success: false, message: 'Order not found.' });
+
+    const courier = words(req.body.courier, 100);
+    const trackingNumber = words(req.body.trackingNumber, 100);
+    const message = notify === true ? words(req.body.message, 2000) : '';
+    const changes = [
+      status && status !== order.status && `Status: ${STATUS_WORDS[status]}`,
+      paymentStatus && paymentStatus !== order.paymentStatus && `Payment: ${PAYMENT_WORDS[paymentStatus]}`,
+      courier !== undefined && courier !== (order.courier || '') && `Courier: ${courier || 'removed'}`,
+      trackingNumber !== undefined && trackingNumber !== (order.trackingNumber || '') && `Tracking number: ${trackingNumber || 'removed'}`,
+      message && `Message: ${message}`
+    ].filter(Boolean);
+    if (!changes.length && notify !== true) {
+      return res.status(400).json({ success: false, message: 'Nothing was changed.' });
     }
 
-    const updateFields = {};
-    if (status !== undefined) updateFields.status = status;
-    if (paymentStatus !== undefined) updateFields.paymentStatus = paymentStatus;
+    // only what was sent: an undefined value would clear the field
+    order.set(Object.fromEntries(Object.entries({ status, paymentStatus, courier, trackingNumber }).filter(([, v]) => v !== undefined)));
+    order.history.push({ type: 'update', text: changes.join('\n') || 'Sent the order details again', by: req.user.name, ...(notify === true && { emailed: false }) });
+    await order.save();
 
-    const order = await Order.findByIdAndUpdate(
-      req.params.id,
-      updateFields,
-      { new: true, runValidators: true }
-    ).populate('product', 'title price');
-
-    if (!order) {
-      return res.status(404).json({
-        success: false,
-        message: 'Order not found.'
-      });
+    let mailFailed = false;
+    if (notify === true) {
+      try {
+        await sendOrderUpdate(order, message);
+        order.history.at(-1).emailed = true;
+        await order.save();
+      } catch (error) {
+        console.error('Error sending order update:', error.message);
+        mailFailed = !order.history.at(-1).emailed;
+      }
     }
 
     return res.status(200).json({
       success: true,
-      message: 'Order updated successfully.',
+      mailFailed,
+      message: mailFailed ? 'The order is saved, but the email could not be sent.' : notify === true ? `Saved, and emailed to ${order.customer.email}` : 'Order saved',
       data: order
     });
   } catch (error) {
     if (error.name === 'CastError') {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid order ID format.'
-      });
+      return res.status(400).json({ success: false, message: 'Invalid order ID format.' });
     }
-
     console.error('Error updating order:', error.message);
+    return res.status(500).json({ success: false, message: 'Server error updating order.' });
+  }
+};
 
-    return res.status(500).json({
-      success: false,
-      message: 'Server error updating order.'
-    });
+/**
+ * Add a private note (admin only). It is never emailed.
+ * @route POST /api/admin/orders/:id/notes
+ */
+exports.addOrderNote = async (req, res) => {
+  const text = words(req.body.text, 2500);
+  if (!text) return res.status(400).json({ success: false, message: 'Please write your note.' });
+  try {
+    const order = await Order.findByIdAndUpdate(req.params.id, { $push: { history: { type: 'note', text, by: req.user.name } } }, { new: true, runValidators: true });
+    if (!order) return res.status(404).json({ success: false, message: 'Order not found.' });
+    return res.status(200).json({ success: true, message: 'Note saved', data: order });
+  } catch (error) {
+    console.error('Error saving order note:', error.message);
+    return res.status(400).json({ success: false, message: 'The note could not be saved.' });
   }
 };
 

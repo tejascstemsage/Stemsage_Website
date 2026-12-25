@@ -1,490 +1,195 @@
-import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
-import { apiFetch } from "../services/apiClient";
+import { useEffect, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Minus, Plus } from "lucide-react";
 import Footer from "../components/common/Footer";
-import { Link } from "react-router-dom";
+import SectionTitle from "../components/common/SectionTitle";
+import { useAuth } from "../context/AuthContext";
+import { formatPrice } from "../data/catalog";
+import { EMAIL, PHONE } from "../data/company";
+import { apiFetch } from "../services/apiClient";
+import { photo } from "../utils/photo";
 
-function formatPriceIndian(price) {
-    if (!price) return "₹0";
-    const num = Number(String(price).replace(/[₹,\s]/g, ""));
-    if (isNaN(num)) return "₹0";
-    return `₹${num.toLocaleString("en-IN")}`;
+const MAX = 20;
+const FIELDS = [
+    { key: "name", label: "Your name", type: "text", auto: "name", max: 100, wide: true },
+    { key: "email", label: "Email address", type: "email", auto: "email", max: 150 },
+    { key: "phone", label: "Phone number", type: "tel", auto: "tel", max: 16 },
+    { key: "line1", label: "House, street and area", type: "text", auto: "address-line1", max: 200, wide: true },
+    { key: "line2", label: "Landmark (optional)", type: "text", auto: "address-line2", max: 200, wide: true },
+    { key: "city", label: "City or town", type: "text", auto: "address-level2", max: 100 },
+    { key: "state", label: "State", type: "text", auto: "address-level1", max: 100 },
+    { key: "pincode", label: "PIN code", type: "text", auto: "postal-code", max: 7, mode: "numeric" },
+];
+const digits = (v) => v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+
+function check(f) {
+    const e = {};
+    if (!f.name.trim()) e.name = "Please enter your name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = "Enter a valid email address.";
+    if (!/^[6-9]\d{9}$/.test(digits(f.phone))) e.phone = "Enter a 10-digit mobile number.";
+    if (!f.line1.trim()) e.line1 = "Please enter your address.";
+    if (!f.city.trim()) e.city = "Please enter your city or town.";
+    if (!f.state.trim()) e.state = "Please enter your state.";
+    if (!/^\d{6}$/.test(f.pincode.replace(/\s/g, ""))) e.pincode = "Enter a 6-digit PIN code.";
+    return e;
 }
 
-export function Checkout() {
+/* Used while the product loads, and when it cannot be ordered. */
+function Message({ title, text, children }) {
+    return (
+        <main className="bg-white">
+            <section className="band-y bg-mist">
+                <div className="band-x min-h-[40vh]">
+                    <h1 className="text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
+                    {text && <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">{text}</p>}
+                    {children && <div className="mt-8 flex flex-wrap gap-3 sm:gap-4">{children}</div>}
+                </div>
+            </section>
+            <Footer />
+        </main>
+    );
+}
+
+function Checkout() {
     const { id } = useParams();
-
+    const { user } = useAuth();
+    const form = useRef(null);
+    const done = useRef(null);
     const [product, setProduct] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const [orderNumber, setOrderNumber] = useState(null);
-    const [showConfirmation, setShowConfirmation] = useState(false);
-    const [form, setForm] = useState({
-        name: "",
-        email: "",
-        phone: "",
-        line1: "",
-        line2: "",
-        city: "",
-        state: "",
-        pincode: "",
-        notes: "",
-        quantity: 1,
-    });
-    const [submitting, setSubmitting] = useState(false);
-
-    // Pre-fill from auth context if available - we'll use localStorage or session as fallback
-    // Since we can't import AuthContext easily here without wrappers, we'll just use empty state
-    // The requirement says "Pre-fill name and email from the logged-in user if there is one, but do not require login"
-    // We'll check if there's any user data available
+    const [state, setState] = useState("loading"); // loading | ready | gone | offline | sending | placed
+    const [values, setValues] = useState({ name: user?.name ?? "", email: user?.email ?? "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "", notes: "" });
+    const [quantity, setQuantity] = useState(1);
+    const [errors, setErrors] = useState({});
+    const [problem, setProblem] = useState("");
+    const [orderNumber, setOrderNumber] = useState("");
 
     useEffect(() => {
-        async function fetchProduct() {
-            if (!id) {
-                setError("Product ID not specified");
-                setLoading(false);
-                return;
-            }
-
-            try {
-                const data = await apiFetch(`/products/${id}`);
-                if (!data || !data.data) {
-                    setError("Product not available");
-                    setLoading(false);
-                    return;
-                }
-
-                const p = data.data;
-                // Check if product is inactive
-                if (!p.isActive) {
-                    setError("Product not available. This product is currently inactive.");
-                    setLoading(false);
-                    return;
-                }
-
-                // Product is available - set it
-                setProduct(p);
-            } catch (err) {
-                console.error("Failed to fetch product:", err);
-                // Distinguish between 404 and other errors
-                if (err.status === 404) {
-                    setError("Product not available");
-                } else {
-                    setError("Could not load the product");
-                }
-                setLoading(false);
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        fetchProduct();
+        let live = true;
+        apiFetch(`/products/${id}`)
+            .then(({ data }) => { if (live) { setProduct(data); setState(data.price > 0 ? "ready" : "gone"); } })
+            .catch((e) => { if (live) setState(e.status ? "gone" : "offline"); });
+        return () => { live = false; };
     }, [id]);
+    useEffect(() => { if (state === "placed") { window.scrollTo({ top: 0, behavior: "instant" }); done.current?.focus(); } }, [state]);
 
-    // Handle form changes
-    const handleChange = (e) => {
+    if (state === "loading") return <Message title="Opening your order..." />;
+    if (state === "offline") return <Message title="We could not open this page." text="Please check your internet connection and try again."><button type="button" onClick={() => window.location.reload()} className="btn btn-red">Try Again</button></Message>;
+    if (state === "gone") return (
+        <Message title="This product cannot be ordered online." text="It may have changed, or its price depends on what your school needs. Ask us and we will help you.">
+            <Link to="/contact" state={product ? { product: product.title } : undefined} className="btn btn-red">Enquire Now</Link>
+            <Link to="/store" className="btn btn-line">See All Products</Link>
+        </Message>
+    );
+
+    const change = (e) => {
         const { name, value } = e.target;
-        setForm({
-            ...form,
-            [name]: value,
-        });
+        setValues((v) => ({ ...v, [name]: value }));
+        if (errors[name]) setErrors((x) => ({ ...x, [name]: undefined }));
     };
-
-    // Handle quantity changes
-    const incrementQuantity = () => {
-        if (form.quantity < 20) {
-            setForm({ ...form, quantity: form.quantity + 1 });
-        }
-    };
-
-    const decrementQuantity = () => {
-        if (form.quantity > 1) {
-            setForm({ ...form, quantity: form.quantity - 1 });
-        }
-    };
-
-    // Handle submit
-    const handleSubmit = async (e) => {
+    const submit = async (e) => {
         e.preventDefault();
-        setSubmitting(true);
-
-        // Validate phone (10-digit Indian format)
-        const phoneVal = form.phone.replace(/[^0-9]/g, "");
-        if (phoneVal.length !== 10 || !/^[6-9]\d{9}$/.test(phoneVal)) {
-            setSubmitting(false);
-            alert("Please enter a valid 10-digit Indian phone number.");
-            return;
-        }
-
-        // Validate pincode (6-digit)
-        const pincodeVal = form.pincode.replace(/[^0-9]/g, "");
-        if (pincodeVal.length !== 6 || !/^\d{6}$/.test(pincodeVal)) {
-            setSubmitting(false);
-            alert("Please enter a valid 6-digit pincode.");
-            return;
-        }
-
-        // Validate email
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(form.email)) {
-            setSubmitting(false);
-            alert("Please enter a valid email address.");
-            return;
-        }
-
-        // Prepare the order payload
-        const payload = {
-            productId: id,
-            quantity: form.quantity,
-            customer: {
-                name: form.name.trim(),
-                email: form.email.trim(),
-                phone: phoneVal,
-            },
-            shippingAddress: {
-                line1: form.line1.trim(),
-                line2: form.line2 ? form.line2.trim() : "",
-                city: form.city.trim(),
-                state: form.state.trim(),
-                pincode: pincodeVal,
-                country: "India",
-            },
-            notes: form.notes.trim(),
-        };
-
+        const found = check(values);
+        setErrors(found);
+        const first = FIELDS.find((f) => found[f.key]);
+        if (first) { form.current.elements[first.key].focus(); return; }
+        setState("sending");
+        setProblem("");
+        const v = Object.fromEntries(Object.entries(values).map(([k, x]) => [k, x.trim()]));
         try {
-            // The apiClient adds /api prefix, so we send just the endpoint
-            const data = await apiFetch("/api/orders", {
+            const res = await apiFetch("/orders", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(payload),
+                body: JSON.stringify({
+                    productId: id,
+                    quantity,
+                    customer: { name: v.name, email: v.email, phone: digits(v.phone) },
+                    shippingAddress: { line1: v.line1, line2: v.line2, city: v.city, state: v.state, pincode: v.pincode.replace(/\s/g, ""), country: "India" },
+                    notes: v.notes,
+                }),
             });
-
-            if (data.success && data.data && data.data.orderNumber) {
-                setOrderNumber(data.data.orderNumber);
-                setShowConfirmation(true);
-                setSubmitting(false);
-            } else {
-                // Show server error message
-                setSubmitting(false);
-                alert(data.message || "Order failed. Please try again.");
-            }
+            setOrderNumber(res.data.orderNumber);
+            setState("placed");
         } catch (err) {
-            console.error("Order submission error:", err);
-            setSubmitting(false);
-            alert(err.message || "Order failed. Please try again.");
+            // 400 and 429 explain themselves; anything else is on our side
+            setProblem(err.status === 400 || err.status === 429 ? err.message : "Your order could not be placed.");
+            setState("ready");
         }
     };
 
-    // If product not available, show message with link to store
-    if (!product) {
+    if (state === "placed") {
         return (
-            <div className="min-h-screen bg-white font-sans text-slate-800 py-12">
-                <div className="max-w-md mx-auto text-center">
-                    <div className="mb-6">
-                        <svg className="mx-auto w-12 h-12 text-slate-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path className="stroke-2" strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2v-6a2 2 0 00-2-2h2a2 2 0 002 2v6a2 2 0 002 2h5m0 0a2 2 0 012-2h2a2 2 0 012 2v6a2 2 0 01-2 2h-5a2 2 0 01-2-2zm.5-13.5a2.5 2.5 0 012.5 2.5h10a2.5 2.5 0 010 5h-10a2.5 2.5 0 012.5-2.5zm0 7a2.5 2.5 0 002.5 2.5h10a2.5 2.5 0 000 5h-10a2.5 2.5 0 00-2.5-2.5zm0-7a2.5 2.5 0 012.5 2.5h10a2.5 2.5 0 010 5h-10a2.5 2.5 0 01-2.5-2.5z" />
-                        </svg>
-                    </div>
-                    <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Product not available</h2>
-                    <p className="text-slate-600 mb-8">{error || "This product is no longer available."}</p>
-                    <div>
-                        <Link
-                            to="/store"
-                            className="btn btn-red"
-                        >
-                            Go to Store
-                        </Link>
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
-    if (showConfirmation) {
-        return (
-            <div className="min-h-screen bg-white font-sans text-slate-800">
-                <div className="min-h-screen flex items-center justify-center">
-                    <div className="max-w-sm text-center">
-                        <div className="mb-6">
-                            <svg className="mx-auto w-12 h-12 text-green-500 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M5 13l4 4L19 7" />
-                            </svg>
-                        </div>
-                        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Order Placed!</h2>
-                        <p className="text-slate-600 mb-8">Your order has been received. The team will contact you to confirm the details.</p>
-                        <div>
-                            <p className="text-xl font-bold text-red-600 mb-2">Order Number: {orderNumber}</p>
-                            <Link
-                                to="/store"
-                                className="btn btn-red"
-                            >
-                                Back to Store
-                            </Link>
+            <main className="bg-white">
+                <section className="band-y bg-mist">
+                    <div className="band-x">
+                        <div ref={done} tabIndex={-1} role="status" className="pop-in max-w-2xl rounded-2xl bg-white p-6 outline-none sm:p-10">
+                            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">We have your order.</h1>
+                            <p className="mt-4 text-lg leading-relaxed text-slate-600">Thank you, {values.name.trim()}. We will contact you to confirm it and to arrange the payment.</p>
+                            <dl className="mt-7 border-t border-slate-300 text-base">
+                                {[["Order number", orderNumber], ["Product", quantity > 1 ? `${product.title} × ${quantity}` : product.title], ["Total", formatPrice(product.price * quantity)]].map(([k, v]) => (
+                                    <div key={k} className="flex justify-between gap-6 border-b border-slate-200 py-3"><dt className="text-slate-600">{k}</dt><dd className="text-right font-bold">{v}</dd></div>
+                                ))}
+                            </dl>
+                            <p className="mt-6 leading-relaxed text-slate-600">Please keep the order number. For any question, call <a href={PHONE.href} className="whitespace-nowrap font-bold text-slate-900 underline underline-offset-4">{PHONE.label}</a>.</p>
+                            <Link to="/store" className="btn btn-line mt-8">Back to Products</Link>
                         </div>
                     </div>
-                </div>
+                </section>
                 <Footer />
-            </div>
+            </main>
         );
     }
 
-    // If product loading, show skeleton
-    if (loading) {
-        return (
-            <div className="min-h-screen bg-white font-sans text-slate-800 py-12">
-                <div className="max-w-md mx-auto">
-                    <div className="grid grid-cols-1 gap-4 py-8">
-                        {Array.from({ length: 3 }, (_, i) => (
-                            <div key={i} className="rounded-xl bg-slate-100 h-48 sm:h-56" />
-                        ))}
-                    </div>
-                </div>
-            </div>
-        );
-    }
+    const picture = photo(product.images?.[0]?.url);
+    const box = (key) => `mt-2 w-full rounded-lg border bg-white px-3.5 text-base text-slate-900 outline-none focus:border-navy-900 focus:ring-1 focus:ring-navy-900 ${errors[key] ? "border-red-600" : "border-slate-300"}`;
+    const step = "flex h-11 w-11 cursor-pointer items-center justify-center text-slate-900 hover:text-red-600 disabled:cursor-default disabled:text-slate-300";
 
     return (
-        <div className="min-h-screen bg-white font-sans text-slate-800">
-            <main className="py-12">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="grid lg:grid-cols-2 gap-8 items-start">
-
-                        {/* Left: Form Section */}
-                        <div>
-                            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-6">Order Details</h2>
-
-                            <form onSubmit={handleSubmit} className="space-y-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-600 mb-2">
-                                        Full name
-                                    </label>
-                                    <input
-                                        type="text"
-                                        name="name"
-                                        value={form.name}
-                                        onChange={handleChange}
-                                        placeholder="Your full name"
-                                        required
-                                        className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors sm:text-sm"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-600 mb-2">
-                                        Email
-                                    </label>
-                                    <input
-                                        type="email"
-                                        name="email"
-                                        value={form.email}
-                                        onChange={handleChange}
-                                        placeholder="you@example.com"
-                                        required
-                                        className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors sm:text-sm"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-600 mb-2">
-                                        Phone (10-digit)
-                                    </label>
-                                    <input
-                                        type="tel"
-                                        name="phone"
-                                        value={form.phone}
-                                        onChange={handleChange}
-                                        placeholder="9876543210"
-                                        required
-                                        pattern="[6-9]\d{9}"
-                                        inputMode="tel"
-                                        required
-                                        className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors sm:text-sm"
-                                    />
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <label className="block text-sm font-medium text-slate-600 mb-2">
-                                            Address line 1
-                                        </label>
-                                        <input
-                                            type="text"
-                                            name="line1"
-                                            value={form.line1}
-                                            onChange={handleChange}
-                                            placeholder="123 Innovation Way"
-                                            required
-                                            className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors sm:text-sm"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-medium text-slate-600 mb-2">
-                                            Address line 2 (optional)
-                                        </label>
-                                        <input
-                                            type="text"
-                                            name="line2"
-                                            value={form.line2}
-                                            onChange={handleChange}
-                                            placeholder="Apt 4B"
-                                            className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors sm:text-sm"
-                                        />
+        <main className="bg-white">
+            <section className="band-y bg-mist">
+                <div className="band-x">
+                    <SectionTitle as="h1" align="left" before="Your" red="Order" />
+                    <div className="mt-8 grid items-start gap-6 lg:mt-10 lg:grid-cols-[1fr_1.35fr] lg:gap-8">
+                        <div className="overflow-hidden rounded-2xl border-2 border-slate-300 bg-white lg:sticky lg:top-24">
+                            {picture.src && <div className="relative aspect-[9/4] border-b-2 border-slate-300 bg-[#FDECEB]"><img src={picture.small} alt="" className={`absolute inset-0 h-full w-full ${picture.ready ? "object-cover" : "object-contain p-3"}`} /></div>}
+                            <div className="p-5 sm:p-7">
+                                <h2 className="text-2xl font-extrabold tracking-tight">{product.title}</h2>
+                                <p className="mt-1 text-base text-slate-600">{formatPrice(product.price)} each</p>
+                                <div className="mt-5 flex items-center justify-between border-t border-slate-300 pt-5">
+                                    <span id="quantity" className="font-bold">Quantity</span>
+                                    <div role="group" aria-labelledby="quantity" className="flex items-center rounded-lg border border-slate-300">
+                                        <button type="button" aria-label="One less" disabled={quantity <= 1} onClick={() => setQuantity(quantity - 1)} className={step}><Minus size={18} /></button>
+                                        <span aria-live="polite" className="w-8 text-center text-lg font-bold">{quantity}</span>
+                                        <button type="button" aria-label="One more" disabled={quantity >= MAX} onClick={() => setQuantity(quantity + 1)} className={step}><Plus size={18} /></button>
                                     </div>
                                 </div>
-
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <label className="block text-sm font-medium text-slate-600 mb-2">
-                                            City
-                                        </label>
-                                        <input
-                                            type="text"
-                                            name="city"
-                                            value={form.city}
-                                            onChange={handleChange}
-                                            placeholder="Pune"
-                                            required
-                                            className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors sm:text-sm"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-medium text-slate-600 mb-2">
-                                            State
-                                        </label>
-                                        <input
-                                            type="text"
-                                            name="state"
-                                            value={form.state}
-                                            onChange={handleChange}
-                                            placeholder="Maharashtra"
-                                            required
-                                            className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors sm:text-sm"
-                                        />
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-600 mb-2">
-                                        Pincode (6-digit)
-                                    </label>
-                                    <input
-                                        type="text"
-                                        name="pincode"
-                                        value={form.pincode}
-                                        onChange={handleChange}
-                                        placeholder="411001"
-                                        required
-                                        pattern="\d{6}"
-                                        inputMode="numeric"
-                                        required
-                                        className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors sm:text-sm"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-600 mb-2">
-                                        Notes (optional)
-                                    </label>
-                                    <textarea
-                                        name="notes"
-                                        value={form.notes}
-                                        onChange={handleChange}
-                                        placeholder="Leave any special instructions..."
-                                        rows={3}
-                                        className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors sm:text-sm resize-y"
-                                    />
-                                </div>
-
-                                {/* Quantity selector */}
-                                <div>
-                                    <label className="block text-sm font-medium text-slate-600 mb-2">
-                                        Quantity (1-20)
-                                    </label>
-                                    <div className="flex items-center gap-4">
-                                        <button
-                                            type="button"
-                                            onClick={decrementQuantity}
-                                            disabled={form.quantity <= 1}
-                                            className="flex-1 flex items-center justify-center px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors bg-slate-50"
-                                        >
-                                            -
-                                        </button>
-                                        <span className="min-w-10 text-center font-medium text-slate-800">{form.quantity}</span>
-                                        <button
-                                            type="button"
-                                            onClick={incrementQuantity}
-                                            disabled={form.quantity >= 20}
-                                            className="flex-1 flex items-center justify-center px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors bg-slate-50"
-                                        >
-                                            +
-                                        </button>
-                                    </div>
-                                </div>
-
-                                {/* Submit button */}
-                                <button
-                                    type="submit"
-                                    disabled={submitting}
-                                    className="btn btn-red w-full"
-                                >
-                                    {submitting ? (
-                                        <span>Placing order...</span>
-                                    ) : (
-                                        <span>Place Order</span>
-                                    )}
-                                </button>
-                            </form>
-                        </div>
-
-                        {/* Right: Order Summary Card */}
-                        <div>
-                            <div className="bg-white border border-slate-200 rounded-lg p-6">
-                                <h3 className="text-xl font-bold text-slate-900 mb-4">Order Summary</h3>
-
-                                {/* Product image */}
-                                {product.image && (
-                                    <div className="rounded-lg overflow-hidden mb-4">
-                                        <img
-                                            src={product.image}
-                                            alt={product.title}
-                                            className="w-full h-40 object-cover"
-                                        />
-                                    </div>
-                                )}
-
-                                <div className="mb-4">
-                                    <p className="text-slate-500 text-sm mb-1">Product</p>
-                                    <p className="font-medium text-slate-800">{product.title}</p>
-                                </div>
-
-                                <div className="mb-3">
-                                    <p className="text-slate-500 text-sm mb-1">Unit price</p>
-                                    <p className="font-black text-red-600">{formatPriceIndian(product.price)}</p>
-                                </div>
-
-                                <div className="mb-4">
-                                    <p className="text-slate-500 text-sm mb-1">Quantity</p>
-                                    <p className="font-medium text-slate-800">{form.quantity}</p>
-                                </div>
-
-                                <hr className="my-4 border-b border-slate-100" />
-
-                                <div className="flex justify-between font-bold text-slate-800">
-                                    <span>Estimated total</span>
-                                    <span>{formatPriceIndian(product.price * form.quantity)}</span>
-                                </div>
-                                <p className="text-xs text-slate-500 mt-2">Estimate — server confirms final price</p>
+                                {quantity === MAX && <p className="mt-3 text-sm text-slate-600">Need more than {MAX}? <Link to="/contact" state={{ product: product.title }} className="font-bold text-slate-900 underline underline-offset-4">Ask us for a school order.</Link></p>}
+                                <p className="mt-5 flex items-baseline justify-between border-t border-slate-300 pt-5"><span className="font-bold">Total</span><span className="text-2xl font-extrabold tracking-tight">{formatPrice(product.price * quantity)}</span></p>
                             </div>
                         </div>
 
+                        <form ref={form} onSubmit={submit} noValidate className="rounded-2xl border-2 border-slate-300 bg-white p-5 sm:p-8">
+                            <h2 className="text-2xl font-extrabold tracking-tight">Where should we send it?</h2>
+                            <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                                {FIELDS.map((f) => (
+                                    <div key={f.key} className={f.wide ? "sm:col-span-2" : ""}>
+                                        <label htmlFor={f.key} className="block text-sm font-bold text-slate-900">{f.label}</label>
+                                        <input id={f.key} name={f.key} type={f.type} autoComplete={f.auto} inputMode={f.mode} maxLength={f.max} value={values[f.key]} onChange={change} aria-invalid={Boolean(errors[f.key])} aria-describedby={errors[f.key] ? `${f.key}-error` : undefined} className={`h-12 ${box(f.key)}`} />
+                                        {errors[f.key] && <p id={`${f.key}-error`} className="mt-1.5 text-sm font-medium text-red-600">{errors[f.key]}</p>}
+                                    </div>
+                                ))}
+                                <div className="sm:col-span-2">
+                                    <label htmlFor="notes" className="block text-sm font-bold text-slate-900">Anything we should know? (optional)</label>
+                                    <textarea id="notes" name="notes" rows={3} maxLength={500} value={values.notes} onChange={change} className={`block py-3 leading-relaxed ${box("notes")}`} />
+                                </div>
+                            </div>
+                            <p className="mt-6 leading-relaxed text-slate-600">You do not pay now. We will contact you to confirm the order and to arrange the payment.</p>
+                            {problem && <p role="alert" className="mt-4 text-sm font-medium leading-relaxed text-red-600">{problem} Please try again, call <a href={PHONE.href} className="whitespace-nowrap underline">{PHONE.label}</a> or write to {EMAIL.label}.</p>}
+                            <button type="submit" disabled={state === "sending"} className="btn btn-red mt-6 w-full">{state === "sending" ? "Placing Order..." : "Place Order"}</button>
+                        </form>
                     </div>
                 </div>
-            </main>
+            </section>
             <Footer />
-        </div>
+        </main>
     );
 }
 

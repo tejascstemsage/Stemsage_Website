@@ -6,6 +6,7 @@ const {
   getOrders,
   getOrderById,
   updateOrder,
+  addOrderNote,
   deleteOrder
 } = require('../controllers/order.controller');
 
@@ -53,6 +54,13 @@ adminRouter.get('/:id', protect, requireAdmin, getOrderById);
  * @access  Admin
  */
 adminRouter.put('/:id', protect, requireAdmin, updateOrder);
+
+/**
+ * @route   POST /api/admin/orders/:id/notes
+ * @desc    Add a private note
+ * @access  Admin
+ */
+adminRouter.post('/:id/notes', protect, requireAdmin, addOrderNote);
 
 /**
  * @route   DELETE /api/admin/orders/:id
