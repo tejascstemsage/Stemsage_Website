@@ -37,8 +37,9 @@ export const Tabs = ({ items, value, onChange }) => (
 /* A list on the left and the chosen item on the right; on a small screen one at a time.
    endpoint: under /admin. fresh: the status nobody has worked on yet.
    summary(row): { name, second, topic }. words(row): what the search looks in.
+   more: extra filters, [key, label, test(row)].
    children({ item, items, change, remove, show }): the open item. */
-export default function Inbox({ title, intro, noun, endpoint, statuses, fresh, tidy, summary, words, children }) {
+export default function Inbox({ title, intro, noun, endpoint, statuses, fresh, tidy, summary, words, more = [], children }) {
   const [items, setItems] = useState([]);
   const [state, setState] = useState('loading');
   const [filter, setFilter] = useState('all');
@@ -80,7 +81,9 @@ export default function Inbox({ title, intro, noun, endpoint, statuses, fresh, t
   if (state === 'error') return <div className="space-y-4"><h1 className="text-2xl font-bold text-slate-900">{title}</h1><p className="text-slate-600">This page could not be loaded.</p><button type="button" onClick={load} className={line}>Try again</button></div>;
 
   const query = search.trim().toLowerCase();
-  const shown = items.filter((e) => (filter === 'all' || e.status === filter) && (!query || words(e).some((v) => v?.toLowerCase().includes(query))));
+  const filters = [['all', 'All', () => true], ...more, ...Object.entries(statuses).map(([k, s]) => [k, s.label, (e) => e.status === k])];
+  const test = filters.find(([k]) => k === filter)[2];
+  const shown = items.filter((e) => test(e) && (!query || words(e).some((v) => v?.toLowerCase().includes(query))));
   const open = items.find((e) => e._id === params.get('open'));
 
   return (
@@ -93,9 +96,9 @@ export default function Inbox({ title, intro, noun, endpoint, statuses, fresh, t
         <div className={`min-w-0 space-y-4 ${open ? 'max-xl:hidden' : ''}`}>
           <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, phone or words" aria-label={`Search ${title.toLowerCase()}`} className={input} />
           <div className="flex flex-wrap gap-2">
-            {[['all', 'All'], ...Object.entries(statuses).map(([k, s]) => [k, s.label])].map(([k, label]) => (
+            {filters.map(([k, label, is]) => (
               <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={`rounded-lg border px-2.5 py-1.5 text-sm font-medium ${filter === k ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}>
-                {label} {k === 'all' ? items.length : items.filter((e) => e.status === k).length}
+                {label} {items.filter(is).length}
               </button>
             ))}
           </div>

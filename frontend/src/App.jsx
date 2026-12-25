@@ -13,6 +13,7 @@ import Store from "./pages/Store";
 import Gallery from "./pages/Gallery";
 import News from "./pages/News";
 import Checkout from "./pages/Checkout";
+import Payment from "./pages/Payment";
 
 import Contact from "./pages/Contact";
 import Login from "./pages/Login";
@@ -44,6 +45,7 @@ function App() {
         <Route path="/courses" element={<ErrorBoundary><Courses /></ErrorBoundary>} />
         <Route path="/store" element={<ErrorBoundary><Store /></ErrorBoundary>} />
         <Route path="/checkout/:id" element={<ErrorBoundary><Checkout /></ErrorBoundary>} />
+        <Route path="/payment" element={<ErrorBoundary><Payment /></ErrorBoundary>} />
         <Route path="/gallery" element={<ErrorBoundary><Gallery /></ErrorBoundary>} />
         <Route path="/news" element={<ErrorBoundary><News /></ErrorBoundary>} />
         <Route path="/learning" element={<Navigate to="/gallery" replace />} />

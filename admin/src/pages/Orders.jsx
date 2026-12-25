@@ -2,7 +2,8 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import Inbox, { Back, Facts, History, Tabs } from '../components/shared/Inbox';
-import { PAYMENT, STATUS, tidy } from '../config/orders';
+import PaymentCheck from '../components/shared/PaymentCheck';
+import { PAYMENT, STATUS, tidy, toCheck } from '../config/orders';
 import { input, line, red, rupees, when, whatsapp } from '../config/ui';
 
 const addressOf = (o) => {
@@ -41,7 +42,7 @@ function Update({ order, onSaved }) {
   return (
     <form onSubmit={save} className="space-y-4 border-t border-slate-200 bg-slate-50 p-5 sm:p-6">
       <Tabs items={[['update', 'Update order'], ['note', 'Private note']]} value={tab} onChange={setTab} />
-      {tab === 'update' && same && NEXT[order.status] && (
+      {tab === 'update' && same && NEXT[order.status] && order.paymentStatus === 'paid' && (
         <button type="button" onClick={() => setV((x) => ({ ...x, status: NEXT[order.status], notify: true }))} className={line}>Next step: {STATUS[NEXT[order.status]].label}</button>
       )}
       {tab === 'note' ? (
@@ -53,7 +54,7 @@ function Update({ order, onSaved }) {
               <select value={v.status} onChange={set('status')} className={`mt-1.5 ${input}`}>{Object.entries(STATUS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}</select>
             </label>
             <label className="text-sm font-medium text-slate-700">Payment
-              <select value={v.paymentStatus} onChange={set('paymentStatus')} className={`mt-1.5 ${input}`}>{Object.entries(PAYMENT).map(([k, label]) => <option key={k} value={k}>{label}</option>)}</select>
+              <select value={v.paymentStatus} onChange={set('paymentStatus')} className={`mt-1.5 ${input}`}>{Object.entries(PAYMENT).filter(([k]) => k !== 'review' || order.paymentStatus === 'review').map(([k, label]) => <option key={k} value={k}>{label}</option>)}</select>
             </label>
             {sending && <label className="text-sm font-medium text-slate-700">Courier<input value={v.courier} onChange={set('courier')} maxLength={100} placeholder="India Post" className={`mt-1.5 ${input}`} /></label>}
             {sending && <label className="text-sm font-medium text-slate-700">Tracking number<input value={v.trackingNumber} onChange={set('trackingNumber')} maxLength={100} className={`mt-1.5 ${input}`} /></label>}
@@ -72,7 +73,7 @@ function Update({ order, onSaved }) {
   );
 }
 
-function Details({ order: o, others, onChange, onDelete, onOpen }) {
+function Details({ order: o, others, usedIn, onChange, onDelete, onOpen }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(`${addressOf(o)}\nPhone: ${o.customer.phone}`);
@@ -92,7 +93,7 @@ function Details({ order: o, others, onChange, onDelete, onOpen }) {
           </div>
           <div className="sm:text-right">
             <p className="text-xl font-bold text-slate-900">{rupees(o.totalAmount)}</p>
-            <p className={`mt-0.5 text-sm font-semibold ${o.paymentStatus === 'paid' ? 'text-green-700' : 'text-red-700'}`}>{PAYMENT[o.paymentStatus]}</p>
+            <p className={`mt-0.5 text-sm font-semibold ${o.paymentStatus === 'paid' ? 'text-green-700' : o.paymentStatus === 'review' ? 'text-amber-700' : 'text-red-700'}`}>{PAYMENT[o.paymentStatus]}</p>
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -111,6 +112,7 @@ function Details({ order: o, others, onChange, onDelete, onOpen }) {
           ['Ordered', when(o.createdAt, true)],
           ['Courier', [o.courier, o.trackingNumber].filter(Boolean).join(', ')],
         ]} />
+        <PaymentCheck order={o} usedIn={usedIn} onSaved={onChange} />
         {others.length > 0 && (
           <div className="mt-5">
             <h3 className="text-sm text-slate-500">Other orders from this person</h3>
@@ -125,13 +127,15 @@ function Details({ order: o, others, onChange, onDelete, onOpen }) {
 }
 
 const summary = (o) => ({ name: o.customer.name, second: `${o.productTitle}${o.quantity > 1 ? ` × ${o.quantity}` : ''}`, topic: `${rupees(o.totalAmount)}, ${PAYMENT[o.paymentStatus].toLowerCase()}` });
-const words = (o) => [o.orderNumber, o.customer.name, o.customer.email, o.customer.phone, o.productTitle, o.shippingAddress.city, o.shippingAddress.pincode, o.trackingNumber];
+const ids = (o) => o.proofs.map((p) => p.reference?.replace(/\s/g, '').toLowerCase()).filter(Boolean);
+const words = (o) => [...o.proofs.map((p) => p.reference), o.orderNumber, o.customer.name, o.customer.email, o.customer.phone, o.productTitle, o.shippingAddress.city, o.shippingAddress.pincode, o.trackingNumber];
 
 export default function Orders() {
   return (
-    <Inbox title="Orders" intro={'Placed with "Buy Now" on the website, newest first'} noun="order" endpoint="orders" statuses={STATUS} fresh="new" tidy={tidy} summary={summary} words={words}>
+    <Inbox title="Orders" intro={'Placed with "Buy Now" on the website, newest first'} noun="order" endpoint="orders" statuses={STATUS} fresh="new" tidy={tidy} summary={summary} words={words} more={[['review', 'Payment to check', toCheck]]}>
+      {/* a new payment status starts the forms fresh */}
       {({ item, items, change, remove, show }) => (
-        <Details key={item._id} order={item} others={items.filter((x) => x._id !== item._id && x.customer.email === item.customer.email)} onChange={change} onDelete={remove} onOpen={show} />
+        <Details key={`${item._id}-${item.paymentStatus}`} order={item} usedIn={items.filter((x) => x._id !== item._id && ids(x).some((r) => ids(item).includes(r)))} others={items.filter((x) => x._id !== item._id && x.customer.email === item.customer.email)} onChange={change} onDelete={remove} onOpen={show} />
       )}
     </Inbox>
   );

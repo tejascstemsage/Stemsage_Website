@@ -94,9 +94,12 @@ const orderSchema = new mongoose.Schema(
     },
     paymentStatus: {
       type: String,
-      enum: ['pending', 'paid', 'failed'],
+      enum: ['pending', 'review', 'paid', 'failed'], // review: a screenshot is waiting for an admin
       default: 'pending'
     },
+    paymentReason: { type: String, maxlength: 500 }, // why a payment was not accepted
+    payToken: { type: String, select: false, index: { unique: true, sparse: true } }, // opens the customer's payment page
+    proofs: [{ reference: String, at: Date }], // the pictures are in PaymentProof, with the same _id
     courier: { type: String, trim: true, maxlength: 100 },
     trackingNumber: { type: String, trim: true, maxlength: 100 },
     // what the team changed or wrote

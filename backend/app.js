@@ -10,7 +10,7 @@ const accountRoutes = require('./src/routes/account.routes');
 const userRoutes = require('./src/routes/user.routes');
 const adminUserRoutes = require('./src/routes/adminUsers.routes');
 const { publicRouter: blogRoutes, adminRouter: blogAdminRoutes } = require('./src/routes/blog.routes');
-const { publicRouter: orderRoutes, adminRouter: orderAdminRoutes } = require('./src/routes/order.routes');
+const { publicRouter: orderRoutes, adminRouter: orderAdminRoutes, settingsRouter: paymentSettingsRoutes } = require('./src/routes/order.routes');
 
 // New content routes
 const Product = require('./src/models/Product');
@@ -117,6 +117,7 @@ app.use('/api/admin/upload-video', uploadImageRouter.videoRouter);
 // Order routes
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin/orders', orderAdminRoutes);
+app.use('/api/admin/payment-settings', paymentSettingsRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

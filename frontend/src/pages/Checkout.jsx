@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Minus, Plus } from "lucide-react";
 import Footer from "../components/common/Footer";
 import SectionTitle from "../components/common/SectionTitle";
@@ -7,6 +7,7 @@ import { useAuth } from "../context/AuthContext";
 import { formatPrice } from "../data/catalog";
 import { EMAIL, PHONE } from "../data/company";
 import { apiFetch } from "../services/apiClient";
+import { canPayHere } from "../services/orderService";
 import { photo } from "../utils/photo";
 
 const MAX = 20;
@@ -53,6 +54,8 @@ function Message({ title, text, children }) {
 function Checkout() {
     const { id } = useParams();
     const { user } = useAuth();
+    const navigate = useNavigate();
+    const [payHere, setPayHere] = useState(false);
     const form = useRef(null);
     const done = useRef(null);
     const [product, setProduct] = useState(null);
@@ -70,6 +73,7 @@ function Checkout() {
             .catch((e) => { if (live) setState(e.status ? "gone" : "offline"); });
         return () => { live = false; };
     }, [id]);
+    useEffect(() => { canPayHere().then(setPayHere).catch(() => {}); }, []);
     useEffect(() => { if (state === "placed") { window.scrollTo({ top: 0, behavior: "instant" }); done.current?.focus(); } }, [state]);
 
     if (state === "loading") return <Message title="Opening your order..." />;
@@ -106,6 +110,7 @@ function Checkout() {
                     notes: v.notes,
                 }),
             });
+            if (res.data.payToken) { navigate(`/payment#token=${res.data.payToken}`, { replace: true }); return; }
             setOrderNumber(res.data.orderNumber);
             setState("placed");
         } catch (err) {
@@ -181,9 +186,9 @@ function Checkout() {
                                     <textarea id="notes" name="notes" rows={3} maxLength={500} value={values.notes} onChange={change} className={`block py-3 leading-relaxed ${box("notes")}`} />
                                 </div>
                             </div>
-                            <p className="mt-6 leading-relaxed text-slate-600">You do not pay now. We will contact you to confirm the order and to arrange the payment.</p>
+                            <p className="mt-6 leading-relaxed text-slate-600">{payHere ? "Next, you pay by UPI or bank transfer and send us the screenshot." : "You do not pay now. We will contact you to confirm the order and to arrange the payment."}</p>
                             {problem && <p role="alert" className="mt-4 text-sm font-medium leading-relaxed text-red-600">{problem} Please try again, call <a href={PHONE.href} className="whitespace-nowrap underline">{PHONE.label}</a> or write to {EMAIL.label}.</p>}
-                            <button type="submit" disabled={state === "sending"} className="btn btn-red mt-6 w-full">{state === "sending" ? "Placing Order..." : "Place Order"}</button>
+                            <button type="submit" disabled={state === "sending"} className="btn btn-red mt-6 w-full">{state === "sending" ? "Placing Order..." : payHere ? "Place Order and Pay" : "Place Order"}</button>
                         </form>
                     </div>
                 </div>

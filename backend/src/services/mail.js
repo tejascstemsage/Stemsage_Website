@@ -6,6 +6,10 @@ const inboxes = () => (process.env.CONTACT_EMAILS || SUPPORT).split(',').map((a)
 const escape = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const html = (t) => escape(t).replace(/\r?\n/g, '<br>');
 
+/* Links in emails always point at our own site, never at a host taken from the request. */
+const siteUrl = () =>
+  (process.env.SITE_URL || (process.env.FRONTEND_URL || '').split(',')[0].trim() || 'https://stemsage.cc').replace(/\/+$/, '');
+
 const send = async (mail) => {
   if (!process.env.RESEND_API_KEY) throw new Error('RESEND_API_KEY is not configured.');
   const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send(mail);
@@ -22,4 +26,6 @@ const frame = (text, extra = '') => `<!doctype html>
 ${extra}
 </td></tr></table></td></tr></table></body></html>`;
 
-module.exports = { SUPPORT, inboxes, html, send, frame };
+const button = (href, label) => `<p style="margin:26px 0 0"><a href="${href}" style="display:inline-block;background:#C8250E;color:#ffffff;text-decoration:none;font-size:16px;font-weight:bold;padding:14px 28px;border-radius:8px">${label}</a></p>`;
+
+module.exports = { SUPPORT, inboxes, html, siteUrl, send, frame, button };

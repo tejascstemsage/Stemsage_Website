@@ -17,6 +17,7 @@ import toast from 'react-hot-toast';
 import api from '../services/api';
 import { contentTypes } from '../config/contentTypes';
 import { STATUS, topicOf } from '../config/enquiries';
+import { toCheck } from '../config/orders';
 import { when } from '../config/ui';
 
 const statCards = [
@@ -51,6 +52,7 @@ export default function Dashboard() {
   const [messages, setMessages] = useState([]);
   const [waiting, setWaiting] = useState(0); // blog posts nobody has approved yet
   const [newOrders, setNewOrders] = useState(0);
+  const [payments, setPayments] = useState(0); // screenshots nobody has checked yet
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -68,7 +70,7 @@ export default function Dashboard() {
         const messagesRes = await api.get('/admin/contact');
         api.get('/admin/blogs').then((r) => setWaiting(r.data.data.filter((b) => !b.published && !b.publishedAt).length)).catch(() => {});
 
-        api.get('/admin/orders').then((r) => setNewOrders(r.data.data.filter((o) => o.status === 'new').length)).catch(() => {});
+        api.get('/admin/orders').then((r) => { setNewOrders(r.data.data.filter((o) => o.status === 'new' && !toCheck(o)).length); setPayments(r.data.data.filter(toCheck).length); }).catch(() => {});
 
         const countMap = Object.fromEntries(countResults.map((r) => [r.key, r.count]));
         setCounts(countMap);
@@ -99,9 +101,16 @@ export default function Dashboard() {
         <p className="text-slate-500 mt-1">Overview of your STEMSAGE content</p>
       </div>
 
+      {payments > 0 && (
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 font-medium text-slate-900">
+          {payments === 1 ? '1 payment is' : `${payments} payments are`} waiting for you to check.
+          <Link to="/orders" className="font-semibold text-red-700 underline underline-offset-4">Check now</Link>
+        </p>
+      )}
+
       {newOrders > 0 && (
         <p className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 font-medium text-slate-900">
-          {newOrders === 1 ? '1 new order is' : `${newOrders} new orders are`} waiting for you to confirm.
+          {newOrders === 1 ? '1 new order has' : `${newOrders} new orders have`} not been paid yet.
           <Link to="/orders" className="font-semibold text-red-700 underline underline-offset-4">Open orders</Link>
         </p>
       )}

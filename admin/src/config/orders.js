@@ -6,7 +6,10 @@ export const STATUS = {
   delivered: { label: 'Delivered', style: 'bg-green-100 text-green-800' },
   cancelled: { label: 'Cancelled', style: 'bg-slate-200 text-slate-700' },
 };
-export const PAYMENT = { pending: 'Not paid', paid: 'Paid', failed: 'Payment failed' };
+export const PAYMENT = { pending: 'Not paid', review: 'Payment to check', paid: 'Paid', failed: 'Payment failed' };
+
+// what an admin has to do something about
+export const toCheck = (o) => o.paymentStatus === 'review' && o.status !== 'cancelled';
 
 // "paid" was once a status of its own; payment now has its own field
-export const tidy = (o) => ({ ...o, history: o.history ?? [], ...(o.status === 'paid' && { status: 'confirmed', paymentStatus: 'paid' }) });
+export const tidy = (o) => ({ ...o, history: o.history ?? [], proofs: o.proofs ?? [], ...(o.status === 'paid' && { status: 'confirmed', paymentStatus: 'paid' }) });

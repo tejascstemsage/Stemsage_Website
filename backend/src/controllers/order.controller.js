@@ -1,5 +1,7 @@
 const Order = require('../models/Order');
+const PaymentProof = require('../models/PaymentProof');
 const Product = require('../models/Product');
+const { paymentMethods } = require('./payment.controller');
 const { sendOrderNotice, sendOrderReceived, sendOrderUpdate } = require('../services/orderEmail.service');
 const crypto = require('crypto');
 const mongoose = require('mongoose');
@@ -216,8 +218,11 @@ exports.createOrder = async (req, res) => {
     // Create order
     const orderNumber = generateOrderNumber();
 
+    const payToken = crypto.randomBytes(24).toString('hex');
+    const canPay = Boolean(await paymentMethods());
     const order = await Order.create({
       orderNumber,
+      payToken,
       product: product._id,
       productTitle: product.title,
       unitPrice,
@@ -240,14 +245,15 @@ exports.createOrder = async (req, res) => {
     });
 
     // The order is saved and shows in the admin panel, so a mail problem must not cancel it
-    const mails = await Promise.allSettled([sendOrderNotice(order), sendOrderReceived(order)]);
+    const mails = await Promise.allSettled([sendOrderNotice(order), sendOrderReceived(order, canPay)]);
     mails.forEach((m) => m.status === 'rejected' && console.error('Error sending order email:', m.reason.message));
 
     return res.status(201).json({
       success: true,
       message: 'Order created successfully.',
       data: {
-        orderNumber: order.orderNumber
+        orderNumber: order.orderNumber,
+        payToken: canPay ? payToken : undefined
       }
     });
   } catch (error) {
@@ -332,7 +338,7 @@ exports.getOrderById = async (req, res) => {
 };
 
 const STATUS_WORDS = { new: 'New', confirmed: 'Confirmed', paid: 'Paid', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
-const PAYMENT_WORDS = { pending: 'Not paid', paid: 'Paid', failed: 'Failed' };
+const PAYMENT_WORDS = { pending: 'Not paid', review: 'To check', paid: 'Paid', failed: 'Failed' };
 const words = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : undefined);
 
 /**
@@ -433,6 +439,7 @@ exports.deleteOrder = async (req, res) => {
         message: 'Order not found.'
       });
     }
+    await PaymentProof.deleteMany({ order: order._id });
 
     return res.status(200).json({
       success: true,

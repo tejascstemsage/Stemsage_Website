@@ -12,14 +12,17 @@ import {
   FileText,
   Mail,
   ShoppingBag,
+  IndianRupee,
   Users
 } from 'lucide-react';
 import api from '../../services/api';
+import { toCheck } from '../../config/orders';
 
 const navItems = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/enquiries', label: 'Enquiries', icon: Mail },
   { path: '/orders', label: 'Orders', icon: ShoppingBag },
+  { path: '/payment-details', label: 'Payment Details', icon: IndianRupee },
   { path: '/products', label: 'Products', icon: Package },
   { path: '/services', label: 'Services', icon: Wrench },
   { path: '/courses', label: 'Courses', icon: BookOpen },
@@ -35,8 +38,8 @@ export default function Sidebar({ open, onClose }) {
   const { pathname } = useLocation();
   const [fresh, setFresh] = useState({}); // new ones nobody has worked on yet
   useEffect(() => {
-    const count = (path, endpoint) => api.get(`/admin/${endpoint}`).then((r) => setFresh((f) => ({ ...f, [path]: r.data.data.filter((e) => e.status.toLowerCase() === 'new').length }))).catch(() => {});
-    const both = () => { count('/enquiries', 'contact'); count('/orders', 'orders'); };
+    const count = (path, endpoint, waiting) => api.get(`/admin/${endpoint}`).then((r) => setFresh((f) => ({ ...f, [path]: r.data.data.filter(waiting).length }))).catch(() => {});
+    const both = () => { count('/enquiries', 'contact', (e) => e.status === 'NEW'); count('/orders', 'orders', (o) => o.status === 'new' || toCheck(o)); };
     both();
     window.addEventListener('inbox-changed', both);
     return () => window.removeEventListener('inbox-changed', both);

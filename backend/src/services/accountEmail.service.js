@@ -1,10 +1,7 @@
 const { Resend } = require('resend');
+const { siteUrl } = require('./mail');
 
 const FROM = 'STEMSAGE <noreply@stemsage.cc>';
-
-/* Links in emails always point at our own site, never at a host taken from the request. */
-const siteUrl = () =>
-  (process.env.SITE_URL || (process.env.FRONTEND_URL || '').split(',')[0].trim() || 'https://stemsage.cc').replace(/\/+$/, '');
 
 /* No text typed by a visitor (such as a name) goes into these emails, so the sign-up
    form cannot be used to send someone else's message from our address. */

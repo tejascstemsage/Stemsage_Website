@@ -9,6 +9,8 @@ const {
   addOrderNote,
   deleteOrder
 } = require('../controllers/order.controller');
+const payment = require('../controllers/payment.controller');
+const { uploadSingleImage } = require('../middleware/upload.middleware');
 
 const router = express.Router();
 const adminRouter = express.Router();
@@ -31,6 +33,18 @@ const orderLimiter = rateLimit({
  * @access  Public (rate limited)
  */
 router.post('/', orderLimiter, createOrder);
+
+/* The customer's payment page. The token from the order email opens it. */
+const limit = (max, minutes) => rateLimit({
+  windowMs: minutes * 60 * 1000,
+  max,
+  message: { success: false, message: 'Too many tries. Please wait a while, or call us.' },
+  standardHeaders: true,
+  legacyHeaders: false
+});
+router.get('/payment/ready', payment.isReady);
+router.post('/payment', limit(100, 15), payment.view);
+router.post('/payment/proof', limit(15, 60), uploadSingleImage, payment.addProof);
 
 /* ==================== ADMIN ROUTES ==================== */
 
@@ -62,6 +76,14 @@ adminRouter.put('/:id', protect, requireAdmin, updateOrder);
  */
 adminRouter.post('/:id/notes', protect, requireAdmin, addOrderNote);
 
+/* Payment: look at a screenshot, and decide. */
+adminRouter.get('/:id/proofs/:proofId', protect, requireAdmin, payment.getProof);
+adminRouter.post('/:id/payment', protect, requireAdmin, payment.decide);
+
+const settingsRouter = express.Router();
+settingsRouter.get('/', protect, requireAdmin, payment.getSettings);
+settingsRouter.put('/', protect, requireAdmin, limit(20, 15), payment.saveSettings);
+
 /**
  * @route   DELETE /api/admin/orders/:id
  * @desc    Delete order
@@ -71,5 +93,6 @@ adminRouter.delete('/:id', protect, requireAdmin, deleteOrder);
 
 module.exports = {
   publicRouter: router,
-  adminRouter
+  adminRouter,
+  settingsRouter
 };
