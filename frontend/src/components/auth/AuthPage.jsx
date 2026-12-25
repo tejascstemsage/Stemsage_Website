@@ -81,6 +81,7 @@ function AuthPage({ mode }) {
                 <AuthField label="Password" type="password" autoComplete={signup ? "new-password" : "current-password"} maxLength={72} help={signup ? "At least 8 characters." : undefined}
                     side={signup ? null : <Link to="/forgot-password" state={{ email: values.email }} className="tap text-[15px] font-bold text-slate-700 underline underline-offset-4 hover:text-red-600">Forgot password?</Link>} {...field("password")} />
                 {problem && <p role="alert" className="text-base font-medium leading-relaxed text-red-600">{problem.text} {problem.resend && <ResendLink email={values.email.trim()} />}</p>}
+                {signup && <p className="text-[15px] leading-relaxed text-slate-600">When you create an account, you agree to our <Link to="/terms" target="_blank" className="font-bold text-slate-900 underline underline-offset-4 hover:text-red-600">Terms</Link> and <Link to="/privacy" target="_blank" className="font-bold text-slate-900 underline underline-offset-4 hover:text-red-600">Privacy Policy</Link>.</p>}
                 <button type="submit" disabled={busy} className="btn btn-red w-full">{busy ? c.busy : c.submit}</button>
             </form>
             <p className="mt-7 border-t border-slate-300 pt-5 text-base text-slate-700">{c.ask} <Link to={c.to} state={state?.from ? { from: state.from } : undefined} replace className={LINK}>{c.other}</Link></p>

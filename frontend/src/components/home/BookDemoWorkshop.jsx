@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import SectionTitle from "../common/SectionTitle";
 import { useServices } from "../../hooks/useContent";
 import { submitContact } from "../../services/contactService";
@@ -133,6 +133,7 @@ function BookDemoWorkshop() {
                             <button type="submit" disabled={status === "sending"} className="btn btn-red mt-8 w-full">
                                 {status === "sending" ? "Sending..." : "Book a Demo"}
                             </button>
+                            <p className="mt-4 text-[15px] leading-relaxed text-slate-600">We use your details only to answer you. See our <Link to="/privacy" target="_blank" className="font-bold text-slate-900 underline underline-offset-4 hover:text-red-600">Privacy Policy</Link>.</p>
                         </form>
                     )}
                 </div>

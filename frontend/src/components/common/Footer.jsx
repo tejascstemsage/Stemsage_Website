@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext";
 import { EMAIL, OFFICES, PHONE, SOCIALS } from "../../data/company";
+import { POLICIES } from "../../data/policies";
 
 const COLUMNS = [
     { title: "Explore", links: [["Services", "/services"], ["Products", "/store"], ["Courses", "/courses"], ["Gallery", "/gallery"]] },
@@ -62,7 +63,10 @@ function Footer() {
                     ))}
                 </ul>
 
-                <p className="mt-10 border-t border-white/20 pt-6 text-sm">© {new Date().getFullYear()} STEMSAGE Techworld LLP</p>
+                <div className="mt-10 flex flex-col-reverse gap-x-10 gap-y-6 border-t border-white/20 pt-6 text-sm lg:flex-row lg:items-center lg:justify-between">
+                    <p>© {new Date().getFullYear()} STEMSAGE Techworld LLP</p>
+                    <nav aria-label="Policies"><ul className="flex flex-wrap gap-x-7 gap-y-4">{POLICIES.map((p) => <li key={p.path}><Link to={p.path} className={`tap ${LINK}`}>{p.label}</Link></li>)}</ul></nav>
+                </div>
             </div>
         </footer>
     );

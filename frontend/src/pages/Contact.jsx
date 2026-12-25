@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Footer from "../components/common/Footer";
 import SectionTitle from "../components/common/SectionTitle";
 import { EMAIL, OFFICES, PHONE } from "../data/company";
@@ -103,6 +103,7 @@ function ContactForm({ course, product }) {
                 </p>
             )}
             <button type="submit" disabled={status === "sending"} className="btn btn-red mt-7 w-full">{status === "sending" ? "Sending..." : "Send Message"}</button>
+            <p className="mt-4 text-[15px] leading-relaxed text-slate-600">We use your details only to answer you. See our <Link to="/privacy" target="_blank" className="font-bold text-slate-900 underline underline-offset-4 hover:text-red-600">Privacy Policy</Link>.</p>
         </form>
     );
 }

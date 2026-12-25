@@ -188,7 +188,8 @@ function Checkout() {
                             </div>
                             <p className="mt-6 leading-relaxed text-slate-600">{payHere ? "Next, you pay by UPI or bank transfer and send us the screenshot." : "You do not pay now. We will contact you to confirm the order and to arrange the payment."}</p>
                             {problem && <p role="alert" className="mt-4 text-sm font-medium leading-relaxed text-red-600">{problem} Please try again, call <a href={PHONE.href} className="whitespace-nowrap underline">{PHONE.label}</a> or write to {EMAIL.label}.</p>}
-                            <button type="submit" disabled={state === "sending"} className="btn btn-red mt-6 w-full">{state === "sending" ? "Placing Order..." : payHere ? "Place Order and Pay" : "Place Order"}</button>
+                            <p className="mt-6 text-[15px] leading-relaxed text-slate-600">When you place the order, you agree to our <Link to="/terms" target="_blank" className="font-bold text-slate-900 underline underline-offset-4 hover:text-red-600">Terms</Link> and <Link to="/refunds" target="_blank" className="font-bold text-slate-900 underline underline-offset-4 hover:text-red-600">Refund Policy</Link>.</p>
+                            <button type="submit" disabled={state === "sending"} className="btn btn-red mt-4 w-full">{state === "sending" ? "Placing Order..." : payHere ? "Place Order and Pay" : "Place Order"}</button>
                         </form>
                     </div>
                 </div>

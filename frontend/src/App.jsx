@@ -15,6 +15,8 @@ import News from "./pages/News";
 import Checkout from "./pages/Checkout";
 import Payment from "./pages/Payment";
 import Orders from "./pages/Orders";
+import Policy from "./pages/Policy";
+import { POLICIES } from "./data/policies";
 
 import Contact from "./pages/Contact";
 import Login from "./pages/Login";
@@ -46,6 +48,7 @@ function App() {
         <Route path="/courses" element={<ErrorBoundary><Courses /></ErrorBoundary>} />
         <Route path="/store" element={<ErrorBoundary><Store /></ErrorBoundary>} />
         <Route path="/checkout/:id" element={<ErrorBoundary><Checkout /></ErrorBoundary>} />
+        {POLICIES.map((p) => <Route key={p.path} path={p.path} element={<ErrorBoundary><Policy /></ErrorBoundary>} />)}
         <Route path="/orders" element={<ErrorBoundary><Orders /></ErrorBoundary>} />
         <Route path="/payment" element={<ErrorBoundary><Payment /></ErrorBoundary>} />
         <Route path="/gallery" element={<ErrorBoundary><Gallery /></ErrorBoundary>} />
