@@ -44,6 +44,7 @@ function ContactForm({ course, product }) {
         if (product) return { ...EMPTY, subject: "Products", message: `I would like to know more about this product: ${product}.` };
         return EMPTY;
     });
+    const about = useRef(course ?? product); // sent with the first message only
     const [errors, setErrors] = useState({});
     const [status, setStatus] = useState("idle"); // idle | sending | sent | failed
     useEffect(() => { if (status === "sent") done.current?.focus(); }, [status]);
@@ -63,7 +64,7 @@ function ContactForm({ course, product }) {
         if (first) { form.current.elements[first].focus(); return; }
         setStatus("sending");
         try {
-            const res = await submitContact({ name: values.name.trim(), email: values.email.trim(), phone: values.phone.trim(), subject: values.subject, message: values.message.trim() });
+            const res = await submitContact({ name: values.name.trim(), email: values.email.trim(), phone: values.phone.trim(), subject: values.subject, message: values.message.trim(), about: about.current });
             setStatus(res?.success === false ? "failed" : "sent");
         } catch {
             setStatus("failed");
@@ -75,7 +76,7 @@ function ContactForm({ course, product }) {
             <div ref={done} tabIndex={-1} role="status" className="pop-in py-10 outline-none">
                 <h2 className="text-3xl font-extrabold tracking-tight">Your message is sent.</h2>
                 <p className="mt-4 text-lg leading-relaxed text-slate-600">Thank you, {values.name.trim()}. We will reply to <span className="break-all font-semibold text-slate-900">{values.email.trim()}</span>.</p>
-                <button type="button" onClick={() => { setValues(EMPTY); setStatus("idle"); }} className="btn btn-line mt-8">Send Another Message</button>
+                <button type="button" onClick={() => { setValues(EMPTY); about.current = undefined; setStatus("idle"); }} className="btn btn-line mt-8">Send Another Message</button>
             </div>
         );
     }

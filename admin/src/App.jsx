@@ -9,6 +9,7 @@ import Dashboard from './pages/Dashboard';
 import ContentPage from './pages/ContentPage';
 import Users from './pages/Users';
 import Blogs from './pages/Blogs';
+import Enquiries from './pages/Enquiries';
 
 function AppRoutes() {
   const { token, loading } = useAuth();
@@ -34,6 +35,8 @@ function AppRoutes() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/users" element={<Users />} />
         <Route path="/blogs" element={<Blogs />} />
+        <Route path="/enquiries" element={<Enquiries />} />
+        <Route path="/messages" element={<Navigate to="/enquiries" replace />} />
         <Route path="/:type" element={<ContentPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

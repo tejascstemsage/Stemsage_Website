@@ -67,6 +67,9 @@ function BookDemoWorkshop() {
                 phone: digits(values.phone),
                 subject: `Demo request: ${values.school.trim()}`,
                 message: `Demo request from the website home page.\n\nSchool or institute: ${values.school.trim()}\nWants to see: ${wants}`,
+                kind: "demo",
+                school: values.school.trim(),
+                interests: topics,
             });
             setStatus("sent");
         } catch {

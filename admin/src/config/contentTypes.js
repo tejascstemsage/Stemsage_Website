@@ -327,36 +327,6 @@ export const contentTypes = {
 
   // has its own page (pages/Blogs.jsx); the Dashboard uses the endpoint
   blogs: { endpoint: 'blogs', title: 'Blogs', singular: 'Blog' },
-
-  messages: {
-    endpoint: 'contact',
-    title: 'Messages',
-    singular: 'Message',
-    searchFields: ['name', 'email', 'subject'],
-    columns: [
-      { key: 'name', label: 'Name' },
-      { key: 'email', label: 'Email' },
-      { key: 'subject', label: 'Subject' },
-      { key: 'status', label: 'Status', render: (row) => row.status },
-      { key: 'createdAt', label: 'Date', render: (row) => new Date(row.createdAt).toLocaleDateString() },
-    ],
-    fields: [
-      { name: 'status', label: 'Status', type: 'select', options: [
-        { value: 'NEW', label: 'New' },
-        { value: 'IN_REVIEW', label: 'In Review' },
-        { value: 'REPLIED', label: 'Replied' },
-        { value: 'ARCHIVED', label: 'Archived' },
-      ]},
-    ],
-    schema: z.object({
-      status: z.string().min(1, 'Status is required'),
-    }),
-    transform: (data) => ({
-      status: data.status,
-    }),
-    defaultValues: {},
-    isReadOnly: true,
-  },
 };
 
 export default contentTypes;

@@ -16,6 +16,7 @@ import {
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import { contentTypes } from '../config/contentTypes';
+import { STATUS, topicOf, when } from '../config/enquiries';
 
 const statCards = [
   { key: 'products', label: 'Products', icon: Package, color: 'bg-red-100 text-red-600', path: '/products' },
@@ -129,9 +130,9 @@ export default function Dashboard() {
         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
             <Mail className="h-5 w-5 text-red-600" />
-            Latest Messages
+            Latest Enquiries
           </h2>
-          <Link to="/messages" className="text-sm font-medium text-red-600 hover:text-red-700 flex items-center gap-1">
+          <Link to="/enquiries" className="text-sm font-medium text-red-600 hover:text-red-700 flex items-center gap-1">
             View All
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -140,35 +141,22 @@ export default function Dashboard() {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 border-b border-slate-100">
               <tr>
-                <th className="px-4 py-3 text-left font-semibold text-slate-600 uppercase tracking-wider text-xs">Name</th>
-                <th className="px-4 py-3 text-left font-semibold text-slate-600 uppercase tracking-wider text-xs">Email</th>
-                <th className="px-4 py-3 text-left font-semibold text-slate-600 uppercase tracking-wider text-xs">Subject</th>
-                <th className="px-4 py-3 text-left font-semibold text-slate-600 uppercase tracking-wider text-xs">Status</th>
-                <th className="px-4 py-3 text-left font-semibold text-slate-600 uppercase tracking-wider text-xs">Date</th>
+                {['Name', 'School', 'About', 'Status', 'Date'].map((h) => <th key={h} className="px-4 py-3 text-left font-semibold text-slate-600 uppercase tracking-wider text-xs">{h}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {messages.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-12 text-center text-slate-500">No messages yet</td>
+                  <td colSpan={5} className="px-4 py-12 text-center text-slate-500">No enquiries yet</td>
                 </tr>
               ) : (
-                messages.map((msg) => (
-                  <tr key={msg._id} className="hover:bg-slate-50 transition-colors cursor-pointer">
-                    <td className="px-4 py-3 text-slate-700 font-medium">{msg.name}</td>
-                    <td className="px-4 py-3 text-slate-500">{msg.email}</td>
-                    <td className="px-4 py-3 text-slate-700 max-w-xs truncate">{msg.subject}</td>
-                    <td className="px-4 py-3">
-                      <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${
-                        msg.status === 'NEW' ? 'bg-red-100 text-red-700' :
-                        msg.status === 'IN_REVIEW' ? 'bg-amber-100 text-amber-700' :
-                        msg.status === 'REPLIED' ? 'bg-green-100 text-green-700' :
-                        'bg-slate-100 text-slate-700'
-                      }`}>
-                        {msg.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-slate-500">{new Date(msg.createdAt).toLocaleDateString()}</td>
+                messages.map((e) => (
+                  <tr key={e._id} className="hover:bg-slate-50 transition-colors">
+                    <td className="px-4 py-3 font-medium"><Link to={`/enquiries?open=${e._id}`} className="text-slate-900 underline-offset-4 hover:text-red-700 hover:underline">{e.name}</Link></td>
+                    <td className="px-4 py-3 text-slate-700">{e.school || '—'}</td>
+                    <td className="px-4 py-3 text-slate-700">{topicOf(e)}</td>
+                    <td className="px-4 py-3"><span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS[e.status].style}`}>{STATUS[e.status].label}</span></td>
+                    <td className="px-4 py-3 whitespace-nowrap text-slate-500">{when(e.createdAt)}</td>
                   </tr>
                 ))
               )}

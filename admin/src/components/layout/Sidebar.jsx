@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   Package,
@@ -12,9 +13,11 @@ import {
   Mail,
   Users
 } from 'lucide-react';
+import api from '../../services/api';
 
 const navItems = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { path: '/enquiries', label: 'Enquiries', icon: Mail },
   { path: '/products', label: 'Products', icon: Package },
   { path: '/services', label: 'Services', icon: Wrench },
   { path: '/courses', label: 'Courses', icon: BookOpen },
@@ -23,13 +26,21 @@ const navItems = [
   { path: '/gallery', label: 'Gallery', icon: Image },
   { path: '/associations', label: 'Associations', icon: Building2 },
   { path: '/blogs', label: 'Blogs', icon: FileText },
-  { path: '/messages', label: 'Messages', icon: Mail },
   { path: '/users', label: 'Users', icon: Users },
 ];
 
-export default function Sidebar({ onClose }) {
+export default function Sidebar({ open, onClose }) {
+  const { pathname } = useLocation();
+  const [fresh, setFresh] = useState(0); // enquiries nobody has answered yet
+  useEffect(() => {
+    const count = () => api.get('/admin/contact').then((r) => setFresh(r.data.data.filter((e) => e.status === 'NEW').length)).catch(() => {});
+    count();
+    window.addEventListener('enquiries-changed', count);
+    return () => window.removeEventListener('enquiries-changed', count);
+  }, [pathname]);
+
   return (
-    <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col shrink-0 min-h-screen lg:sticky lg:top-0 lg:h-screen">
+    <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-300 flex flex-col shrink-0 transition-[translate,visibility] duration-200 lg:visible lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? '' : 'invisible -translate-x-full'}`}>
       <div className="p-6 border-b border-slate-800">
         <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
           <span className="h-3 w-3 rounded-full bg-red-600 inline-block"></span>
@@ -55,6 +66,7 @@ export default function Sidebar({ onClose }) {
             >
               <Icon className="h-4 w-4 shrink-0" />
               {item.label}
+              {item.path === '/enquiries' && fresh > 0 && <span className="ml-auto rounded-full bg-white px-2 text-xs font-bold leading-5 text-red-700">{fresh}<span className="sr-only"> new</span></span>}
             </NavLink>
           );
         })}

@@ -32,6 +32,21 @@ const contactMessageSchema = new mongoose.Schema(
       minlength: [20, 'Message must be at least 20 characters'],
       maxlength: [5000, 'Message cannot exceed 5000 characters']
     },
+    // what the website form knows, so the admin can show it neatly
+    kind: { type: String, enum: ['contact', 'demo'], default: undefined },
+    school: { type: String, trim: true, maxlength: 150 },
+    interests: [{ type: String, trim: true, maxlength: 100 }],
+    about: { type: String, trim: true, maxlength: 200 }, // the course or product asked about
+    // replies that were emailed, and private notes of the team
+    history: [
+      {
+        type: { type: String, enum: ['reply', 'note'], required: true },
+        subject: String,
+        text: { type: String, required: true, maxlength: 5000 },
+        by: String,
+        at: { type: Date, default: Date.now }
+      }
+    ],
     status: {
       type: String,
       enum: ['NEW', 'IN_REVIEW', 'REPLIED', 'ARCHIVED'],

@@ -124,59 +124,10 @@ export default function ContentPage() {
     setEditingItem(null);
   };
 
-  const handleMessageStatusChange = async (item, newStatus) => {
-    try {
-      await api.patch(`/admin/${config.endpoint}/${item._id || item.id}/status`, { status: newStatus });
-      toast.success('Status updated');
-      fetchData();
-    } catch (err) {
-      console.error('Status change error:', err);
-      toast.error('Failed to update status');
-    }
-  };
-
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
         <Loader2 className="h-8 w-8 animate-spin text-red-600" />
-      </div>
-    );
-  }
-
-  // Messages (Contact) special handling
-  if (type === 'messages') {
-    return (
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <h1 className="text-2xl font-bold text-slate-900">{config.title}</h1>
-        </div>
-        <DataTable
-          data={data}
-          columns={config.columns}
-          keyField="_id"
-          onView={handleEdit}
-          onDelete={handleDelete}
-          searchFields={config.searchFields}
-          title={config.title}
-          emptyMessage="No messages found."
-        />
-        <FormModal
-          key={editingItem?._id ?? "none"}
-          isOpen={modalOpen}
-          onClose={handleCloseModal}
-          onSubmit={async (formData) => {
-            const item = editingItem;
-            if (!item) return;
-            await handleMessageStatusChange(item, formData.status);
-            setModalOpen(false);
-          }}
-          title={`Change Status: ${editingItem?.subject || editingItem?.name || ''}`}
-          schema={config.schema}
-          defaultValues={editingItem ? { status: editingItem.status } : {}}
-          fields={config.fields}
-          isSubmitting={submitting}
-          submitLabel="Update Status"
-        />
       </div>
     );
   }
@@ -204,15 +155,13 @@ export default function ContentPage() {
           <h1 className="text-2xl font-bold text-slate-900">{config.title}</h1>
           <p className="mt-1 text-sm text-slate-600">{config.where}</p>
         </div>
-        {!config.isReadOnly && (
-          <button
-            onClick={handleCreate}
-            className="inline-flex shrink-0 items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
-          >
-            <Plus className="h-4 w-4" />
-            Add {config.singular}
-          </button>
-        )}
+        <button
+          onClick={handleCreate}
+          className="inline-flex shrink-0 items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
+        >
+          <Plus className="h-4 w-4" />
+          Add {config.singular}
+        </button>
       </div>
 
       <DataTable
