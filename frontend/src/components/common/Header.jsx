@@ -73,7 +73,8 @@ function useMenus() {
 function Header() {
     const menus = useMenus();
     const { isAuthenticated, user } = useAuth();
-    const { pathname, hash, key } = useLocation();
+    const { pathname, hash, key, state } = useLocation();
+    const stay = Boolean(state?.stay); // tabs change the address, but not the place on the page
     const how = useNavigationType();
     // What is open belongs to the page it was opened on (its location key). After any
     // navigation the key no longer matches, so every menu is closed, even if a slow
@@ -87,7 +88,7 @@ function Header() {
     const closeAll = () => setMenu({ key: null, panel: null, phone: false });
 
     // a new page starts at the top; the browser's Back button keeps its place
-    useEffect(() => { if (!hash && how !== "POP") window.scrollTo({ top: 0, behavior: "instant" }); }, [pathname, hash, how, key]);
+    useEffect(() => { if (!hash && !stay && how !== "POP") window.scrollTo({ top: 0, behavior: "instant" }); }, [pathname, hash, how, key, stay]);
 
     // links such as /services#lab go to that item (the demo section handles its own link)
     useEffect(() => {

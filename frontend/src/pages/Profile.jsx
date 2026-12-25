@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AuthField from "../components/auth/AuthField";
 import { LINK } from "../components/auth/authText";
 import Footer from "../components/common/Footer";
+import MyOrders from "../components/orders/MyOrders";
 import { useAuth } from "../context/AuthContext";
-import { formatPrice } from "../data/catalog";
-import { productLine, stageOf } from "../data/orders";
 import { getMyBlogs } from "../services/blogService";
-import { getMyOrders } from "../services/orderService";
+import { forgotPassword } from "../services/authService";
 import { getProfile, updateProfile, uploadProfilePicture } from "../services/userService";
 
 const CARD = "rounded-2xl border-2 border-slate-300 bg-white p-5 sm:p-8";
@@ -88,7 +87,7 @@ function Details({ user, token, onSaved }) {
         return (
             <form onSubmit={submit} noValidate className={CARD}>
                 <h2 className={H2}>Your Details</h2>
-                <div className="mt-6 space-y-5">
+                <div className="mt-6 grid gap-5 md:grid-cols-2 md:gap-x-8">
                     <AuthField label="Your name" autoComplete="name" maxLength={100} autoFocus {...field("name")} />
                     <AuthField label="Phone number (optional)" type="tel" autoComplete="tel" maxLength={20} help="We fill it in for you at checkout." {...field("phone")} />
                     <div>
@@ -115,41 +114,97 @@ function Details({ user, token, onSaved }) {
                 <button ref={edit} type="button" onClick={start} className="btn btn-line btn-sm">Edit</button>
             </div>
             <p role="status" className={status.saved ? "pop-in mt-3 text-base font-bold text-green-700" : "sr-only"}>{status.saved ? "Your details are saved." : ""}</p>
-            <dl className="mt-5">
+            <dl className="mt-5 grid gap-x-12 md:grid-cols-2">
                 {rows.map(([k, v]) => <div key={k} className="border-t border-slate-200 py-3.5"><dt className="text-sm text-slate-600">{k}</dt><dd className="mt-0.5 break-words text-lg font-bold leading-snug text-slate-900">{v}</dd></div>)}
             </dl>
-            {!google && <p className="border-t border-slate-200 pt-5 text-base"><Link to="/forgot-password" state={{ email: user.email }} className={LINK}>Change password</Link></p>}
         </section>
     );
 }
 
-/* The newest few of a list, with one link to the rest. load(token) gives the list. */
-function Latest({ title, token, load, empty, render, link }) {
-    const [items, setItems] = useState(null);
+function Posts({ token }) {
+    const [posts, setPosts] = useState(null);
     const [failed, setFailed] = useState(false);
     useEffect(() => {
         let live = true;
-        load(token).then((x) => { if (live) setItems(x); }).catch(() => { if (live) setFailed(true); });
+        getMyBlogs(token).then((r) => { if (live) setPosts(r.data); }).catch(() => { if (live) setFailed(true); });
         return () => { live = false; };
-    }, [token, load]);
+    }, [token]);
     return (
         <section className={CARD}>
-            <h2 className={H2}>{title}</h2>
-            {failed ? <p className="mt-4 text-base text-slate-600">This list could not be loaded. Please try again later.</p>
-                : !items ? <p role="status" className="mt-4 text-base text-slate-600">Loading...</p>
-                    : items.length === 0 ? <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">{empty}</p>
-                        : <ul className="mt-5">{items.slice(0, 3).map(render)}</ul>}
-            <div className="mt-6">{link(items ?? [])}</div>
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+                <h2 className={H2}>Your Blog Posts</h2>
+                <Link to="/blog/write" className="btn btn-red btn-sm">Write a Post</Link>
+            </div>
+            {failed ? <p role="alert" className="mt-5 text-lg text-slate-600">Your posts could not be loaded. Please try again later.</p>
+                : !posts ? <p role="status" className="mt-5 text-lg text-slate-600">Loading your posts...</p>
+                    : !posts.length ? <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">No posts yet. Built something, or taught a class you are proud of? Write about it for the STEMSAGE blog.</p>
+                        : (
+                            <ul className="mt-6">
+                                {posts.map((b) => (
+                                    <li key={b._id} className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 border-t border-slate-200 py-4">
+                                        <p className="min-w-0 break-words text-lg font-bold leading-snug text-slate-900">{b.published ? <Link to={`/blog/${b.slug}`} className="underline-offset-4 hover:underline">{b.title}</Link> : b.title}</p>
+                                        <p className="text-base text-slate-600">{b.published ? "On the blog" : "Not on the blog yet"}</p>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
         </section>
     );
 }
-const ROW = "flex items-center justify-between gap-6 border-t border-slate-200 py-4";
-const loadPosts = async (token) => (await getMyBlogs(token)).data;
+
+function Password({ email }) {
+    const [status, setStatus] = useState("idle"); // idle | busy | sent
+    const [problem, setProblem] = useState("");
+    const send = async () => {
+        setStatus("busy");
+        setProblem("");
+        try { await forgotPassword(email); setStatus("sent"); } catch (err) { setProblem(err.message); setStatus("idle"); }
+    };
+    return (
+        <section className={CARD}>
+            <h2 className={H2}>Change Password</h2>
+            {status === "sent" ? (
+                <p role="status" className="pop-in mt-4 max-w-xl text-lg leading-relaxed text-slate-600">We sent a link to <span className="break-all font-bold text-slate-900">{email}</span>. It works for 1 hour. Nothing there? Look in your spam folder.</p>
+            ) : (
+                <>
+                    <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">We will email a link to <span className="break-all font-bold text-slate-900">{email}</span>. Open it and choose a new password. Then log in again on all your devices.</p>
+                    {problem && <p role="alert" className="mt-4 text-base font-medium text-red-600">{problem}</p>}
+                    <button type="button" disabled={status === "busy"} onClick={send} className="btn btn-red mt-6">{status === "busy" ? "Sending..." : "Email Me the Link"}</button>
+                </>
+            )}
+        </section>
+    );
+}
+
+/* The open tab is in the address (/profile?tab=orders), so it can be linked to and
+   stays after a refresh. */
+function Tabs({ tabs, active, onOpen }) {
+    const bar = useRef(null);
+    const move = (e) => {
+        const at = tabs.findIndex((t) => t.id === active);
+        const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const next = tabs[(to + tabs.length) % tabs.length].id;
+        onOpen(next);
+        bar.current.querySelector(`#tab-${next}`).focus();
+    };
+    return (
+        <div ref={bar} role="tablist" aria-label="Your account" onKeyDown={move} className="flex gap-6 overflow-x-auto [scrollbar-width:none] sm:gap-10">
+            {tabs.map((t) => (
+                <button key={t.id} id={`tab-${t.id}`} type="button" role="tab" aria-selected={active === t.id} aria-controls={`panel-${t.id}`} tabIndex={active === t.id ? 0 : -1} onClick={() => onOpen(t.id)}
+                    className={`shrink-0 cursor-pointer whitespace-nowrap border-b-4 pb-3.5 pt-2 text-base font-bold outline-offset-[-4px] transition-colors sm:text-lg ${active === t.id ? "border-red-600 text-slate-900" : "border-transparent text-slate-600 hover:text-slate-900"}`}>{t.label}</button>
+            ))}
+        </div>
+    );
+}
 
 function Profile() {
     const { user, token, isAuthenticated, updateUser, logout } = useAuth();
     const navigate = useNavigate();
     const [photoBusy, setPhotoBusy] = useState(false);
+    const [params, setParams] = useSearchParams();
+    const [opened, setOpened] = useState([]); // tabs load when first opened, and then keep what is in them
 
     // an old login ends here too: the account check in AuthContext clears it
     useEffect(() => {
@@ -160,43 +215,38 @@ function Profile() {
     }, [token, updateUser]);
     if (!isAuthenticated) return null;
 
+    const tabs = [
+        { id: "details", label: "Details", show: () => <Details user={user} token={token} onSaved={updateUser} /> },
+        { id: "orders", label: "Orders", show: () => <MyOrders token={token} email={user.email} find={<Link to="/orders" className={LINK}>Find that order</Link>} /> },
+        { id: "posts", label: "Blog Posts", show: () => <Posts token={token} /> },
+        ...(user.authProvider === "google" ? [] : [{ id: "password", label: "Password", show: () => <Password email={user.email} /> }]),
+    ];
+    const active = tabs.find((t) => t.id === params.get("tab"))?.id ?? "details";
+    const open = (id) => { setOpened((o) => [...new Set([...o, active, id])]); setParams(id === "details" ? {} : { tab: id }, { replace: true, state: { stay: true } }); };
+
     return (
         <main className="bg-white">
-            <section className="bg-mist py-12 lg:py-16">
-                <div className="band-x flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
-                    <Photo user={user} busy={photoBusy} />
-                    <div className="min-w-0 flex-1">
-                        <h1 className="break-words text-[32px] font-extrabold leading-[1.15] tracking-tight text-slate-900 sm:text-[42px]">{user.name}</h1>
-                        <p className="mt-1.5 break-all text-base text-slate-600 sm:text-lg">{user.email}</p>
-                        <PhotoButtons user={user} token={token} busy={photoBusy} setBusy={setPhotoBusy} onSaved={updateUser} />
+            <section className="border-b-2 border-slate-300 bg-mist pt-10 lg:pt-14">
+                <div className="band-x">
+                    <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+                        <Photo user={user} busy={photoBusy} />
+                        <div className="min-w-0 flex-1">
+                            <h1 className="break-words text-[32px] font-extrabold leading-[1.15] tracking-tight text-slate-900 sm:text-[42px]">{user.name}</h1>
+                            <p className="mt-1.5 break-all text-base text-slate-600 sm:text-lg">{user.email}</p>
+                            <PhotoButtons user={user} token={token} busy={photoBusy} setBusy={setPhotoBusy} onSaved={updateUser} />
+                        </div>
+                        <button type="button" onClick={() => { logout(); navigate("/"); }} className="btn btn-line btn-sm self-start sm:self-center">Log Out</button>
                     </div>
-                    <button type="button" onClick={() => { logout(); navigate("/"); }} className="btn btn-line self-start sm:self-center">Log Out</button>
+                    <div className="mt-8 lg:mt-10"><Tabs tabs={tabs} active={active} onOpen={open} /></div>
                 </div>
             </section>
-            <section className="band-y bg-white">
-                <div className="band-x grid items-start gap-6 lg:grid-cols-[1fr_1.25fr] lg:gap-8">
-                    <Details user={user} token={token} onSaved={updateUser} />
-                    <div className="grid gap-6 lg:gap-8">
-                        <Latest title="Your Orders" token={token} load={getMyOrders} empty="Nothing ordered yet. When you order a kit, you can follow it here."
-                            render={(o) => (
-                                <li key={o.orderNumber} className={ROW}>
-                                    <div className="min-w-0">
-                                        <p className="text-lg font-bold leading-snug text-slate-900">{productLine(o)}</p>
-                                        <p className="mt-0.5 text-base text-slate-600">{formatPrice(o.total)}, {stageOf(o).toLowerCase()}</p>
-                                    </div>
-                                    <Link to={`/payment#token=${o.token}`} aria-label={`${o.payNow ? "Pay for" : "Open"} order ${o.orderNumber}`} className={`btn btn-sm shrink-0 ${o.payNow ? "btn-red" : "btn-line"}`}>{o.payNow ? "Pay Now" : "Open"}</Link>
-                                </li>
-                            )}
-                            link={(all) => (all.length ? <Link to="/orders" className={LINK}>See all orders</Link> : <Link to="/store" className="btn btn-red">See Our Products</Link>)} />
-                        <Latest title="Your Blog Posts" token={token} load={loadPosts} empty="Built something, or taught a class you are proud of? Write about it for the STEMSAGE blog."
-                            render={(b) => (
-                                <li key={b._id} className={ROW}>
-                                    <p className="min-w-0 break-words text-lg font-bold leading-snug text-slate-900">{b.published ? <Link to={`/blog/${b.slug}`} className="underline-offset-4 hover:underline">{b.title}</Link> : b.title}</p>
-                                    <p className="shrink-0 text-base text-slate-600">{b.published ? "On the blog" : "Not on the blog yet"}</p>
-                                </li>
-                            )}
-                            link={() => <Link to="/blog/write" className="btn btn-line">Write a Post</Link>} />
-                    </div>
+            <section className="bg-white py-8 sm:py-12 lg:pb-20">
+                <div className="band-x min-h-[340px]">
+                    {tabs.map((t) => (
+                        <div key={t.id} id={`panel-${t.id}`} role="tabpanel" aria-labelledby={`tab-${t.id}`} hidden={active !== t.id}>
+                            {(active === t.id || opened.includes(t.id)) && t.show()}
+                        </div>
+                    ))}
                 </div>
             </section>
             <Footer />
