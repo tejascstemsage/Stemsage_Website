@@ -159,7 +159,7 @@ function PaymentPage({ token }) {
     const failed = order.paymentStatus === "failed";
     const cancelled = order.status === "cancelled";
     const title = cancelled ? ["Your Order Is", "Cancelled"] : paid ? ["Thank You.", order.status === "delivered" ? "It Is Delivered" : order.status === "shipped" ? "It Is on the Way" : "Your Order Is Confirmed"] : review ? ["We Are Checking", "Your Payment"] : failed ? ["Please Check", "Your Payment"] : ["Pay for", "Your Order"];
-    const text = cancelled || paid ? undefined : review ? "Thank you. We have your screenshot. We will email you when your order is confirmed." : failed ? undefined : "Your order is placed. We confirm it when your payment reaches us.";
+    const text = cancelled || paid ? undefined : review ? "Thank you. We have your screenshot. We will email you when your order is confirmed." : failed ? undefined : "Your order is placed. We confirm it when your payment reaches us. After you pay, it cannot be cancelled, so please check it first.";
     const pay = !cancelled && !paid && !review && order.methods;
 
     return (
