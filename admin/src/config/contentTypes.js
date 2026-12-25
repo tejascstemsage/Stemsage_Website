@@ -261,33 +261,42 @@ export const contentTypes = {
   gallery: {
     endpoint: 'gallery',
     title: 'Gallery',
-    singular: 'Gallery Image',
-    searchFields: ['title'],
+    singular: 'Gallery Photo',
+    searchFields: ['title', 'event', 'date'],
     columns: [
-      { key: 'title', label: 'Title' },
-      { key: 'isActive', label: 'Active' },
+      { key: 'title', label: 'Caption' },
+      { key: 'event', label: 'Event' },
+      { key: 'date', label: 'Date' },
+      { key: 'isActive', label: 'Active', render: (row) => (row.isActive ? 'Yes' : 'No') },
     ],
     fields: [
-      { name: 'title', label: 'Title', required: true },
-      { name: 'image', label: 'Image', type: 'image', required: true },
+      { name: 'title', label: 'Caption (what is in the photo)', required: true },
+      { name: 'event', label: 'Event (photos with the same event and date are shown together)', required: true, placeholder: 'Robotics Summer Camp' },
+      { name: 'place', label: 'School or place', placeholder: 'R. C. Patel Secondary School, Shirpur' },
+      { name: 'date', label: 'Month and year', required: true, placeholder: 'April 2026' },
+      { name: 'image', label: 'Photo (at least 1200 pixels wide looks best)', type: 'image', required: true },
       { name: 'isActive', label: 'Active', type: 'checkbox' },
     ],
     schema: z.object({
-      title: z.string().min(1, 'Title is required'),
+      title: z.string().min(1, 'Caption is required'),
+      event: z.string().min(1, 'Event is required'),
+      place: z.string().optional(),
+      date: z.string().regex(/\b20\d\d\b/, 'Write the month and year, like April 2026'),
       image: z.preprocess(
         (v) => (typeof v === 'string' && v ? { url: v } : v),
-        z.object({ url: z.string().min(1), publicId: z.string().optional() })
+        z.object({ url: z.string().min(1), publicId: z.string().nullish() }, { required_error: 'Please choose a photo', invalid_type_error: 'Please choose a photo' })
       ),
       isActive: z.boolean().optional(),
     }),
-    transform: (data) => {
-      const img = data.image;
-      if (!img) return { title: data.title, image: null, isActive: data.isActive !== undefined ? data.isActive : true };
-      if (typeof img === 'string') return { title: data.title, image: { url: img }, isActive: data.isActive !== undefined ? data.isActive : true };
-      if (typeof img === 'object' && img?.url) return { title: data.title, image: { url: img.url, publicId: img.publicId }, isActive: data.isActive !== undefined ? data.isActive : true };
-      return { title: data.title, image: { url: img?.url || '' }, isActive: data.isActive !== undefined ? data.isActive : true };
-    },
-    defaultValues: { isActive: true },
+    transform: (data) => ({
+      title: data.title.trim(),
+      event: data.event.trim(),
+      place: data.place?.trim() || '',
+      date: data.date.trim(),
+      image: { url: data.image.url, publicId: data.image.publicId },
+      isActive: data.isActive !== undefined ? data.isActive : true,
+    }),
+    defaultValues: { isActive: true, title: '', event: '', place: '', date: '' },
   },
 
   associations: {

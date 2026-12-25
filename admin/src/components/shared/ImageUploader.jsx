@@ -105,8 +105,12 @@ function ImageUploaderInner({ name, control, error, multiple = false, maxFiles =
     }
   };
 
+  // the photo already saved on the item being edited
+  const saved = !multiple && previews.length === 0 ? (typeof field.value === 'string' ? field.value : field.value?.url) : '';
+
   return (
     <div className="space-y-3">
+      {saved && <img src={saved} alt="Current photo" className="max-h-40 rounded-lg border border-slate-200" />}
       <label className="flex flex-col items-start justify-center w-full min-h-[120px] border-2 border-dashed rounded-xl p-6 text-center transition-colors hover:border-red-400 hover:bg-red-50 cursor-pointer group relative" htmlFor={`${name}-input`}>
         <input
           id={`${name}-input`}
