@@ -167,7 +167,7 @@ function Checkout() {
                                     </div>
                                 </div>
                                 {quantity === MAX && <p className="mt-3 text-sm text-slate-600">Need more than {MAX}? <Link to="/contact" state={{ product: product.title }} className="font-bold text-slate-900 underline underline-offset-4">Ask us for a school order.</Link></p>}
-                                <p className="mt-5 flex items-baseline justify-between border-t border-slate-300 pt-5"><span className="font-bold">Total</span><span className="text-2xl font-extrabold tracking-tight">{formatPrice(product.price * quantity)}</span></p>
+                                <p className="mt-5 flex items-baseline justify-between border-t border-slate-300 pt-5"><span className="font-bold">Total <span className="font-normal text-slate-600">(including GST)</span></span><span className="text-2xl font-extrabold tracking-tight">{formatPrice(product.price * quantity)}</span></p>
                             </div>
                         </div>
 
