@@ -22,7 +22,7 @@ export const NEWS_LINKS = [
 
 export const NAV = [
     { label: "Services", to: "/services", panel: "services", all: "See all services" },
-    { label: "Products", to: "/store", panel: "products", all: "See all products" },
+    { label: "Products", to: "/store", panel: "products", all: "See all products", more: { label: "Your orders", to: "/orders" } },
     { label: "Courses", to: "/courses", panel: "courses", all: "See all courses" },
     { label: "About", to: "/about" },
     { label: "News", to: "/news", panel: "news", also: ["/gallery", "/blog"] },

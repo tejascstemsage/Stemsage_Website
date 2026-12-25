@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const mongoose = require('mongoose');
 const Order = require('../models/Order');
 const PaymentProof = require('../models/PaymentProof');
@@ -99,6 +100,56 @@ exports.view = async (req, res) => {
     return res.json({ success: true, data: await forCustomer(order) });
   } catch (error) {
     console.error('Payment page:', error.message);
+    return fail(res, 500, 'Your order could not be opened. Please try again.');
+  }
+};
+
+/* ---------- Finding an order again ---------- */
+
+// orders from before the payment page have no token yet
+const tokenOf = async (order) => {
+  if (!order.payToken) {
+    order.payToken = crypto.randomBytes(24).toString('hex');
+    await order.save();
+  }
+  return order.payToken;
+};
+
+/* Orders placed with the email of the account, whether or not the person was logged in.
+   The email must be confirmed, or someone could sign up with another person's address. */
+exports.mine = async (req, res) => {
+  try {
+    if (!req.user.isEmailVerified && req.user.authProvider !== 'google') return fail(res, 403, 'Please confirm your email address first.');
+    const [orders, methods] = await Promise.all([
+      Order.find({ 'customer.email': req.user.email.toLowerCase() }).select('+payToken').sort({ createdAt: -1 }).limit(100),
+      paymentMethods()
+    ]);
+    const data = [];
+    for (const o of orders) {
+      data.push({
+        token: await tokenOf(o), orderNumber: o.orderNumber, product: o.productTitle, quantity: o.quantity, total: o.totalAmount,
+        status: o.status, paymentStatus: o.paymentStatus, createdAt: o.createdAt,
+        payNow: Boolean(methods) && o.status !== 'cancelled' && ['pending', 'failed'].includes(o.paymentStatus)
+      });
+    }
+    return res.json({ success: true, data });
+  } catch (error) {
+    console.error('My orders:', error.message);
+    return fail(res, 500, 'Your orders could not be loaded. Please try again.');
+  }
+};
+
+/* Without an account: the order number and the email together. One answer for every miss,
+   so nobody can learn which order numbers or emails exist. */
+exports.find = async (req, res) => {
+  try {
+    const orderNumber = text(req.body.orderNumber, 40).toUpperCase().replace(/\s/g, '');
+    const email = text(req.body.email, 254).toLowerCase();
+    const order = orderNumber && email && await Order.findOne({ orderNumber, 'customer.email': email }).select('+payToken');
+    if (!order) return fail(res, 404, 'We could not find this order. Please check the order number and the email address.');
+    return res.json({ success: true, data: { token: await tokenOf(order) } });
+  } catch (error) {
+    console.error('Find order:', error.message);
     return fail(res, 500, 'Your order could not be opened. Please try again.');
   }
 };

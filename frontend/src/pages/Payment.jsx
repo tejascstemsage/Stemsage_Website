@@ -5,6 +5,7 @@ import Footer from "../components/common/Footer";
 import SectionTitle from "../components/common/SectionTitle";
 import { formatPrice } from "../data/catalog";
 import { EMAIL, PHONE } from "../data/company";
+import { productLine, stageOf } from "../data/orders";
 import { getPayment, sendScreenshot } from "../services/orderService";
 
 const CARD = "rounded-2xl border-2 border-slate-300 bg-white p-5 sm:p-8";
@@ -122,14 +123,12 @@ const Shell = ({ before, red, text, children }) => (
     </main>
 );
 
-const STAGE = { new: "Waiting for payment", confirmed: "Confirmed", paid: "Confirmed", shipped: "On the way", delivered: "Delivered", cancelled: "Cancelled" };
-
 function OrderFacts({ order }) {
     const rows = [
         ["Order number", order.orderNumber],
-        ["Product", order.quantity > 1 ? `${order.product} × ${order.quantity}` : order.product],
+        ["Product", productLine(order)],
         ["Total", formatPrice(order.total)],
-        ["Order", order.paymentStatus === "review" ? "Checking your payment" : STAGE[order.status]],
+        ["Order", stageOf(order)],
         ["Courier", order.courier],
         ["Tracking number", order.trackingNumber],
     ].filter(([, v]) => v);
@@ -153,7 +152,7 @@ function PaymentPage({ token }) {
 
     if (state === "loading") return <Shell before="Your" red="Order" text="Opening your order..." />;
     if (state === "offline") return <Shell before="Your" red="Order" text="We could not open your order. Please check your internet connection and try again."><button type="button" onClick={() => window.location.reload()} className="btn btn-red mt-8">Try Again</button></Shell>;
-    if (state === "missing") return <Shell before="This Link" red="Does Not Work" text="Please open the link in your order email again."><p className="mt-5 text-lg leading-relaxed text-slate-700">Still not working? Please {HELP}.</p></Shell>;
+    if (state === "missing") return <Shell before="This Link" red="Does Not Work" text="You can find your order with its number and your email address."><Link to="/orders" className="btn btn-red mt-8">Find My Order</Link><p className="mt-6 text-lg leading-relaxed text-slate-700">Still not working? Please {HELP}.</p></Shell>;
 
     const paid = order.paymentStatus === "paid";
     const review = order.paymentStatus === "review" && !again;
@@ -185,7 +184,7 @@ function PaymentPage({ token }) {
                 {review && order.canSend && <button type="button" onClick={() => setAgain(true)} className="btn btn-line">Send a Different Screenshot</button>}
                 <p>Questions? Please {HELP}.</p>
             </div>
-            {pay && <p className="mt-3 text-base text-slate-700">Want to pay later? Use the link in your order email.</p>}
+            {pay && <p className="mt-3 text-base text-slate-700">Want to pay later? Use the link in your order email, or open <Link to="/orders" className="font-bold text-slate-900 underline underline-offset-4">Your Orders</Link>.</p>}
         </Shell>
     );
 }
@@ -193,6 +192,6 @@ function PaymentPage({ token }) {
 /* The token sits after "#", so it is not sent to servers or saved in their logs. */
 export default function Payment() {
     const token = /^#token=([a-f0-9]{48})$/.exec(useLocation().hash)?.[1];
-    if (!token) return <Shell before="This Link" red="Is Not Complete" text="Please open the full link from your order email."><Link to="/store" className="btn btn-red mt-8">See Our Products</Link></Shell>;
+    if (!token) return <Shell before="This Link" red="Is Not Complete" text="You can find your order with its number and your email address."><Link to="/orders" className="btn btn-red mt-8">Find My Order</Link></Shell>;
     return <PaymentPage key={token} token={token} />;
 }

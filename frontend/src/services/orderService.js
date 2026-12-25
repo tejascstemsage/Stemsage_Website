@@ -6,6 +6,12 @@ export const canPayHere = async () => Boolean((await apiFetch("/orders/payment/r
 /* The token comes from the order, or from the link in the order email. */
 export const getPayment = async (token) => (await apiFetch("/orders/payment", { method: "POST", body: JSON.stringify({ token }) })).data;
 
+/* Orders of the person who is logged in. */
+export const getMyOrders = async (token) => (await apiFetch("/orders/mine", { headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` } })).data;
+
+/* Without an account: gives the token that opens the order. */
+export const findOrder = async (orderNumber, email) => (await apiFetch("/orders/find", { method: "POST", body: JSON.stringify({ orderNumber, email }) })).data.token;
+
 /* Phone screenshots can be large; a smaller copy uploads fast on a slow network. */
 async function smaller(file) {
     try {

@@ -43,6 +43,8 @@ const limit = (max, minutes) => rateLimit({
   legacyHeaders: false
 });
 router.get('/payment/ready', payment.isReady);
+router.get('/mine', protect, payment.mine);
+router.post('/find', limit(10, 15), payment.find);
 router.post('/payment', limit(100, 15), payment.view);
 router.post('/payment/proof', limit(15, 60), uploadSingleImage, payment.addProof);
 

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getProfile, updateProfile, uploadProfilePicture } from "../services/userService";
 import Footer from "../components/common/Footer";
@@ -304,7 +304,8 @@ function Profile() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <Link to="/orders" className="btn btn-red btn-sm">My Orders</Link>
                   {!isEditing ? (
                     <button
                       type="button"
@@ -313,7 +314,7 @@ function Profile() {
                         setSuccess("");
                         setError("");
                       }}
-                      className="btn btn-red btn-sm"
+                      className="btn btn-line btn-sm"
                     >
                       <Edit3 size={14} />
                       <span>Edit Profile</span>

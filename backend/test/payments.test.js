@@ -119,6 +119,29 @@ test('the customer pays, sends a screenshot, and the admin decides', async () =>
   assert.equal(await PaymentProof.countDocuments(), 0);
 });
 
+test('customers find their orders again, and nobody else does', async () => {
+  const placed = await place();
+  await Order.updateOne({ orderNumber: placed.orderNumber }, { $unset: { payToken: 1 } }); // an order from before
+  const find = (orderNumber, email) => call('/orders/find', { orderNumber, email });
+  const found = await find(` ${placed.orderNumber.toLowerCase()} `, 'Asha@Example.com');
+  assert.equal((await call('/orders/payment', { token: found.body.data.token })).body.data.orderNumber, placed.orderNumber);
+  const a = await find(placed.orderNumber, 'other@example.com'); const b = await find('SS-20200101-AAAAAA', 'asha@example.com');
+  assert.deepEqual([a.status, a.body], [b.status, b.body]); assert.equal(a.status, 404);
+  assert.equal((await find({ $ne: null }, { $ne: null })).status, 404);
+
+  const { generateToken } = require('../src/utils/jwt');
+  const asha = await User.create({ name: 'Asha Patil', email: 'asha@example.com', isActive: true, isEmailVerified: false });
+  const token = generateToken({ userId: asha._id });
+  assert.equal((await call('/orders/mine', null, null, 'GET')).status, 401);
+  assert.equal((await call('/orders/mine', null, token, 'GET')).status, 403); // not her email until she confirms it
+  await User.updateOne({ _id: asha._id }, { isEmailVerified: true });
+  const mine = (await call('/orders/mine', null, token, 'GET')).body.data;
+  assert.equal(mine.length, await Order.countDocuments({ 'customer.email': 'asha@example.com' }));
+  assert.equal(mine[0].orderNumber, placed.orderNumber); assert.equal(mine[0].payNow, true); assert.equal(mine[0].token, found.body.data.token);
+  await User.updateOne({ email: 'v@example.com' }, { isEmailVerified: true });
+  assert.deepEqual((await call('/orders/mine', null, user, 'GET')).body.data, []);
+});
+
 test('at most five screenshots, and none for a cancelled order', async () => {
   const { payToken, orderNumber } = await place();
   for (let i = 0; i < 5; i++) assert.equal((await proof(payToken)).status, 201);

@@ -259,6 +259,7 @@ function CampusExplorer({ stages, hub, heading }) {
     // size and opening view
     useEffect(() => {
         const ro = new ResizeObserver(() => {
+            if (!frame.current) return; // the visitor has just left the page
             const w = frame.current.clientWidth;
             const h = frame.current.clientHeight;
             const wide = w >= 1000;

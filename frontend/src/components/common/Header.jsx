@@ -180,7 +180,7 @@ function Header() {
                         <div key={panel.panel} className="menu-in band-x py-9">
                             {menus.panels[panel.panel]}
                             {panel.all && (
-                                <p className="mt-8 border-t border-slate-200 pt-5"><Link to={panel.to} className={LINK}>{panel.all}</Link></p>
+                                <p className="mt-8 flex gap-10 border-t border-slate-200 pt-5"><Link to={panel.to} className={LINK}>{panel.all}</Link>{panel.more && <Link to={panel.more.to} className={LINK}>{panel.more.label}</Link>}</p>
                             )}
                         </div>
                     </div>
@@ -206,6 +206,7 @@ function Header() {
                                             <ul className="pb-4">
                                                 {menus.phone[n.panel].map((l) => <li key={l.label}><Link to={l.to} state={l.state} onClick={() => closeAll()} className="flex min-h-11 items-center py-1.5 text-[17px] font-medium leading-snug text-slate-700">{l.label}</Link></li>)}
                                                 {n.all && <li><Link to={n.to} onClick={() => closeAll()} className="flex min-h-11 items-center text-[17px] font-bold text-red-600">{n.all}</Link></li>}
+                                                {n.more && <li><Link to={n.more.to} onClick={() => closeAll()} className="flex min-h-11 items-center text-[17px] font-bold text-red-600">{n.more.label}</Link></li>}
                                             </ul>
                                         )}
                                     </li>

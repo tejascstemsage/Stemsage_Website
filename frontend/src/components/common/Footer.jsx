@@ -3,7 +3,7 @@ import { FaFacebookF, FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from "r
 import { EMAIL, OFFICES, PHONE, SOCIALS } from "../../data/company";
 
 const COLUMNS = [
-    { title: "Explore", links: [["Services", "/services"], ["Products", "/store"], ["Courses", "/courses"], ["Book a Demo", "/#book-demo"]] },
+    { title: "Explore", links: [["Services", "/services"], ["Products", "/store"], ["Courses", "/courses"], ["Book a Demo", "/#book-demo"], ["Your Orders", "/orders"]] },
     { title: "Company", links: [["About", "/about"], ["News & Highlights", "/news"], ["Gallery", "/gallery"], ["Blog", "/blog"], ["Contact", "/contact"]] },
 ];
 const ICONS = { Instagram: FaInstagram, YouTube: FaYoutube, WhatsApp: FaWhatsapp, Facebook: FaFacebookF, LinkedIn: FaLinkedinIn };
