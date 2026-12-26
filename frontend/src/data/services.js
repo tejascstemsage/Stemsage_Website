@@ -9,7 +9,7 @@ export const SERVICES = [
         summary: "A full year of hands-on lessons, or a short workshop. We plan it for your classes and can send a trainer to run it.",
         includes: ["Robotics", "Physical AI", "STEM", "Innovation", "Aviation and Space", "3D Printing and Design"],
         image: "/images/services/curriculums.webp",
-        link: "/courses",
+        link: "/services#curriculums",
         buttonText: "Explore Programs",
     },
     {

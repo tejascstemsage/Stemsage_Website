@@ -5,7 +5,7 @@ import { EMAIL, OFFICES, PHONE, SOCIALS } from "../../data/company";
 import { POLICIES } from "../../data/policies";
 
 const COLUMNS = [
-    { title: "Explore", links: [["Services", "/services"], ["Products", "/store"], ["Courses", "/courses"], ["Gallery", "/gallery"]] },
+    { title: "Explore", links: [["Services", "/services"], ["Products", "/store"], ["Gallery", "/gallery"]] },
     { title: "Company", links: [["About", "/about"], ["News & Highlights", "/news"], ["Blog", "/blog"], ["Contact", "/contact"]] },
     { title: "Useful Links", links: [["Your Orders", "/orders"], ["My Account", "/profile"], ["Book a Demo", "/#book-demo"], ["Write for Our Blog", "/blog/write"], ["What People Say", "/#testimonials"]] },
 ];

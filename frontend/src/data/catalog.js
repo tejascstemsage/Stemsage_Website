@@ -33,17 +33,8 @@ export const CATALOG = [
         title: "Yearlong Robotics & Physical AI Curriculum",
         shortTitle: "Yearlong Curriculum",
         price: null,
-        isCourse: true,
         features: ["10 Hands-On Learning Activities", "Group-Based Robotics Kits", "Teacher Training & Orientation", "LMS Access & Digital Learning Resources", "Dedicated STEMSAGE Host Trainer", "School-Customized Curriculum"],
         tags: ["Robotics", "Physical AI", "STEM Education", "School Curriculum", "Robotics Kits", "Experiential Learning"],
-    },
-    {
-        slug: "arduino-master-class",
-        title: "Arduino Master Class",
-        price: null,
-        isCourse: true,
-        features: ["20+ Hands-On Projects", "Electronics & Embedded Systems Fundamentals", "Arduino Programming & Circuit Design", "5-Phase Structured Learning Program", "Approximately 20 Hours of Training", "On-Campus Implementation", "Certificate-Based Learning Program"],
-        tags: ["Arduino", "Robotics", "Electronics", "Embedded Systems", "Coding", "Automation"],
     },
 ];
 

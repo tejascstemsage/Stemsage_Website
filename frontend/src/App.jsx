@@ -8,7 +8,6 @@ import Services from "./pages/Services";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import WriteBlog from "./pages/WriteBlog";
-import Courses from "./pages/Courses";
 import Store from "./pages/Store";
 import Gallery from "./pages/Gallery";
 import News from "./pages/News";
@@ -45,7 +44,7 @@ function App() {
         <Route path="/blog/write" element={<ErrorBoundary><WriteBlog /></ErrorBoundary>} />
         <Route path="/blog/:slug" element={<ErrorBoundary><BlogPost /></ErrorBoundary>} />
         <Route path="/forum" element={<Navigate to="/blog" replace />} />
-        <Route path="/courses" element={<ErrorBoundary><Courses /></ErrorBoundary>} />
+        <Route path="/courses" element={<Navigate to="/services" replace />} /> {/* old links */}
         <Route path="/store" element={<ErrorBoundary><Store /></ErrorBoundary>} />
         <Route path="/checkout/:id" element={<ErrorBoundary><Checkout /></ErrorBoundary>} />
         {POLICIES.map((p) => <Route key={p.path} path={p.path} element={<ErrorBoundary><Policy /></ErrorBoundary>} />)}

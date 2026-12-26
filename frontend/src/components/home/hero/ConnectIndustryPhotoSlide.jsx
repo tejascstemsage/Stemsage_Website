@@ -13,7 +13,7 @@ const STOPS = [
 ];
 
 const TRAININGS = ["Embedded Systems", "Industrial IoT", "Autonomous Robotics", "ROS", "VLSI", "Industrial Automation", "Drones"];
-const EXPLORE_LINK = "/courses";
+const EXPLORE_LINK = "/services#industrial";
 const STEP_MS = 3500;
 
 export default function ConnectIndustryPhotoSlide() {

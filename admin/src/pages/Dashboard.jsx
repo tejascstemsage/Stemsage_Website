@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   Package,
   Wrench,
-  BookOpen,
   MessageSquareQuote,
   Newspaper,
   Image,
@@ -23,7 +22,6 @@ import { when } from '../config/ui';
 const statCards = [
   { key: 'products', label: 'Products', icon: Package, color: 'bg-red-100 text-red-600', path: '/products' },
   { key: 'services', label: 'Services', icon: Wrench, color: 'bg-blue-100 text-blue-600', path: '/services' },
-  { key: 'courses', label: 'Courses', icon: BookOpen, color: 'bg-green-100 text-green-600', path: '/courses' },
   { key: 'testimonials', label: 'Testimonials', icon: MessageSquareQuote, color: 'bg-purple-100 text-purple-600', path: '/testimonials' },
   { key: 'news', label: 'News', icon: Newspaper, color: 'bg-orange-100 text-orange-600', path: '/news' },
   { key: 'gallery', label: 'Gallery', icon: Image, color: 'bg-pink-100 text-pink-600', path: '/gallery' },

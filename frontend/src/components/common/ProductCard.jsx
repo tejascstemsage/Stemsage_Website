@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
 
-/* Product tile for the Products and Courses pages. */
-function ProductCard({ product }) {
+/* Product tile for the Products page. wide: photo beside the text, over the full row on laptops. */
+function ProductCard({ product, wide }) {
     const { src, set, ready } = product.photo;
     return (
-        <article id={product.slug} className="flex h-full scroll-mt-24 flex-col overflow-hidden rounded-2xl border-2 border-slate-300 bg-white">
-            <div className="relative aspect-[9/4] border-b-2 border-slate-300 bg-[#FDECEB]">
-                {src && <img src={src} srcSet={set} sizes="(min-width: 1024px) 600px, 100vw" alt={product.title} loading="lazy" className={`absolute inset-0 h-full w-full ${ready ? "object-cover" : "object-contain p-3"}`} />}
+        <article id={product.slug} className={`flex h-full scroll-mt-24 flex-col overflow-hidden rounded-2xl border-2 border-slate-300 bg-white ${wide ? "lg:col-span-2 lg:flex-row" : ""}`}>
+            <div className={`relative aspect-[9/4] border-b-2 border-slate-300 bg-[#FDECEB] ${wide ? "lg:aspect-auto lg:w-1/2 lg:border-b-0 lg:border-r-2" : ""}`}>
+                {src && <img src={src} srcSet={set} sizes="(min-width: 1024px) 600px, 100vw" alt={product.title} loading="lazy" className={`absolute inset-0 h-full w-full ${ready ? `object-cover ${wide ? "lg:object-contain" : ""}` : "object-contain p-3"}`} />}
             </div>
             <div className="flex flex-1 flex-col p-5 sm:p-8">
                 <h3 className="text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl">{product.title}</h3>

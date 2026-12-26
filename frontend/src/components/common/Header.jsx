@@ -4,7 +4,7 @@ import { ChevronDown, CircleUser, Menu, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { PHONE } from "../../data/company";
 import { NAV, NEWS_LINKS } from "../../data/navigation";
-import { useCourses, useProducts, useServices } from "../../hooks/useContent";
+import { useProducts, useServices } from "../../hooks/useContent";
 
 const LINK = "font-bold text-slate-900 underline-offset-4 hover:text-red-600 hover:underline";
 
@@ -41,32 +41,13 @@ function ProductLinks({ links }) {
     );
 }
 
-function CourseLinks({ groups }) {
-    return (
-        <div className="grid grid-cols-5 gap-x-10 gap-y-8">
-            {groups.map((g) => (
-                <div key={g.title}>
-                    <p className="text-sm font-bold text-red-600">{g.title}</p>
-                    <ul className="mt-3 space-y-2.5">
-                        {g.links.map((l) => <li key={l.label}><Link to={l.to} state={l.state} className="block text-base font-semibold leading-snug text-slate-800 underline-offset-4 hover:text-red-600 hover:underline">{l.label}</Link></li>)}
-                    </ul>
-                </div>
-            ))}
-        </div>
-    );
-}
-
 /* What each menu holds, from the same admin content as the pages. */
 function useMenus() {
     const services = useServices().map((s) => ({ label: s.title, text: s.menuText, to: `/services#${s.id}` }));
-    const products = useProducts();
-    const { groups } = useCourses();
-    const items = products.filter((p) => p.home).map((p) => ({ label: p.short, slug: p.slug, photo: p.photo, to: `/store#${p.slug}` }));
-    const main = products.filter((p) => p.course).map((p) => ({ label: p.title, to: `/courses#${p.slug}` }));
-    const courses = [{ title: "Main Programs", links: main }, ...groups].filter((g) => g.links.length);
+    const items = useProducts().filter((p) => p.home).map((p) => ({ label: p.short, slug: p.slug, photo: p.photo, to: `/store#${p.slug}` }));
     return {
-        panels: { services: <TextLinks links={services} />, products: <ProductLinks links={items} />, courses: <CourseLinks groups={courses} />, news: <TextLinks links={NEWS_LINKS} /> },
-        phone: { services, products: items, courses: courses.flatMap((g) => g.links), news: NEWS_LINKS },
+        panels: { services: <TextLinks links={services} />, products: <ProductLinks links={items} />, news: <TextLinks links={NEWS_LINKS} /> },
+        phone: { services, products: items, news: NEWS_LINKS },
     };
 }
 

@@ -42,7 +42,10 @@ test('the website content is copied once, without losing or doubling anything', 
   await syncWebsiteContent();
   const products = await list('products');
   assert.equal(products.managed, true);
-  assert.deepEqual(products.data.map((p) => p.title), ['My STEM Box', 'My Innovation Box', 'Smart Mont Lab', 'Smart Maker Space', 'Yearlong Robotics & Physical AI Curriculum', 'Arduino Master Class']);
+  assert.deepEqual(products.data.map((p) => p.title), ['My STEM Box', 'My Innovation Box', 'Smart Mont Lab', 'Smart Maker Space', 'Yearlong Robotics & Physical AI Curriculum']);
+  // courses are off the website, but nothing is lost
+  assert.equal((await Product.findOne({ key: 'arduino-master-class' })).isActive, false);
+  assert.ok(!(await list('services')).data.some((s) => s.link === '/courses'));
   assert.equal(products.data[0].price, 3499); // a price set in the admin stays
   assert.equal(products.data[0].slug, 'my-stem-box'); assert.ok(products.data[0].tags.length);
   assert.equal((await list('services')).data.length, 6);
@@ -56,8 +59,9 @@ test('the website content is copied once, without losing or doubling anything', 
 
   // a second start changes nothing, also after an edit or a delete in the admin
   await Product.updateOne({ key: 'my-stem-box' }, { title: 'STEM Box 2' }); await Service.deleteOne({ key: 'lab' });
+  await Product.updateOne({ key: 'arduino-master-class' }, { isActive: true }); // shown again by hand: stays shown
   await syncWebsiteContent();
-  assert.equal((await list('products')).data[0].title, 'STEM Box 2'); assert.equal((await list('services')).data.length, 5);
+  assert.equal((await list('products')).data[0].title, 'STEM Box 2'); assert.equal((await list('products')).data.length, 6); assert.equal((await list('services')).data.length, 5);
 });
 
 test('edits in the admin reach the website, and replaced files are cleaned up', async () => {

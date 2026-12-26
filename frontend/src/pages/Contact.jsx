@@ -5,13 +5,13 @@ import SectionTitle from "../components/common/SectionTitle";
 import { EMAIL, OFFICES, PHONE } from "../data/company";
 import { submitContact } from "../services/contactService";
 
-const SUBJECTS = ["General Enquiry", "Courses & Learning", "Workshops", "Projects", "Products", "Partnership / Collaboration", "Other"];
+const SUBJECTS = ["General Enquiry", "Labs & Curriculums", "Workshops", "Projects", "Products", "Partnership / Collaboration", "Other"];
 const EMPTY = { name: "", email: "", phone: "", subject: "", message: "" };
 const ORDER = ["name", "email", "subject", "message"];
 
 const FAQS = [
-    { q: "How do I enrol in a course or workshop?", a: "Look through the Courses page, pick what suits you, and send us a message here. Our team will get back to you with the details." },
-    { q: "Do you offer in-person or online sessions?", a: "Both. Some workshops and courses are held in person at our Pune location, and others are online." },
+    { q: "How can our school or college book a workshop?", a: "Send us a message here or book a demo. Tell us about your students, and our team will get back to you with the details." },
+    { q: "Do you offer in-person or online sessions?", a: "Both. We can run a workshop on your campus, at our Pune location, or online." },
     { q: "Can schools or colleges partner with STEMSAGE?", a: "Yes. We work with schools and colleges to run STEM programmes. Choose “Partnership / Collaboration” in the form." },
     { q: "How long does it take to get a reply?", a: "We aim to answer every enquiry within 24 hours on working days, Monday to Saturday, 9 AM to 6 PM." },
 ];
@@ -35,16 +35,15 @@ function Field({ id, label, error, children }) {
     );
 }
 
-/* course or product: set when the visitor came from an "Enquire Now" button */
-function ContactForm({ course, product }) {
+/* product: set when the visitor came from an "Enquire Now" button */
+function ContactForm({ product }) {
     const form = useRef(null);
     const done = useRef(null);
     const [values, setValues] = useState(() => {
-        if (course) return { ...EMPTY, subject: "Courses & Learning", message: `I would like to know more about this course: ${course}.` };
         if (product) return { ...EMPTY, subject: "Products", message: `I would like to know more about this product: ${product}.` };
         return EMPTY;
     });
-    const about = useRef(course ?? product); // sent with the first message only
+    const about = useRef(product); // sent with the first message only
     const [errors, setErrors] = useState({});
     const [status, setStatus] = useState("idle"); // idle | sending | sent | failed
     useEffect(() => { if (status === "sent") done.current?.focus(); }, [status]);
@@ -109,13 +108,13 @@ function ContactForm({ course, product }) {
 }
 
 function Contact() {
-    const { course, product } = useLocation().state ?? {};
+    const { product } = useLocation().state ?? {};
     return (
         <main className="overflow-x-hidden bg-white">
             <section className="band-y bg-mist">
                 <div className="band-x grid gap-x-20 gap-y-12 lg:grid-cols-[1fr_1.05fr]">
                     <div>
-                        <SectionTitle as="h1" align="left" before="Let's Start a" red="Conversation" text="Have a question, want to join a programme, or looking to work together? We'd love to hear from you." />
+                        <SectionTitle as="h1" align="left" before="Let's Start a" red="Conversation" text="Planning a lab, a workshop or a yearlong curriculum for your school or college? Tell us what you need." />
                         <p className="mt-9">
                             <a href={PHONE.href} className="block w-max text-3xl font-extrabold tracking-tight text-slate-900 hover:text-red-600 sm:text-4xl">{PHONE.label}</a>
                             <a href={EMAIL.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block tap border-b-2 border-red-600 pb-0.5 text-lg font-bold text-slate-900 hover:text-red-600">{EMAIL.label}</a>
@@ -129,7 +128,7 @@ function Contact() {
                             ))}
                         </ul>
                     </div>
-                    <div className="self-start rounded-2xl bg-white p-6 sm:p-10"><ContactForm key={course ?? product ?? "form"} course={course} product={product} /></div>
+                    <div className="self-start rounded-2xl bg-white p-6 sm:p-10"><ContactForm key={product ?? "form"} product={product} /></div>
                 </div>
             </section>
 

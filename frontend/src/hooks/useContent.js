@@ -1,6 +1,5 @@
 import { CATALOG, formatPrice } from "../data/catalog";
 import { ALBUMS, toAlbums } from "../data/gallery";
-import { SHORT_COURSES } from "../data/navigation";
 import { STORIES } from "../data/news";
 import { POSITIONS, SERVICES } from "../data/services";
 import { VOICES } from "../data/voices";
@@ -19,7 +18,6 @@ export function useProducts() {
             short: p.shortTitle || p.title,
             features: p.features ?? [],
             tags: p.tags ?? [],
-            course: Boolean(p.isCourse),
             home: rows ? Boolean(p.showOnHome) : true,
             photo: photo(rows ? p.images?.[0]?.url : `/images/products/${p.slug}.webp`),
             priceLabel: formatPrice(p.price),
@@ -29,12 +27,12 @@ export function useProducts() {
     });
 }
 
-const PAGES = { "/courses": "See Courses", "/store": "See Products" };
+const PAGES = { "/store": "See Products" };
 export function useServices() {
     const rows = useAdminContent("services");
     return (rows ?? SERVICES).map((s) => {
         const id = s.key || s.id || s._id;
-        const link = s.link?.startsWith("/") ? s.link : `/services#${id}`;
+        const link = s.link?.startsWith("/") && s.link !== "/courses" ? s.link : `/services#${id}`;
         const label = s.buttonText || "Learn More";
         const picture = photo(s.image);
         return {
@@ -49,19 +47,6 @@ export function useServices() {
             page: link.startsWith("/services") ? null : { to: link, label: PAGES[link] ?? label },
         };
     });
-}
-
-/* A short course opens the contact form with the course already filled in. */
-const ask = (title) => ({ label: title, to: "/contact", state: { course: title } });
-export function useCourses() {
-    const rows = useAdminContent("courses");
-    const groups = new Map();
-    for (const c of rows ? rows.filter((r) => r.isShort) : SHORT_COURSES) {
-        const name = c.category || "Workshops";
-        if (!groups.has(name)) groups.set(name, []);
-        groups.get(name).push(ask(c.title));
-    }
-    return { full: rows ? rows.filter((r) => !r.isShort) : [], groups: [...groups].map(([title, links]) => ({ title, links })) };
 }
 
 /* Old entries point at pages that never held the story. */

@@ -12,6 +12,7 @@ const Testimonial = require('../models/Testimonial');
 const AssociationLogo = require('../models/AssociationLogo');
 
 const DONE = 'website-content-1';
+const NO_COURSES = 'no-courses-1';
 let ready = false;
 
 const plain = (t = '') => t.toLowerCase().replace(/stemsage/g, '').replace(/&/g, ' and ').replace(/masterclass/g, 'master class').replace(/curriculum$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -50,6 +51,13 @@ const syncWebsiteContent = async () => {
 
     await marks.updateOne({ _id: DONE }, { $set: { at: new Date() } }, { upsert: true });
     console.log('Website content copied into the database');
+  }
+  // The website is for schools and institutes; courses will have a site of their own.
+  // The course data stays in the database for that.
+  if (!(await marks.findOne({ _id: NO_COURSES }))) {
+    await Product.updateOne({ key: 'arduino-master-class' }, { isActive: false });
+    await Service.updateMany({ link: '/courses' }, { link: '/services#curriculums' });
+    await marks.updateOne({ _id: NO_COURSES }, { $set: { at: new Date() } }, { upsert: true });
   }
   ready = true;
 };
